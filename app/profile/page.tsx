@@ -347,7 +347,7 @@ export default function ProfilePage() {
                 </Button>
               </div>
             ) : (
-              <ECMResults baziData={baziData} />
+              <ECMResults baziResult={{ chart: baziData, personalInfo: { name: profile?.full_name || '', birthDate: '', birthTime: '', placeOfBirth: '' }, analysis: { dayMaster: '', season: '', strength: '' } }} />
             )}
           </CardContent>
         </Card>
