@@ -1,5 +1,28 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Setup
+
+1. **Environment Variables**
+   
+   Copy the `.env.example` file to `.env.local` and fill in your actual credentials:
+   
+   ```bash
+   cp .env.example .env.local
+   ```
+   
+   Then update the following values in `.env.local`:
+   
+   - `NEXT_PUBLIC_SUPABASE_URL`: Your Supabase project URL (from https://app.supabase.com)
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Your Supabase anonymous key
+   - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`: Your Stripe publishable key (from https://dashboard.stripe.com)
+   - `STRIPE_SECRET_KEY`: Your Stripe secret key
+
+2. **Install Dependencies**
+   
+   ```bash
+   npm install
+   ```
+
 ## Getting Started
 
 First, run the development server:
