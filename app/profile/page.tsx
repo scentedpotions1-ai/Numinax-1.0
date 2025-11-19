@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Download, User, Upload, Save, Camera } from 'lucide-react'
 import { ECMResults } from '@/components/ECMResults'
 import { generateProfilePDF } from '@/lib/pdfGenerator'
-import type { BaziChart } from '@/lib/core/bazi'
+import type { Chart as BaziChart } from '@/lib/core/bazi'
 import Image from 'next/image'
 
 interface UserProfile {
