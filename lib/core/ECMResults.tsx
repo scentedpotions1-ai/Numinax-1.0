@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { BaziResult } from '../core/bazi';
-import { transformBaziToECM } from '../lib/baziToEcm';
-import { determineECMType, ECMTypeResult } from '../lib/ecmType';
+import { BaziResult } from './bazi';
+import { transformBaziToECM } from '../baziToEcm';
+import { determineECMType, ECMTypeResult } from '../ecmType';
 
 interface ECMResultsProps {
   baziResult: BaziResult;
@@ -88,7 +88,7 @@ export function ECMResults({ baziResult }: ECMResultsProps) {
                         {(strength as number).toFixed(1)}
                       </td>
                       <td style={{ padding: '0.5rem', textAlign: 'center' }}>
-                        {isBase ? 'Base Element' : ecmResult.analysis.candidates.includes(element) ? 'Candidate' : 'Not Rooted'}
+                        {isBase ? 'Base Element' : ecmResult.analysis?.candidates.includes(element) ? 'Candidate' : 'Not Rooted'}
                       </td>
                     </tr>
                   );

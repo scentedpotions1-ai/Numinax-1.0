@@ -1,4 +1,4 @@
-import { BaziResult } from '../core/bazi';
+import { BaziResult } from './core/bazi';
 import { ECMChart } from './ecmType';
 
 /**

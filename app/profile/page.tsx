@@ -9,7 +9,6 @@ import { Label } from '@/components/ui/label'
 import { Download, User, Upload, Save, Camera } from 'lucide-react'
 import { ECMResults } from '@/components/ECMResults'
 import { generateProfilePDF } from '@/lib/pdfGenerator'
-import type { Chart as BaziChart } from '@/lib/core/bazi'
 import Image from 'next/image'
 
 interface UserProfile {
@@ -30,7 +29,7 @@ interface UserProfile {
 export default function ProfilePage() {
   const [user, setUser] = useState<any>(null)
   const [profile, setProfile] = useState<UserProfile | null>(null)
-  const [baziData, setBaziData] = useState<BaziChart | null>(null)
+  const [baziData, setBaziData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -347,7 +346,7 @@ export default function ProfilePage() {
                 </Button>
               </div>
             ) : (
-              <ECMResults baziResult={{ chart: baziData, personalInfo: { name: profile?.full_name || '', birthDate: '', birthTime: '', placeOfBirth: '' }, analysis: { dayMaster: '', season: '', strength: '' } }} />
+              <ECMResults baziResult={baziData} />
             )}
           </CardContent>
         </Card>
