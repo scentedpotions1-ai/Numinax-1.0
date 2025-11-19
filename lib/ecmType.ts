@@ -1,8 +1,12 @@
 /**
- * ECM TYPE MODULE - Canon 7.9 (FINAL)
- * Determines core organ constitution using bilateral support analysis
+ * ECM TYPE MODULE - Canon 7.9 (CORRECTED)
+ * Determines core organ constitution using generating cycle stability analysis
  * Uses ONLY visible stems and branch primaries (no hidden stems)
  * Root weights: Branch(2) : Stem(1)
+ * 
+ * Stability Criteria:
+ * 1. Bilateral support (parent & child both exist)
+ * 2. Balance with child (lowest imbalance = most stable)
  */
 
 // ============================================================================
@@ -32,12 +36,12 @@ export interface ECMTypeResult {
     candidates: string[];
     stabilityAnalysis: Record<string, {
       hasBilateralSupport: boolean;
-      isOverDemanding: boolean;
-      parentIsOverDemanding: boolean;
+      childIsOverDemanding: boolean;
       isStable: boolean;
       selfStrength: number;
       parentStrength: number;
       childStrength: number;
+      imbalance: number;
     }>;
     selectedElement: {
       element: string;
@@ -76,7 +80,7 @@ export const ECM_TYPES = {
   VESICOTONIA: 'Vesicotonia'
 } as const;
 
-// Generating cycle relationships
+// Generating cycle relationships (complete circle)
 const GENERATING_CYCLE = {
   [ELEMENTS.WOOD]: { parent: ELEMENTS.WATER, child: ELEMENTS.FIRE },
   [ELEMENTS.FIRE]: { parent: ELEMENTS.WOOD, child: ELEMENTS.EARTH },
@@ -224,15 +228,8 @@ function mapToECMType(baseElement: string, polarity: string): string | null {
  * @returns ECM type analysis result
  */
 export function determineECMType(chart: ECMChart): ECMTypeResult {
-  console.log('🎯 ============ ECM CALCULATION START ============');
-  console.log('📋 Input Chart:');
-  console.log('   Stems:', chart.stems.map(s => `${s.pillar}: ${s.element} (${s.character})`));
-  console.log('   Branches:', chart.branches.map(b => `${b.pillar}: ${b.element} (${b.character})`));
-  console.log('');
-  
   // Validate input
   if (!chart || !chart.stems || !chart.branches) {
-    console.error('❌ Invalid chart: missing stems or branches');
     return {
       success: false,
       error: 'Invalid chart data: missing stems or branches'
@@ -240,58 +237,46 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
   }
   
   if (chart.stems.length !== 4 || chart.branches.length !== 4) {
-    console.error('❌ Invalid chart: wrong number of pillars');
     return {
       success: false,
       error: 'Invalid chart data: must have exactly 4 stems and 4 branches'
     };
   }
   
-  // Step 1: Calculate root strength for each element (including Fire for analysis)
-  console.log('🔍 CALCULATING ROOT STRENGTHS:');
+  // Step 1: Calculate root strength for ALL 5 elements (including zeros)
   const roots: Record<string, number> = {};
   const candidates: string[] = [];
   
   for (const element of Object.values(ELEMENTS)) {
     const strength = calculateRootStrength(element, chart);
     roots[element] = strength;
-    console.log(`   ${element}: ${strength}`);
     
-    // All elements with visible roots are candidates (including Fire for analysis)
+    // Track elements with visible roots
     if (hasVisibleRoot(element, chart)) {
       candidates.push(element);
     }
   }
   
-  console.log('   Candidates:', candidates);
-  console.log('');
-  
   if (candidates.length === 0) {
-    console.error('❌ No elements with visible roots');
     return {
       success: false,
       error: 'No eligible elements with visible roots found'
     };
   }
   
-  // Step 2: Analyze generating cycle stability
-  // An element is stable if:
-  // 1. Has bilateral support (both parent AND child have visible roots)
-  // 2. It is NOT over-demanding (demands less than or equal to what parent provides)
-  // 3. Its parent is also NOT over-demanding
-  
+  // Step 2: Analyze generating cycle stability for ALL 5 elements
+  // Generating cycle: Wood → Fire → Earth → Metal → Water → Wood (complete circle)
+  // Zero elements still matter (e.g., Earth=0 means Metal has no parent support)
   const stabilityAnalysis: Record<string, {
     hasBilateralSupport: boolean;
-    isOverDemanding: boolean;
-    parentIsOverDemanding: boolean;
+    childIsOverDemanding: boolean;
     isStable: boolean;
     selfStrength: number;
     parentStrength: number;
     childStrength: number;
+    imbalance: number;
   }> = {};
   
-  // Check bilateral support and over-demanding status for ALL elements
-  // Zero elements still affect the generating cycle (e.g., Earth=0 means Metal has no parent support)
   for (const element of Object.values(ELEMENTS)) {
     const selfStrength = roots[element];
     const parentElement = getParent(element);
@@ -302,112 +287,90 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
     // Has bilateral support if both parent AND child have visible roots (strength > 0)
     const hasBilateralSupport = parentStrength > 0 && childStrength > 0;
     
-    // An element is over-demanding if it requires more than parent can provide
-    const isOverDemanding = selfStrength > parentStrength;
+    // Check if child is over-demanding (child > self)
+    const childIsOverDemanding = childStrength > selfStrength;
     
-    // Check if parent is over-demanding from grandparent
-    const grandparentElement = getParent(parentElement);
-    const grandparentStrength = roots[grandparentElement] || 0;
-    const parentIsOverDemanding = parentStrength > grandparentStrength;
-    
-    // Element is stable if: Has bilateral support AND NOT over-demanding AND parent not over-demanding
-    const isStable = hasBilateralSupport && !isOverDemanding && !parentIsOverDemanding;
+    // Calculate imbalance with child (distance from perfect balance)
+    // Lower imbalance = more stable
+    const imbalance = Math.abs(selfStrength - childStrength);
     
     stabilityAnalysis[element] = {
       hasBilateralSupport,
-      isOverDemanding,
-      parentIsOverDemanding,
-      isStable,
+      childIsOverDemanding,
+      isStable: hasBilateralSupport, // Has bilateral = is a stability candidate
       selfStrength,
       parentStrength,
-      childStrength
+      childStrength,
+      imbalance
     };
   }
   
-  // Step 3: Select base element
-  console.log('📊 STABILITY ANALYSIS:');
-  candidates.forEach(element => {
-    const s = stabilityAnalysis[element];
-    console.log(`   ${element}: bilateral=${s.hasBilateralSupport}, overDemand=${s.isOverDemanding}, parentOverDemand=${s.parentIsOverDemanding} → stable=${s.isStable}`);
-  });
-  console.log('');
+  // Step 3: Select base element (excluding Fire, which is never an ECM base)
+  // Selection criteria:
+  // 1. Must have bilateral support (parent & child both exist)
+  // 2. Among those with bilateral, choose lowest imbalance (best balance with child)
+  // 3. If imbalance tied, choose higher root strength
   
-  // Filter to stable elements (excluding Fire)
-  const stableCandidates = candidates.filter(element => {
-    if (element === ELEMENTS.FIRE) return false;
-    return stabilityAnalysis[element]?.isStable || false;
-  });
+  const nonFireElements = Object.values(ELEMENTS).filter(e => e !== ELEMENTS.FIRE);
   
-  console.log('🔍 SELECTION LOGIC:');
-  console.log('   Stable candidates:', stableCandidates);
+  // Filter to elements with bilateral support
+  const withBilateral = nonFireElements.filter(e => 
+    stabilityAnalysis[e]?.hasBilateralSupport
+  );
   
   let baseElement: string;
   
-  if (stableCandidates.length > 0) {
-    // Sort stable candidates by root strength (highest first)
-    stableCandidates.sort((a, b) => roots[b] - roots[a]);
-    baseElement = stableCandidates[0];
-    console.log(`   ✅ Selected from STABLE: ${baseElement} (strength: ${roots[baseElement]})`);
+  if (withBilateral.length > 0) {
+    // Sort by lowest imbalance (most balanced flow), then by highest root strength
+    withBilateral.sort((a, b) => {
+      const imbalanceA = stabilityAnalysis[a].imbalance;
+      const imbalanceB = stabilityAnalysis[b].imbalance;
+      
+      // Primary: lowest imbalance wins
+      if (imbalanceA !== imbalanceB) {
+        return imbalanceA - imbalanceB;
+      }
+      
+      // Tiebreaker: highest root strength
+      return roots[b] - roots[a];
+    });
+    
+    baseElement = withBilateral[0];
   } else {
-    // Fallback: if no stable elements, choose highest root strength among non-Fire candidates
-    // This handles cases where all elements have some instability
+    // Fallback: No bilateral support exists
+    // Choose highest root strength among non-Fire candidates
     const nonFireCandidates = candidates.filter(e => e !== ELEMENTS.FIRE);
     
     if (nonFireCandidates.length === 0) {
-      console.error('   ❌ No valid candidates (only Fire)');
       return {
         success: false,
-        error: 'No valid base element found: only Fire has visible roots or no elements have roots'
+        error: 'No valid base element found: only Fire has visible roots'
       };
     }
     
-    // Among unstable elements, prefer those with bilateral support
-    const withBilateralSupport = nonFireCandidates.filter(e => 
-      stabilityAnalysis[e]?.hasBilateralSupport
-    );
-    
-    if (withBilateralSupport.length > 0) {
-      withBilateralSupport.sort((a, b) => roots[b] - roots[a]);
-      baseElement = withBilateralSupport[0];
-      console.log(`   ⚠️ FALLBACK (bilateral): ${baseElement} (strength: ${roots[baseElement]})`);
-    } else {
-      // Last resort: highest root strength
-      nonFireCandidates.sort((a, b) => roots[b] - roots[a]);
-      baseElement = nonFireCandidates[0];
-      console.log(`   ⚠️⚠️ LAST RESORT (highest root): ${baseElement} (strength: ${roots[baseElement]})`);
-    }
+    nonFireCandidates.sort((a, b) => roots[b] - roots[a]);
+    baseElement = nonFireCandidates[0];
   }
   
   if (!baseElement) {
-    console.error('❌ No base element determined');
     return {
       success: false,
       error: 'Unable to determine base element from chart'
     };
   }
   
-  console.log('');
-  
-  // Step 4: Determine polarity
+  // Step 4: Determine polarity of the selected base element
   const polarity = determinePolarity(baseElement, chart);
-  console.log(`🔄 POLARITY: ${baseElement} → ${polarity}`);
   
   // Step 5: Map to specific ECM type
   const ecmType = mapToECMType(baseElement, polarity);
-  console.log(`🎯 ECM TYPE: ${ecmType}`);
-  console.log('');
   
   if (!ecmType) {
-    console.error(`❌ Could not map ${baseElement} + ${polarity} to ECM type`);
     return {
       success: false,
       error: `Unable to map ${baseElement} + ${polarity} to ECM type`
     };
   }
-  
-  console.log('✅ ECM CALCULATION COMPLETE!');
-  console.log(`   Result: ${ecmType} (${baseElement} ${polarity})`);
-  console.log('============================================================\n');
   
   // Step 6: Return complete analysis
   return {

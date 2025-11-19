@@ -28,10 +28,23 @@ export default function RootLayout({
 }) {
   return (
     <html lang='en' className={`${playfair.variable} ${inter.variable}`}>
-      <body className='min-h-screen bg-gradient-to-br from-[#0B0E1A] via-[#1E2133] to-[#0B0E1A] text-foreground font-inter overflow-x-hidden'>
-        <StarField />
+      <body className='min-h-screen bg-[#000000] text-foreground font-inter overflow-x-hidden relative'>
+        {/* Purple nebula background - layer 1 */}
+        <div 
+          className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-50"
+          style={{
+            backgroundImage: 'url(/galaxy.jpg)',
+            filter: 'brightness(0.7) contrast(1.2)',
+          }}
+        />
+        {/* Dark overlay for deeper contrast - layer 2 */}
+        <div className="fixed inset-0 z-[1] bg-gradient-to-br from-[#000000]/60 via-[#0B0E1A]/50 to-[#000000]/60" />
+        {/* StarField animation - layer 3 */}
+        <div className="fixed inset-0 z-[2]">
+          <StarField />
+        </div>
         <Navbar />
-        <main className='relative pt-24'>
+        <main className='relative z-10 pt-24'>
           {children}
         </main>
       </body>

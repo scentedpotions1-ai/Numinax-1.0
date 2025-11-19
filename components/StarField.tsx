@@ -24,7 +24,7 @@ export function StarField() {
   const animationFrameRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    const starCount = 80;
+    const starCount = 130;
     const container = containerRef.current;
     if (!container) return;
 
