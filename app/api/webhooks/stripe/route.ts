@@ -3,14 +3,30 @@ import Stripe from 'stripe'
 import { createClient } from '@/lib/supabase/server'
 import { headers } from 'next/headers'
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-11-17.clover',
-})
+const stripeSecretKey = process.env.STRIPE_SECRET_KEY
+const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
 
-const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!
+if (!stripeSecretKey) {
+  console.warn('⚠️ STRIPE_SECRET_KEY not configured')
+}
+
+if (!webhookSecret) {
+  console.warn('⚠️ STRIPE_WEBHOOK_SECRET not configured')
+}
+
+const stripe = stripeSecretKey ? new Stripe(stripeSecretKey, {
+  apiVersion: '2025-11-17.clover',
+}) : null
 
 export async function POST(request: Request) {
   try {
+    if (!stripe || !webhookSecret) {
+      return NextResponse.json(
+        { error: 'Webhook not configured' },
+        { status: 503 }
+      )
+    }
+
     const body = await request.text()
     const headersList = await headers()
     const signature = headersList.get('stripe-signature')
@@ -57,6 +73,11 @@ export async function POST(request: Request) {
 }
 
 async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) {
+  if (!stripe) {
+    console.error('Stripe not initialized')
+    return
+  }
+
   const supabase = await createClient()
   const userId = session.metadata?.user_id
 
