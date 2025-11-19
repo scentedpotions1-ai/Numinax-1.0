@@ -137,23 +137,23 @@ export default function CheckoutPage() {
     return (
       <div className='min-h-screen flex items-center justify-center'>
         <div className='text-center'>
-          <div className='animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto'></div>
-          <p className='mt-4 text-gray-600'>Loading checkout...</p>
+          <div className='animate-spin rounded-full h-12 w-12 border-b-2 border-[#9F7AEA] mx-auto'></div>
+          <p className='mt-4 text-muted-foreground'>Loading checkout...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className='min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-gray-50'>
+    <div className='min-h-screen py-12 px-4 sm:px-6 lg:px-8'>
       <div className='max-w-5xl mx-auto'>
         <div className='mb-8'>
-          <Link href='/cart' className='text-purple-600 hover:underline flex items-center gap-2 mb-4'>
+          <Link href='/cart' className='text-[#9F7AEA] hover:underline flex items-center gap-2 mb-4'>
             <ArrowLeft className='h-4 w-4' />
             Back to Cart
           </Link>
-          <h1 className='text-4xl font-bold mb-2 gradient-text'>Checkout</h1>
-          <div className='flex items-center gap-2 text-sm text-gray-600'>
+          <h1 className='text-4xl font-bold mb-2 bg-gradient-to-r from-[#FCD34D] via-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent'>Checkout</h1>
+          <div className='flex items-center gap-2 text-sm text-muted-foreground'>
             <Lock className='h-4 w-4' />
             Secure checkout powered by Stripe
           </div>
@@ -162,13 +162,13 @@ export default function CheckoutPage() {
         <div className='grid lg:grid-cols-3 gap-8'>
           <div className='lg:col-span-2'>
             <form onSubmit={handleSubmit} className='space-y-6'>
-              <Card>
+              <Card className='bg-card/40 backdrop-blur-md border-border'>
                 <CardHeader>
-                  <CardTitle>Contact Information</CardTitle>
+                  <CardTitle className='text-foreground'>Contact Information</CardTitle>
                 </CardHeader>
                 <CardContent className='space-y-4'>
                   <div className='space-y-2'>
-                    <Label htmlFor='email'>Email</Label>
+                    <Label htmlFor='email' className='text-foreground'>Email</Label>
                     <Input
                       id='email'
                       type='email'
@@ -179,7 +179,7 @@ export default function CheckoutPage() {
                     />
                   </div>
                   <div className='space-y-2'>
-                    <Label htmlFor='fullName'>Full Name</Label>
+                    <Label htmlFor='fullName' className='text-foreground'>Full Name</Label>
                     <Input
                       id='fullName'
                       type='text'
@@ -192,13 +192,13 @@ export default function CheckoutPage() {
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className='bg-card/40 backdrop-blur-md border-border'>
                 <CardHeader>
-                  <CardTitle>Billing Address</CardTitle>
+                  <CardTitle className='text-foreground'>Billing Address</CardTitle>
                 </CardHeader>
                 <CardContent className='space-y-4'>
                   <div className='space-y-2'>
-                    <Label htmlFor='address'>Address</Label>
+                    <Label htmlFor='address' className='text-foreground'>Address</Label>
                     <Input
                       id='address'
                       type='text'
@@ -210,7 +210,7 @@ export default function CheckoutPage() {
                   </div>
                   <div className='grid md:grid-cols-2 gap-4'>
                     <div className='space-y-2'>
-                      <Label htmlFor='city'>City</Label>
+                      <Label htmlFor='city' className='text-foreground'>City</Label>
                       <Input
                         id='city'
                         type='text'
@@ -221,7 +221,7 @@ export default function CheckoutPage() {
                       />
                     </div>
                     <div className='space-y-2'>
-                      <Label htmlFor='state'>State</Label>
+                      <Label htmlFor='state' className='text-foreground'>State</Label>
                       <Input
                         id='state'
                         type='text'
@@ -234,7 +234,7 @@ export default function CheckoutPage() {
                   </div>
                   <div className='grid md:grid-cols-2 gap-4'>
                     <div className='space-y-2'>
-                      <Label htmlFor='zipCode'>ZIP Code</Label>
+                      <Label htmlFor='zipCode' className='text-foreground'>ZIP Code</Label>
                       <Input
                         id='zipCode'
                         type='text'
@@ -245,7 +245,7 @@ export default function CheckoutPage() {
                       />
                     </div>
                     <div className='space-y-2'>
-                      <Label htmlFor='country'>Country</Label>
+                      <Label htmlFor='country' className='text-foreground'>Country</Label>
                       <Input
                         id='country'
                         type='text'
@@ -258,22 +258,22 @@ export default function CheckoutPage() {
                 </CardContent>
               </Card>
 
-              <Card className='bg-gradient-to-br from-purple-50 to-pink-50 border-purple-200'>
+              <Card className='bg-card/40 backdrop-blur-md border-[#22d3ee]/30'>
                 <CardHeader>
-                  <CardTitle className='flex items-center gap-2'>
-                    <CreditCard className='h-5 w-5' />
+                  <CardTitle className='flex items-center gap-2 text-foreground'>
+                    <CreditCard className='h-5 w-5 text-[#22d3ee]' />
                     Payment Method
                   </CardTitle>
-                  <CardDescription>
+                  <CardDescription className='text-muted-foreground'>
                     Payment processing will be handled securely by Stripe
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className='bg-white/50 rounded-lg p-4 border border-purple-200'>
-                    <p className='text-sm text-gray-600 mb-2'>
+                  <div className='bg-card/60 rounded-lg p-4 border border-[#22d3ee]/30'>
+                    <p className='text-sm text-foreground/80 mb-2'>
                       When you click "Place Order", you'll be redirected to Stripe's secure payment page to complete your purchase.
                     </p>
-                    <div className='flex items-center gap-2 text-xs text-gray-500'>
+                    <div className='flex items-center gap-2 text-xs text-muted-foreground'>
                       <Lock className='h-3 w-3' />
                       <span>Your payment information is encrypted and secure</span>
                     </div>
@@ -284,7 +284,7 @@ export default function CheckoutPage() {
               <Button
                 type='submit'
                 size='lg'
-                className='w-full'
+                className='w-full bg-[#FCD34D] text-[#0B0E1A] hover:bg-[#FCD34D]/90'
                 disabled={processing}
               >
                 {processing ? 'Processing...' : 'Place Order'}
@@ -293,49 +293,49 @@ export default function CheckoutPage() {
           </div>
 
           <div className='lg:col-span-1'>
-            <Card className='sticky top-4'>
+            <Card className='sticky top-4 bg-card/40 backdrop-blur-md border-border'>
               <CardHeader>
-                <CardTitle>Order Summary</CardTitle>
+                <CardTitle className='text-foreground'>Order Summary</CardTitle>
               </CardHeader>
               <CardContent className='space-y-4'>
                 <div className='space-y-3'>
                   {cartItems.map((item) => (
-                    <div key={item.id} className='flex justify-between text-sm pb-3 border-b'>
+                    <div key={item.id} className='flex justify-between text-sm pb-3 border-b border-border'>
                       <div className='flex-1'>
-                        <p className='font-medium'>{item.marketplace_products.name}</p>
-                        <p className='text-gray-500'>Qty: {item.quantity}</p>
+                        <p className='font-medium text-foreground'>{item.marketplace_products.name}</p>
+                        <p className='text-foreground/70'>Qty: {item.quantity}</p>
                       </div>
-                      <span className='font-medium'>
+                      <span className='font-medium text-foreground'>
                         ${(item.marketplace_products.price * item.quantity).toFixed(2)}
                       </span>
                     </div>
                   ))}
                 </div>
 
-                <div className='border-t pt-4 space-y-2'>
+                <div className='border-t border-border pt-4 space-y-2'>
                   <div className='flex justify-between text-sm'>
-                    <span className='text-gray-600'>Subtotal</span>
-                    <span className='font-medium'>${calculateTotal().toFixed(2)}</span>
+                    <span className='text-muted-foreground'>Subtotal</span>
+                    <span className='font-medium text-foreground'>${calculateTotal().toFixed(2)}</span>
                   </div>
                   <div className='flex justify-between text-sm'>
-                    <span className='text-gray-600'>Tax</span>
-                    <span className='font-medium'>Calculated at checkout</span>
+                    <span className='text-muted-foreground'>Tax</span>
+                    <span className='font-medium text-foreground'>Calculated at checkout</span>
                   </div>
                 </div>
 
-                <div className='border-t pt-4'>
+                <div className='border-t border-border pt-4'>
                   <div className='flex justify-between text-lg font-bold'>
-                    <span>Total</span>
-                    <span className='text-purple-600'>${calculateTotal().toFixed(2)}</span>
+                    <span className='text-foreground'>Total</span>
+                    <span className='text-[#9F7AEA]'>${calculateTotal().toFixed(2)}</span>
                   </div>
                 </div>
 
-                <div className='bg-green-50 border border-green-200 rounded-lg p-3 mt-4'>
+                <div className='bg-[#22d3ee]/10 border border-[#22d3ee]/30 rounded-lg p-3 mt-4'>
                   <div className='flex items-start gap-2'>
-                    <Check className='h-5 w-5 text-green-600 flex-shrink-0 mt-0.5' />
-                    <div className='text-sm text-green-800'>
+                    <Check className='h-5 w-5 text-[#22d3ee] flex-shrink-0 mt-0.5' />
+                    <div className='text-sm text-foreground'>
                       <p className='font-medium'>Secure Payment</p>
-                      <p className='text-green-700'>Your payment is protected by Stripe</p>
+                      <p className='text-foreground/80'>Your payment is protected by Stripe</p>
                     </div>
                   </div>
                 </div>

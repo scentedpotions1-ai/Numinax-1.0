@@ -155,9 +155,9 @@ export default function CartPage() {
                   <CardContent className='p-6'>
                     <div className='flex gap-4'>
                       <div className='flex-1'>
-                        <h3 className='font-semibold text-lg mb-1'>{item.marketplace_products.name}</h3>
-                        <p className='text-sm text-gray-600 mb-3'>{item.marketplace_products.description}</p>
-                        <p className='text-sm text-gray-500 capitalize'>{item.marketplace_products.product_type}</p>
+                        <h3 className='font-semibold text-lg mb-1 text-foreground'>{item.marketplace_products.name}</h3>
+                        <p className='text-sm text-foreground/80 mb-3'>{item.marketplace_products.description}</p>
+                        <p className='text-sm text-foreground/60 capitalize'>{item.marketplace_products.product_type}</p>
                       </div>
                       <div className='flex flex-col items-end gap-4'>
                         <div className='text-right'>
@@ -210,10 +210,10 @@ export default function CartPage() {
                   <div className='space-y-2'>
                     {cartItems.map((item) => (
                       <div key={item.id} className='flex justify-between text-sm'>
-                        <span className='text-gray-600'>
+                        <span className='text-foreground/70'>
                           {item.marketplace_products.name} × {item.quantity}
                         </span>
-                        <span className='font-medium'>
+                        <span className='font-medium text-foreground'>
                           ${(item.marketplace_products.price * item.quantity).toFixed(2)}
                         </span>
                       </div>
@@ -237,7 +237,7 @@ export default function CartPage() {
                     <ArrowRight className='ml-2 h-5 w-5' />
                   </Button>
 
-                  <div className='text-xs text-center text-gray-500'>
+                  <div className='text-xs text-center text-muted-foreground'>
                     Secure checkout powered by Stripe
                   </div>
                 </CardContent>

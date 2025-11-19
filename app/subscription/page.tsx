@@ -27,8 +27,8 @@ export default function SubscriptionPage() {
     return (
       <div className='min-h-screen flex items-center justify-center'>
         <div className='text-center'>
-          <div className='animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto'></div>
-          <p className='mt-4 text-gray-600'>Loading subscription...</p>
+          <div className='animate-spin rounded-full h-12 w-12 border-b-2 border-[#9F7AEA] mx-auto'></div>
+          <p className='mt-4 text-muted-foreground'>Loading subscription...</p>
         </div>
       </div>
     )
@@ -47,18 +47,18 @@ export default function SubscriptionPage() {
     <div className='min-h-screen py-12 px-4 sm:px-6 lg:px-8'>
       <div className='max-w-4xl mx-auto'>
         <div className='mb-8'>
-          <h1 className='text-4xl font-bold mb-2'>Subscription Management</h1>
-          <p className='text-gray-600'>
+          <h1 className='text-4xl font-bold mb-2 bg-gradient-to-r from-[#FCD34D] via-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent'>Subscription Management</h1>
+          <p className='text-muted-foreground'>
             Manage your plan and billing information
           </p>
         </div>
 
         <div className='grid gap-6 mb-8'>
-          <Card className='border-2'>
+          <Card className='bg-card/40 backdrop-blur-md border-[#FCD34D]/30'>
             <CardHeader>
               <div className='flex items-center justify-between'>
                 <div className='flex items-center gap-3'>
-                  <Crown className='h-8 w-8 text-purple-600' />
+                  <Crown className='h-8 w-8 text-[#FCD34D]' />
                   <div>
                     <CardTitle className='flex items-center gap-2'>
                       {subscription.plan} Plan
@@ -78,10 +78,10 @@ export default function SubscriptionPage() {
             </CardHeader>
           </Card>
 
-          <Card>
+          <Card className='bg-card/40 backdrop-blur-md border-border'>
             <CardHeader>
-              <CardTitle className='flex items-center gap-2'>
-                <Calendar className='h-5 w-5' />
+              <CardTitle className='flex items-center gap-2 text-foreground'>
+                <Calendar className='h-5 w-5 text-[#22d3ee]' />
                 Usage Statistics
               </CardTitle>
             </CardHeader>
@@ -89,21 +89,21 @@ export default function SubscriptionPage() {
               <div className='space-y-4'>
                 <div>
                   <div className='flex items-center justify-between mb-2'>
-                    <span className='text-sm font-medium'>BaZi Calculations</span>
-                    <span className='text-sm text-gray-600'>
+                    <span className='text-sm font-medium text-foreground'>BaZi Calculations</span>
+                    <span className='text-sm text-muted-foreground'>
                       {subscription.calculationsUsed} / {subscription.calculationsLimit}
                     </span>
                   </div>
-                  <div className='w-full bg-gray-200 rounded-full h-2'>
+                  <div className='w-full bg-card/60 rounded-full h-2'>
                     <div
-                      className='bg-purple-600 h-2 rounded-full'
+                      className='bg-[#9F7AEA] h-2 rounded-full'
                       style={{
                         width: `${(subscription.calculationsUsed / subscription.calculationsLimit) * 100}%`,
                       }}
                     />
                   </div>
                 </div>
-                <p className='text-sm text-gray-600'>
+                <p className='text-sm text-muted-foreground'>
                   You have {subscription.calculationsLimit - subscription.calculationsUsed} calculations remaining this month.
                 </p>
               </div>
@@ -111,22 +111,22 @@ export default function SubscriptionPage() {
           </Card>
 
           {subscription.nextBilling && (
-            <Card>
+            <Card className='bg-card/40 backdrop-blur-md border-border'>
               <CardHeader>
-                <CardTitle className='flex items-center gap-2'>
-                  <CreditCard className='h-5 w-5' />
+                <CardTitle className='flex items-center gap-2 text-foreground'>
+                  <CreditCard className='h-5 w-5 text-[#22d3ee]' />
                   Billing Information
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className='space-y-3'>
                   <div className='flex items-center justify-between'>
-                    <span className='text-sm text-gray-600'>Next billing date</span>
-                    <span className='font-medium'>{subscription.nextBilling}</span>
+                    <span className='text-sm text-muted-foreground'>Next billing date</span>
+                    <span className='font-medium text-foreground'>{subscription.nextBilling}</span>
                   </div>
                   <div className='flex items-center justify-between'>
-                    <span className='text-sm text-gray-600'>Payment method</span>
-                    <span className='font-medium'> 4242</span>
+                    <span className='text-sm text-muted-foreground'>Payment method</span>
+                    <span className='font-medium text-foreground'> 4242</span>
                   </div>
                   <Button variant='outline' className='w-full mt-4'>
                     Update Payment Method
@@ -138,33 +138,33 @@ export default function SubscriptionPage() {
         </div>
 
         {subscription.plan === 'Free' && (
-          <Card className='bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-200'>
+          <Card className='bg-card/40 backdrop-blur-md border-[#FCD34D]/30'>
             <CardHeader>
-              <CardTitle className='text-xl'>Unlock Premium Features</CardTitle>
-              <CardDescription>
+              <CardTitle className='text-xl text-foreground'>Unlock Premium Features</CardTitle>
+              <CardDescription className='text-muted-foreground'>
                 Upgrade to access unlimited calculations, advanced insights, and priority support
               </CardDescription>
             </CardHeader>
             <CardContent>
               <ul className='space-y-2 mb-6'>
                 <li className='flex items-center gap-2'>
-                  <ArrowRight className='h-4 w-4 text-purple-600' />
-                  <span className='text-sm'>Unlimited BaZi calculations</span>
+                  <ArrowRight className='h-4 w-4 text-[#FCD34D]' />
+                  <span className='text-sm text-foreground/80'>Unlimited BaZi calculations</span>
                 </li>
                 <li className='flex items-center gap-2'>
-                  <ArrowRight className='h-4 w-4 text-purple-600' />
-                  <span className='text-sm'>Advanced health recommendations</span>
+                  <ArrowRight className='h-4 w-4 text-[#FCD34D]' />
+                  <span className='text-sm text-foreground/80'>Advanced health recommendations</span>
                 </li>
                 <li className='flex items-center gap-2'>
-                  <ArrowRight className='h-4 w-4 text-purple-600' />
-                  <span className='text-sm'>Priority customer support</span>
+                  <ArrowRight className='h-4 w-4 text-[#FCD34D]' />
+                  <span className='text-sm text-foreground/80'>Priority customer support</span>
                 </li>
                 <li className='flex items-center gap-2'>
-                  <ArrowRight className='h-4 w-4 text-purple-600' />
-                  <span className='text-sm'>Exclusive marketplace discounts</span>
+                  <ArrowRight className='h-4 w-4 text-[#FCD34D]' />
+                  <span className='text-sm text-foreground/80'>Exclusive marketplace discounts</span>
                 </li>
               </ul>
-              <Button asChild className='w-full' size='lg'>
+              <Button asChild className='w-full bg-[#FCD34D] text-[#0B0E1A] hover:bg-[#FCD34D]/90' size='lg'>
                 <Link href='/pricing'>View All Plans</Link>
               </Button>
             </CardContent>

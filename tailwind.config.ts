@@ -8,10 +8,21 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        playfair: ['var(--font-playfair)', 'serif'],
+        inter: ['var(--font-inter)', 'sans-serif'],
+      },
       colors: {
-        primary: 'hsl(262 83% 58%)',
-        background: 'hsl(0 0% 100%)',
-        foreground: 'hsl(240 10% 25%)',
+        'numinax-black': '#0B0E1A',
+        'midnight-obsidian': '#1E2133',
+        'midnight-obsidian-light': '#1E2133',
+        'philosophers-gold': '#C4B5FD',
+        'numinous-violet': '#9F7AEA',
+        'stellar-silver': '#CBD5E1',
+        'cyan-bright': '#22d3ee',
+        primary: '#C4B5FD',
+        background: '#0B0E1A',
+        foreground: '#CBD5E1',
       },
     },
   },

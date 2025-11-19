@@ -10,23 +10,23 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser()
 
   return (
-    <div className='min-h-screen py-12 px-4 sm:px-6 lg:px-8'>
-      <div className='max-w-7xl mx-auto'>
-        <div className='mb-12 animate-fade-in'>
-          <h1 className='text-4xl md:text-5xl font-bold gradient-text mb-3'>
+    <div className='relative min-h-screen py-8 px-6 overflow-hidden'>
+      <div className='max-w-7xl mx-auto relative z-10'>
+        <div className='mb-12'>
+          <h1 className='text-4xl md:text-5xl font-["Playfair_Display"] font-bold bg-gradient-to-r from-[#FCD34D] via-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent mb-3'>
             Welcome back, {user?.user_metadata?.full_name || 'there'}!
           </h1>
-          <p className='text-xl text-gray-600'>
+          <p className='text-xl text-foreground/70'>
             Access your BaZi calculator and explore your cosmic blueprint.
           </p>
         </div>
 
-        <div className='grid md:grid-cols-2 gap-6 animate-slide-up'>
-          <Card className='border-2 card-hover bg-white/80 backdrop-blur group'>
+        <div className='grid md:grid-cols-2 gap-6'>
+          <Card className='bg-card/40 backdrop-blur-md border-border hover:border-[#22d3ee]/50 transition-all duration-300 group'>
             <CardHeader>
               <div className='flex items-center justify-between'>
-                <div className='p-3 rounded-xl bg-gradient-to-br from-purple-100 to-purple-200'>
-                  <Calculator className='h-10 w-10 text-purple-600' />
+                <div className='p-3 rounded-xl bg-[#9F7AEA]/20'>
+                  <Calculator className='h-10 w-10 text-[#9F7AEA]' />
                 </div>
                 <ArrowRight className='h-5 w-5 text-muted-foreground group-hover:text-purple-600 group-hover:translate-x-1 transition-all' />
               </div>
@@ -42,11 +42,11 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className='border-2 card-hover bg-white/80 backdrop-blur group'>
+          <Card className='bg-card/40 backdrop-blur-md border-border hover:border-[#22d3ee]/50 transition-all duration-300 group'>
             <CardHeader>
               <div className='flex items-center justify-between'>
-                <div className='p-3 rounded-xl bg-gradient-to-br from-pink-100 to-pink-200'>
-                  <User className='h-10 w-10 text-pink-600' />
+                <div className='p-3 rounded-xl bg-[#FCD34D]/20'>
+                  <User className='h-10 w-10 text-[#FCD34D]' />
                 </div>
                 <ArrowRight className='h-5 w-5 text-muted-foreground group-hover:text-pink-600 group-hover:translate-x-1 transition-all' />
               </div>
@@ -62,39 +62,49 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className='border-2'>
+          <Card className='bg-card/40 backdrop-blur-md border-border hover:border-[#22d3ee]/50 transition-all duration-300 group'>
             <CardHeader>
-              <History className='h-10 w-10 text-purple-500' />
+              <div className='flex items-center justify-between'>
+                <div className='p-3 rounded-xl bg-[#9F7AEA]/20'>
+                  <History className='h-10 w-10 text-[#9F7AEA]' />
+                </div>
+                <ArrowRight className='h-5 w-5 text-muted-foreground group-hover:text-[#22d3ee] group-hover:translate-x-1 transition-all' />
+              </div>
               <CardTitle className='mt-4'>Calculation History</CardTitle>
               <CardDescription>
                 View your past calculations and saved results.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className='text-sm text-muted-foreground font-medium'>
-                Coming soon...
-              </p>
+              <Button asChild className='w-full h-11' variant='outline'>
+                <Link href='/profile#history'>View History</Link>
+              </Button>
             </CardContent>
           </Card>
 
-          <Card className='border-2'>
+          <Card className='bg-card/40 backdrop-blur-md border-border hover:border-[#22d3ee]/50 transition-all duration-300 group'>
             <CardHeader>
-              <Settings className='h-10 w-10 text-pink-500' />
+              <div className='flex items-center justify-between'>
+                <div className='p-3 rounded-xl bg-[#FCD34D]/20'>
+                  <Settings className='h-10 w-10 text-[#FCD34D]' />
+                </div>
+                <ArrowRight className='h-5 w-5 text-muted-foreground group-hover:text-[#22d3ee] group-hover:translate-x-1 transition-all' />
+              </div>
               <CardTitle className='mt-4'>Account Settings</CardTitle>
               <CardDescription>
                 Manage your profile and preferences.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className='text-sm text-muted-foreground font-medium'>
-                Coming soon...
-              </p>
+              <Button asChild className='w-full h-11' variant='outline'>
+                <Link href='/profile'>Manage Settings</Link>
+              </Button>
             </CardContent>
           </Card>
 
-          <Card className='border-2'>
+          <Card className='bg-card/40 backdrop-blur-md border-border'>
             <CardHeader>
-              <BookOpen className='h-10 w-10 text-blue-500' />
+              <BookOpen className='h-10 w-10 text-[#22d3ee]' />
               <CardTitle className='mt-4'>Learn More</CardTitle>
               <CardDescription>
                 Explore BaZi and ECM constitution medicine resources.
@@ -107,9 +117,9 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className='border-2 border-purple-600'>
+          <Card className='bg-card/40 backdrop-blur-md border-2 border-[#9F7AEA]'>
             <CardHeader>
-              <Crown className='h-10 w-10 text-purple-600' />
+              <Crown className='h-10 w-10 text-[#9F7AEA]' />
               <CardTitle className='mt-4 flex items-center gap-2'>
                 Subscription
                 <Badge>Free</Badge>
@@ -125,9 +135,9 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className='border-2'>
+          <Card className='bg-card/40 backdrop-blur-md border-border'>
             <CardHeader>
-              <ShoppingBag className='h-10 w-10 text-green-500' />
+              <ShoppingBag className='h-10 w-10 text-[#22d3ee]' />
               <CardTitle className='mt-4'>Marketplace</CardTitle>
               <CardDescription>
                 Browse premium reports, guides, and courses.

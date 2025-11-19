@@ -108,11 +108,11 @@ export default function MarketplacePage() {
   }
 
   return (
-    <div className='min-h-screen py-12 px-4 sm:px-6 lg:px-8'>
-      <div className='max-w-7xl mx-auto'>
+    <div className='relative min-h-screen py-8 px-6 overflow-hidden'>
+      <div className='max-w-7xl mx-auto relative z-10'>
         <div className='mb-12'>
-          <h1 className='text-4xl font-bold mb-4'>Premium Marketplace</h1>
-          <p className='text-lg text-gray-600'>
+          <h1 className='text-4xl md:text-5xl font-["Playfair_Display"] font-bold bg-gradient-to-r from-[#FCD34D] via-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent mb-4'>Premium Marketplace</h1>
+          <p className='text-lg text-foreground/70'>
             Enhance your BaZi journey with expert guides, courses, and personalized consultations
           </p>
         </div>
@@ -136,17 +136,17 @@ export default function MarketplacePage() {
             return (
               <Card
                 key={product.id}
-                className={product.is_featured ? 'border-2 border-purple-600' : ''}
+                className={`bg-card/40 backdrop-blur-md border-border hover:border-[#22d3ee]/50 transition-all duration-300 ${product.is_featured ? 'border-2 border-[#9F7AEA]' : ''}`}
               >
                 {product.is_featured && (
-                  <div className='bg-purple-600 text-white text-center py-1 text-sm font-semibold flex items-center justify-center gap-1'>
+                  <div className='bg-[#9F7AEA] text-[#0B0E1A] text-center py-1 text-sm font-semibold flex items-center justify-center gap-1'>
                     <Crown className='h-4 w-4' />
                     Featured
                   </div>
                 )}
                 <CardHeader>
                   <div className='flex items-start justify-between mb-2'>
-                    <Icon className='h-8 w-8 text-purple-600' />
+                    <Icon className='h-8 w-8 text-[#22d3ee]' />
                     <Badge className={typeColors[product.product_type as keyof typeof typeColors]}>
                       {product.product_type}
                     </Badge>
@@ -166,7 +166,7 @@ export default function MarketplacePage() {
                       ({product.review_count} reviews)
                     </span>
                   </div>
-                  <div className='text-3xl font-bold text-purple-600'>
+                  <div className='text-3xl font-bold text-[#FCD34D]'>
                     ${product.price}
                   </div>
                 </CardContent>
@@ -202,11 +202,11 @@ export default function MarketplacePage() {
           })}
         </div>
 
-        <div className='mt-16 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-8 text-center'>
-          <h2 className='text-2xl font-bold mb-3'>
+        <div className='mt-16 bg-gradient-to-r from-[#22d3ee]/10 to-[#9F7AEA]/10 backdrop-blur-md border border-[#22d3ee]/30 rounded-xl p-8 text-center'>
+          <h2 className='text-2xl font-bold mb-3 text-foreground'>
             Looking for something specific?
           </h2>
-          <p className='text-gray-600 mb-6'>
+          <p className='text-foreground/70 mb-6'>
             Request a custom analysis or consultation tailored to your needs
           </p>
           <Button size='lg'>

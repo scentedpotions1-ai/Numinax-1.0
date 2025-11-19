@@ -61,26 +61,26 @@ export default function SignupPage() {
   }
 
   return (
-    <div className='min-h-screen flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8'>
-      <div className='sm:mx-auto sm:w-full sm:max-w-md'>
-        <div className='flex justify-center items-center gap-2 mb-6'>
-          <Sparkles className='h-8 w-8 text-purple-600' />
-          <h1 className='text-3xl font-bold bg-gradient-to-r from-purple-600 to-purple-800 bg-clip-text text-transparent'>
+    <div className='relative min-h-screen flex flex-col justify-center py-8 px-6 overflow-hidden'>
+      <div className='sm:mx-auto sm:w-full sm:max-w-md relative z-10'>
+        <div className='flex justify-center items-center gap-2 mb-8'>
+          <Sparkles className='h-8 w-8 text-[#22d3ee]' />
+          <h1 className='text-3xl font-bold font-[\"Playfair_Display\"] bg-gradient-to-r from-[#FCD34D] via-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent'>
             Numinax
           </h1>
         </div>
 
-        <Card>
+        <Card className='bg-card/40 backdrop-blur-md border-border'>
           <CardHeader className='space-y-1'>
-            <CardTitle className='text-2xl text-center'>Create an account</CardTitle>
-            <CardDescription className='text-center'>
+            <CardTitle className='text-2xl text-center text-foreground'>Create an account</CardTitle>
+            <CardDescription className='text-center text-muted-foreground'>
               Enter your details to get started
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form className='space-y-4' onSubmit={handleSubmit}>
               {error && (
-                <div className='bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-md text-sm'>
+                <div className='bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-md text-sm backdrop-blur-md'>
                   {error}
                 </div>
               )}

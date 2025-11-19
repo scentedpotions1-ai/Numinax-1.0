@@ -5,6 +5,7 @@ import { BaziForm } from '@/components/BaziForm'
 import { BaziResults } from '@/components/BaziResults'
 import type { BaziResult } from '@/lib/core/bazi'
 import { Sparkles } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
 
 export default function CalculatorPage() {
   const [baziData, setBaziData] = useState<BaziResult | null>(null)
@@ -50,29 +51,32 @@ export default function CalculatorPage() {
   }
 
   return (
-    <div className='min-h-screen py-12 px-4 sm:px-6 lg:px-8'>
-      <div className='max-w-6xl mx-auto'>
-        <div className='text-center mb-12 animate-fade-in'>
-          <div className='inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-purple-100 to-pink-100 border border-purple-200 text-purple-700 text-sm font-medium shadow-sm mb-6'>
+    <div className='relative min-h-screen py-8 px-6 overflow-hidden'>
+      <div className='max-w-6xl mx-auto relative z-10'>
+        <div className='text-center mb-12'>
+          <Badge 
+            variant="outline" 
+            className='mb-6 px-4 py-2 text-sm border-[#22d3ee]/30 bg-[#22d3ee]/5 text-[#22d3ee] hover:bg-[#22d3ee]/10 transition-colors inline-flex items-center gap-2'
+          >
             <Sparkles className='h-4 w-4' />
             BaZi Calculator
-          </div>
-          <h1 className='text-4xl md:text-5xl font-bold mb-4 gradient-text'>
+          </Badge>
+          <h1 className='text-5xl md:text-6xl font-["Playfair_Display"] font-bold mb-6 bg-gradient-to-r from-[#FCD34D] via-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent'>
             Calculate Your Four Pillars
           </h1>
-          <p className='text-lg md:text-xl text-gray-600 max-w-2xl mx-auto'>
+          <p className='text-lg md:text-xl text-foreground/70 max-w-2xl mx-auto'>
             Enter your birth details to discover your BaZi chart and ECM constitution type
           </p>
         </div>
 
         {error && (
-          <div className='mb-6 p-4 bg-red-50 border-2 border-red-200 rounded-xl text-red-700 animate-fade-in shadow-sm'>
+          <div className='mb-6 p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-destructive backdrop-blur-md'>
             <p className='font-semibold'>Error</p>
             <p>{error}</p>
           </div>
         )}
 
-        <div className='animate-slide-up'>
+        <div>
           {!baziData ? (
             <BaziForm onCalculate={handleCalculate} loading={loading} />
           ) : (
