@@ -144,11 +144,8 @@ export function ECMResults({ baziResult }: ECMResultsProps) {
                       {stability.hasBilateralSupport ? 'Yes ✓' : 'No ❌'}
                     </td>
                     <td style={{ padding: '0.5rem', textAlign: 'center' }}>
-                      <div style={{ color: stability.isOverDemanding ? '#e74c3c' : '#27ae60' }}>
-                        Self: {stability.isOverDemanding ? 'Yes ❌' : 'No ✓'}
-                      </div>
-                      <div style={{ color: stability.parentIsOverDemanding ? '#e74c3c' : '#27ae60', fontSize: '0.8em' }}>
-                        Parent: {stability.parentIsOverDemanding ? 'Yes ❌' : 'No ✓'}
+                      <div style={{ color: stability.childIsOverDemanding ? '#e74c3c' : '#27ae60' }}>
+                        Child: {stability.childIsOverDemanding ? 'Yes ❌' : 'No ✓'}
                       </div>
                     </td>
                     <td style={{ padding: '0.5rem', textAlign: 'center', fontWeight: 'bold', color: stability.isStable ? '#27ae60' : '#95a5a6' }}>
