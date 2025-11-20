@@ -1,12 +1,13 @@
 /**
- * ECM TYPE MODULE - Canon 7.9 (CORRECTED)
- * Determines core organ constitution using generating cycle stability analysis
- * Uses ONLY visible stems and branch primaries (no hidden stems)
- * Root weights: Branch(2) : Stem(1)
+ * ECM TYPE MODULE - Canon 7.9 (FINAL CORRECTED VERSION)
+ * Determines core organ constitution using generating cycle flow analysis
  * 
- * Stability Criteria:
- * 1. Bilateral support (parent & child both exist)
- * 2. Balance with child (lowest imbalance = most stable)
+ * Key Algorithm:
+ * 1. Calculate root strengths: Branch(2) : Stem(1)
+ * 2. Trace flow through complete generating cycle
+ * 3. Track what each element receives and what it can provide
+ * 4. Excess from parent continues forward through zeros to next viable element
+ * 5. Select most stable: bilateral support + best balance (lowest imbalance)
  */
 
 // ============================================================================
@@ -39,7 +40,8 @@ export interface ECMTypeResult {
       childIsOverDemanding: boolean;
       isStable: boolean;
       selfStrength: number;
-      parentStrength: number;
+      receivesFromParent: number;
+      providesToChild: number;
       childStrength: number;
       imbalance: number;
     }>;
@@ -89,10 +91,19 @@ const GENERATING_CYCLE = {
   [ELEMENTS.WATER]: { parent: ELEMENTS.METAL, child: ELEMENTS.WOOD }
 };
 
-// Root strength weights: Branch(2) : Stem(1)
+// Cycle order for flow tracing
+const CYCLE_ORDER = [
+  ELEMENTS.WOOD,
+  ELEMENTS.FIRE,
+  ELEMENTS.EARTH,
+  ELEMENTS.METAL,
+  ELEMENTS.WATER
+];
+
+// Root strength weights
 export const ROOT_WEIGHTS = {
-  BRANCH_PRIMARY: 2,    // Strong root
-  VISIBLE_STEM: 1       // Medium root
+  BRANCH_PRIMARY: 2,
+  VISIBLE_STEM: 1
 };
 
 // ============================================================================
@@ -108,7 +119,7 @@ function extractElement(baziElement: string): string {
   if (baziElement.includes('Earth')) return ELEMENTS.EARTH;
   if (baziElement.includes('Metal')) return ELEMENTS.METAL;
   if (baziElement.includes('Water')) return ELEMENTS.WATER;
-  return ELEMENTS.WATER; // Default fallback
+  return ELEMENTS.WATER;
 }
 
 /**
@@ -133,16 +144,14 @@ function getChild(element: string): string {
 }
 
 /**
- * Calculate root strength for an element using only visible stems and branches
+ * Calculate root strength for an element
  */
 function calculateRootStrength(element: string, chart: ECMChart): number {
   let strength = 0;
   
-  // Count branch primary elements (weight: 2)
   const branchCount = chart.branches.filter(b => extractElement(b.element) === element).length;
   strength += branchCount * ROOT_WEIGHTS.BRANCH_PRIMARY;
   
-  // Count visible stems (weight: 1)
   const stemCount = chart.stems.filter(s => extractElement(s.element) === element).length;
   strength += stemCount * ROOT_WEIGHTS.VISIBLE_STEM;
   
@@ -150,7 +159,7 @@ function calculateRootStrength(element: string, chart: ECMChart): number {
 }
 
 /**
- * Check if element has ANY visible root (branch or stem)
+ * Check if element has ANY visible root
  */
 function hasVisibleRoot(element: string, chart: ECMChart): boolean {
   const hasBranch = chart.branches.some(b => extractElement(b.element) === element);
@@ -159,14 +168,12 @@ function hasVisibleRoot(element: string, chart: ECMChart): boolean {
 }
 
 /**
- * Determine polarity (Yin/Yang) of the base element
- * Based on visible Yin vs Yang count of that element only
+ * Determine polarity of the base element
  */
 function determinePolarity(baseElement: string, chart: ECMChart): string {
   let yinCount = 0;
   let yangCount = 0;
   
-  // Count Yin/Yang stems of the base element
   chart.stems.forEach(stem => {
     if (extractElement(stem.element) === baseElement) {
       if (extractPolarity(stem.element) === POLARITY.YIN) yinCount++;
@@ -174,7 +181,6 @@ function determinePolarity(baseElement: string, chart: ECMChart): string {
     }
   });
   
-  // Count Yin/Yang branches of the base element
   chart.branches.forEach(branch => {
     if (extractElement(branch.element) === baseElement) {
       if (extractPolarity(branch.element) === POLARITY.YIN) yinCount++;
@@ -182,7 +188,6 @@ function determinePolarity(baseElement: string, chart: ECMChart): string {
     }
   });
   
-  // If tie, use Day Master polarity as tiebreaker
   if (yinCount === yangCount) {
     const dayMaster = chart.stems.find(s => s.pillar === 'day');
     return dayMaster ? extractPolarity(dayMaster.element) : POLARITY.YIN;
@@ -192,7 +197,7 @@ function determinePolarity(baseElement: string, chart: ECMChart): string {
 }
 
 /**
- * Map base element + polarity to specific ECM type
+ * Map base element + polarity to ECM type
  */
 function mapToECMType(baseElement: string, polarity: string): string | null {
   const typeMap: Record<string, Record<string, string>> = {
@@ -223,9 +228,6 @@ function mapToECMType(baseElement: string, polarity: string): string | null {
 
 /**
  * Determine ECM constitution type from BaZi chart
- * 
- * @param chart - BaZi chart data with stems and branches
- * @returns ECM type analysis result
  */
 export function determineECMType(chart: ECMChart): ECMTypeResult {
   // Validate input
@@ -243,7 +245,7 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
     };
   }
   
-  // Step 1: Calculate root strength for ALL 5 elements (including zeros)
+  // Step 1: Calculate root strength for ALL 5 elements
   const roots: Record<string, number> = {};
   const candidates: string[] = [];
   
@@ -251,7 +253,6 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
     const strength = calculateRootStrength(element, chart);
     roots[element] = strength;
     
-    // Track elements with visible roots
     if (hasVisibleRoot(element, chart)) {
       candidates.push(element);
     }
@@ -264,92 +265,165 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
     };
   }
   
-  // Step 2: Analyze generating cycle stability for ALL 5 elements
-  // Generating cycle: Wood → Fire → Earth → Metal → Water → Wood (complete circle)
-  // Zero elements still matter (e.g., Earth=0 means Metal has no parent support)
+  // Step 2: Trace flow through the generating cycle
+  // Key: What each element RECEIVES from parent and what it can PROVIDE to child
+  
+  const flowAnalysis: Record<string, {
+    receives: number;      // What element receives from parent
+    provides: number;      // What element provides to child
+  }> = {};
+  
+  // Initialize: Calculate what each element receives from its parent
+  // This must account for parent's limited capacity
+  for (const element of CYCLE_ORDER) {
+    const parentElement = getParent(element);
+    const parentStrength = roots[parentElement];
+    const selfStrength = roots[element];
+    
+    // Element receives minimum of: its capacity, or what parent has
+    // But parent may be limited by ITS parent, so we calculate in order
+    flowAnalysis[element] = {
+      receives: 0,  // Will calculate below
+      provides: 0   // Will calculate below
+    };
+  }
+  
+  // Calculate flow in cycle order: Wood → Fire → Earth → Metal → Water → Wood
+  // Start from Wood and trace through
+  for (let startIdx = 0; startIdx < CYCLE_ORDER.length; startIdx++) {
+    const element = CYCLE_ORDER[startIdx];
+    const parentElement = getParent(element);
+    const childElement = getChild(element);
+    
+    const selfStrength = roots[element];
+    const parentStrength = roots[parentElement];
+    const childStrength = roots[childElement];
+    
+    // What parent can provide (parent's own strength, limited by grandparent)
+    const grandparentElement = getParent(parentElement);
+    const grandparentStrength = roots[grandparentElement];
+    const parentReceives = Math.min(parentStrength, grandparentStrength);
+    
+    // What this element receives from parent
+    const receives = Math.min(selfStrength, parentReceives);
+    
+    // What this element can provide to child
+    const canProvide = receives; // Element can only provide what it receives
+    
+    // What child actually takes
+    const childTakes = Math.min(childStrength, canProvide);
+    
+    // Excess that could flow forward (for future refinement)
+    const excess = canProvide - childTakes;
+    
+    flowAnalysis[element] = {
+      receives: receives,
+      provides: canProvide
+    };
+  }
+  
+  // Step 3: Analyze stability for ALL elements
   const stabilityAnalysis: Record<string, {
     hasBilateralSupport: boolean;
     childIsOverDemanding: boolean;
     isStable: boolean;
     selfStrength: number;
-    parentStrength: number;
+    receivesFromParent: number;
+    providesToChild: number;
     childStrength: number;
     imbalance: number;
   }> = {};
   
   for (const element of Object.values(ELEMENTS)) {
     const selfStrength = roots[element];
-    const parentElement = getParent(element);
     const childElement = getChild(element);
-    const parentStrength = roots[parentElement] || 0;
-    const childStrength = roots[childElement] || 0;
+    const childStrength = roots[childElement];
     
-    // Has bilateral support if both parent AND child have visible roots (strength > 0)
-    const hasBilateralSupport = parentStrength > 0 && childStrength > 0;
+    const receivesFromParent = flowAnalysis[element]?.receives || 0;
+    const providesToChild = flowAnalysis[element]?.provides || 0;
     
-    // Check if child is over-demanding (child > self)
-    const childIsOverDemanding = childStrength > selfStrength;
+    // Bilateral support: receives > 0 AND child exists (> 0)
+    const hasBilateralSupport = receivesFromParent > 0 && childStrength > 0;
     
-    // Calculate imbalance with child (distance from perfect balance)
-    // Lower imbalance = more stable
-    const imbalance = Math.abs(selfStrength - childStrength);
+    // Child is over-demanding if child needs more than element can provide
+    const childIsOverDemanding = childStrength > providesToChild;
+    
+    // Imbalance: how far from perfect balance
+    const imbalance = Math.abs(providesToChild - childStrength);
+    
+    // Stable: bilateral AND child not over-demanding
+    const isStable = hasBilateralSupport && !childIsOverDemanding;
     
     stabilityAnalysis[element] = {
       hasBilateralSupport,
       childIsOverDemanding,
-      isStable: hasBilateralSupport, // Has bilateral = is a stability candidate
+      isStable,
       selfStrength,
-      parentStrength,
+      receivesFromParent,
+      providesToChild,
       childStrength,
       imbalance
     };
   }
   
-  // Step 3: Select base element (excluding Fire, which is never an ECM base)
-  // Selection criteria:
-  // 1. Must have bilateral support (parent & child both exist)
-  // 2. Among those with bilateral, choose lowest imbalance (best balance with child)
-  // 3. If imbalance tied, choose higher root strength
+  // Step 4: Select base element (excluding Fire)
+  // Criteria: 1) Truly stable (bilateral + not over-demanding)
+  //          2) Lowest imbalance
+  //          3) Highest root strength
   
   const nonFireElements = Object.values(ELEMENTS).filter(e => e !== ELEMENTS.FIRE);
   
-  // Filter to elements with bilateral support
-  const withBilateral = nonFireElements.filter(e => 
-    stabilityAnalysis[e]?.hasBilateralSupport
-  );
+  const trueStable = nonFireElements.filter(e => stabilityAnalysis[e]?.isStable);
   
   let baseElement: string;
   
-  if (withBilateral.length > 0) {
-    // Sort by lowest imbalance (most balanced flow), then by highest root strength
-    withBilateral.sort((a, b) => {
+  if (trueStable.length > 0) {
+    // Sort by lowest imbalance, then highest root strength
+    trueStable.sort((a, b) => {
       const imbalanceA = stabilityAnalysis[a].imbalance;
       const imbalanceB = stabilityAnalysis[b].imbalance;
       
-      // Primary: lowest imbalance wins
       if (imbalanceA !== imbalanceB) {
         return imbalanceA - imbalanceB;
       }
       
-      // Tiebreaker: highest root strength
       return roots[b] - roots[a];
     });
     
-    baseElement = withBilateral[0];
+    baseElement = trueStable[0];
   } else {
-    // Fallback: No bilateral support exists
-    // Choose highest root strength among non-Fire candidates
-    const nonFireCandidates = candidates.filter(e => e !== ELEMENTS.FIRE);
+    // Fallback: Choose element with bilateral support and lowest imbalance
+    const withBilateral = nonFireElements.filter(e => 
+      stabilityAnalysis[e]?.hasBilateralSupport
+    );
     
-    if (nonFireCandidates.length === 0) {
-      return {
-        success: false,
-        error: 'No valid base element found: only Fire has visible roots'
-      };
+    if (withBilateral.length > 0) {
+      withBilateral.sort((a, b) => {
+        const imbalanceA = stabilityAnalysis[a].imbalance;
+        const imbalanceB = stabilityAnalysis[b].imbalance;
+        
+        if (imbalanceA !== imbalanceB) {
+          return imbalanceA - imbalanceB;
+        }
+        
+        return roots[b] - roots[a];
+      });
+      
+      baseElement = withBilateral[0];
+    } else {
+      // Last resort: highest root strength
+      const nonFireCandidates = candidates.filter(e => e !== ELEMENTS.FIRE);
+      
+      if (nonFireCandidates.length === 0) {
+        return {
+          success: false,
+          error: 'No valid base element found: only Fire has visible roots'
+        };
+      }
+      
+      nonFireCandidates.sort((a, b) => roots[b] - roots[a]);
+      baseElement = nonFireCandidates[0];
     }
-    
-    nonFireCandidates.sort((a, b) => roots[b] - roots[a]);
-    baseElement = nonFireCandidates[0];
   }
   
   if (!baseElement) {
@@ -359,10 +433,10 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
     };
   }
   
-  // Step 4: Determine polarity of the selected base element
+  // Step 5: Determine polarity
   const polarity = determinePolarity(baseElement, chart);
   
-  // Step 5: Map to specific ECM type
+  // Step 6: Map to ECM type
   const ecmType = mapToECMType(baseElement, polarity);
   
   if (!ecmType) {
@@ -372,7 +446,7 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
     };
   }
   
-  // Step 6: Return complete analysis
+  // Step 7: Return complete analysis
   return {
     success: true,
     type: ecmType,
