@@ -7,21 +7,36 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Sparkles } from 'lucide-react'
+import { Sparkles, Mail, CheckCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
 export default function SignupPage() {
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
+  const [confirmEmail, setConfirmEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [emailSent, setEmailSent] = useState(false)
   const router = useRouter()
   const supabase = createClient()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+
+    // Validate email confirmation
+    if (email !== confirmEmail) {
+      setError('Email addresses do not match. Please check and try again.')
+      return
+    }
+
+    // Validate password
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters long.')
+      return
+    }
+
     setLoading(true)
 
     try {
@@ -32,7 +47,7 @@ export default function SignupPage() {
           data: {
             full_name: fullName,
           },
-          emailRedirectTo: `${window.location.origin}/dashboard`,
+          emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL || window.location.origin}/dashboard`,
         },
       })
 
@@ -49,8 +64,8 @@ export default function SignupPage() {
           router.push('/dashboard')
           router.refresh()
         } else {
-          // Email confirmation required
-          setError('Please check your email to confirm your account before signing in.')
+          // Email confirmation required - show success message
+          setEmailSent(true)
           setLoading(false)
         }
       }
@@ -78,67 +93,140 @@ export default function SignupPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form className='space-y-4' onSubmit={handleSubmit}>
-              {error && (
-                <div className='bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-md text-sm backdrop-blur-md'>
-                  {error}
+            {emailSent ? (
+              <div className='space-y-6 py-4'>
+                <div className='flex justify-center'>
+                  <div className='rounded-full bg-[#22d3ee]/20 p-4'>
+                    <Mail className='h-12 w-12 text-[#22d3ee]' />
+                  </div>
                 </div>
-              )}
-
-              <div className='space-y-2'>
-                <Label htmlFor='fullName'>Full Name</Label>
-                <Input
-                  id='fullName'
-                  name='fullName'
-                  type='text'
-                  autoComplete='name'
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder='John Doe'
-                />
+                <div className='text-center space-y-2'>
+                  <h3 className='text-xl font-semibold text-foreground'>Check your email</h3>
+                  <p className='text-muted-foreground text-sm'>
+                    We've sent a confirmation email to:
+                  </p>
+                  <p className='text-[#22d3ee] font-medium'>{email}</p>
+                </div>
+                <div className='bg-[#22d3ee]/10 border border-[#22d3ee]/30 rounded-lg p-4 space-y-3'>
+                  <div className='flex items-start gap-3'>
+                    <CheckCircle className='h-5 w-5 text-[#22d3ee] flex-shrink-0 mt-0.5' />
+                    <div className='text-sm text-foreground/80'>
+                      <p className='font-medium mb-1'>Next steps:</p>
+                      <ol className='list-decimal list-inside space-y-1 text-muted-foreground'>
+                        <li>Open the email from Numinax</li>
+                        <li>Click the confirmation link</li>
+                        <li>You'll be redirected to your dashboard</li>
+                      </ol>
+                    </div>
+                  </div>
+                </div>
+                <div className='text-center text-sm text-muted-foreground'>
+                  <p>Didn't receive the email? Check your spam folder or</p>
+                  <button
+                    onClick={() => {
+                      setEmailSent(false)
+                      setEmail('')
+                      setConfirmEmail('')
+                      setPassword('')
+                      setFullName('')
+                    }}
+                    className='text-[#22d3ee] hover:underline font-medium'
+                  >
+                    try again with a different email
+                  </button>
+                </div>
+                <Button asChild className='w-full'>
+                  <Link href='/login'>Go to login</Link>
+                </Button>
               </div>
+            ) : (
+              <form className='space-y-4' onSubmit={handleSubmit}>
+                {error && (
+                  <div className='bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-md text-sm backdrop-blur-md'>
+                    {error}
+                  </div>
+                )}
 
-              <div className='space-y-2'>
-                <Label htmlFor='email'>Email address</Label>
-                <Input
-                  id='email'
-                  name='email'
-                  type='email'
-                  autoComplete='email'
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder='you@example.com'
-                />
-              </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='fullName' className='text-foreground'>Full Name</Label>
+                  <Input
+                    id='fullName'
+                    name='fullName'
+                    type='text'
+                    autoComplete='name'
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder='John Doe'
+                    className='bg-card/30'
+                  />
+                </div>
 
-              <div className='space-y-2'>
-                <Label htmlFor='password'>Password</Label>
-                <Input
-                  id='password'
-                  name='password'
-                  type='password'
-                  autoComplete='new-password'
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder='Minimum 6 characters'
-                />
-              </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='email' className='text-foreground'>Email address</Label>
+                  <Input
+                    id='email'
+                    name='email'
+                    type='email'
+                    autoComplete='email'
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder='you@example.com'
+                    className='bg-card/30'
+                  />
+                </div>
 
-              <Button type='submit' className='w-full' disabled={loading}>
-                {loading ? 'Creating account...' : 'Sign up'}
-              </Button>
+                <div className='space-y-2'>
+                  <Label htmlFor='confirmEmail' className='text-foreground'>Confirm Email address</Label>
+                  <Input
+                    id='confirmEmail'
+                    name='confirmEmail'
+                    type='email'
+                    autoComplete='email'
+                    required
+                    value={confirmEmail}
+                    onChange={(e) => setConfirmEmail(e.target.value)}
+                    placeholder='you@example.com'
+                    className={`bg-card/30 ${confirmEmail && email !== confirmEmail ? 'border-destructive' : ''}`}
+                  />
+                  {confirmEmail && email !== confirmEmail && (
+                    <p className='text-xs text-destructive'>Email addresses do not match</p>
+                  )}
+                </div>
 
-              <p className='text-center text-sm text-gray-600'>
-                Already have an account?{' '}
-                <Link href='/login' className='font-medium text-purple-600 hover:underline'>
-                  Sign in
-                </Link>
-              </p>
-            </form>
+                <div className='space-y-2'>
+                  <Label htmlFor='password' className='text-foreground'>Password</Label>
+                  <Input
+                    id='password'
+                    name='password'
+                    type='password'
+                    autoComplete='new-password'
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder='Minimum 6 characters'
+                    className='bg-card/30'
+                  />
+                </div>
+
+                <Button 
+                  type='submit' 
+                  className='w-full bg-[#FCD34D] text-[#0B0E1A] hover:bg-[#FCD34D]/90' 
+                  disabled={loading || (confirmEmail.length > 0 && email !== confirmEmail)}
+                >
+                  {loading ? 'Creating account...' : 'Sign up'}
+                </Button>
+
+                <p className='text-center text-sm text-muted-foreground'>
+                  Already have an account?{' '}
+                  <Link href='/login' className='font-medium text-[#22d3ee] hover:underline'>
+                    Sign in
+                  </Link>
+                </p>
+              </form>
+            )}
           </CardContent>
         </Card>
       </div>
