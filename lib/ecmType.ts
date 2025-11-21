@@ -267,10 +267,10 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
   
   // Step 2: Trace flow through the generating cycle (ONE PASS)
   // Key rules:
-  // 1. Flow passes through zero elements
-  // 2. Only what child TAKES flows forward (not what parent provides)
-  // 3. Parent unstable if child over-demanding
-  // 4. Parent stable if over-feeding (excess absorbed by system)
+  // 1. Start with Wood's root strength
+  // 2. Flow passes through zero elements unchanged
+  // 3. If child demands more than parent provides: parent is UNSTABLE (not eligible)
+  // 4. Excess (what child doesn't take) continues forward in cycle
   
   const flowAnalysis: Record<string, {
     receives: number;
@@ -283,14 +283,14 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
     flowAnalysis[element] = {
       receives: 0,
       provides: 0,
-      isStable: false
+      isStable: true  // Start as stable, mark unstable if child over-demands
     };
   }
   
-  // Start: Water feeds into Wood at beginning of cycle
-  let currentFlow = roots[ELEMENTS.WATER];
+  // Start: Wood begins the cycle with its own root strength
+  let currentFlow = roots[ELEMENTS.WOOD];
   
-  // Single pass through cycle: Wood → Fire → Earth → Metal → Water → Wood
+  // Single pass through cycle: Wood → Fire → Earth → Metal → Water → (back to Wood)
   for (let i = 0; i < CYCLE_ORDER.length; i++) {
     const parentElement = CYCLE_ORDER[i];
     const childElement = getChild(parentElement);
@@ -312,19 +312,20 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
     // Child takes minimum of what it needs and what parent provides
     const childTakes = Math.min(childNeeds, parentProvides);
     
-    // Check if child is over-demanding
+    // Check if child is over-demanding (asks for more than parent can give)
     const childOverDemanding = childNeeds > parentProvides;
     
-    // Parent is stable UNLESS child is over-demanding
-    flowAnalysis[parentElement].isStable = !childOverDemanding;
+    // If child over-demands, parent is UNSTABLE and not eligible
+    if (childOverDemanding) {
+      flowAnalysis[parentElement].isStable = false;
+    }
     
-    // Only what child takes flows forward
-    currentFlow = childTakes;
+    // Excess continues forward: what parent provides minus what child takes
+    const excess = parentProvides - childTakes;
+    
+    // Current flow = what child takes + excess that continues forward
+    currentFlow = childTakes + excess;
   }
-  
-  // After cycle completes, Water receives the final flow
-  flowAnalysis[ELEMENTS.WATER].receives = currentFlow;
-  flowAnalysis[ELEMENTS.WATER].provides = currentFlow;
   
   // Step 3: Analyze stability and bilateral support for ALL elements
   const stabilityAnalysis: Record<string, {
