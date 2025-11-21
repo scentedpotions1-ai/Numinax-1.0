@@ -265,64 +265,68 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
     };
   }
   
-  // Step 2: Trace flow through the generating cycle
-  // Key: What each element RECEIVES from parent and what it can PROVIDE to child
+  // Step 2: Trace flow through the generating cycle (ONE PASS)
+  // Key rules:
+  // 1. Flow passes through zero elements
+  // 2. Only what child TAKES flows forward (not what parent provides)
+  // 3. Parent unstable if child over-demanding
+  // 4. Parent stable if over-feeding (excess absorbed by system)
   
   const flowAnalysis: Record<string, {
-    receives: number;      // What element receives from parent
-    provides: number;      // What element provides to child
+    receives: number;
+    provides: number;
+    isStable: boolean;
   }> = {};
   
-  // Initialize: Calculate what each element receives from its parent
-  // This must account for parent's limited capacity
-  for (const element of CYCLE_ORDER) {
-    const parentElement = getParent(element);
-    const parentStrength = roots[parentElement];
-    const selfStrength = roots[element];
-    
-    // Element receives minimum of: its capacity, or what parent has
-    // But parent may be limited by ITS parent, so we calculate in order
+  // Initialize all elements
+  for (const element of Object.values(ELEMENTS)) {
     flowAnalysis[element] = {
-      receives: 0,  // Will calculate below
-      provides: 0   // Will calculate below
+      receives: 0,
+      provides: 0,
+      isStable: false
     };
   }
   
-  // Calculate flow in cycle order: Wood → Fire → Earth → Metal → Water → Wood
-  // Start from Wood and trace through
-  for (let startIdx = 0; startIdx < CYCLE_ORDER.length; startIdx++) {
-    const element = CYCLE_ORDER[startIdx];
-    const parentElement = getParent(element);
-    const childElement = getChild(element);
+  // Start: Water feeds into Wood at beginning of cycle
+  let currentFlow = roots[ELEMENTS.WATER];
+  
+  // Single pass through cycle: Wood → Fire → Earth → Metal → Water → Wood
+  for (let i = 0; i < CYCLE_ORDER.length; i++) {
+    const parentElement = CYCLE_ORDER[i];
+    const childElement = getChild(parentElement);
+    const childNeeds = roots[childElement];
     
-    const selfStrength = roots[element];
-    const parentStrength = roots[parentElement];
-    const childStrength = roots[childElement];
+    // What parent can provide (what's currently flowing)
+    const parentProvides = currentFlow;
     
-    // What parent can provide (parent's own strength, limited by grandparent)
-    const grandparentElement = getParent(parentElement);
-    const grandparentStrength = roots[grandparentElement];
-    const parentReceives = Math.min(parentStrength, grandparentStrength);
+    // Store what parent receives and provides
+    flowAnalysis[parentElement].receives = currentFlow;
+    flowAnalysis[parentElement].provides = currentFlow;
     
-    // What this element receives from parent
-    const receives = Math.min(selfStrength, parentReceives);
+    // If child is 0, flow passes through unchanged
+    if (childNeeds === 0) {
+      // Flow continues unchanged through zero element
+      continue;
+    }
     
-    // What this element can provide to child
-    const canProvide = receives; // Element can only provide what it receives
+    // Child takes minimum of what it needs and what parent provides
+    const childTakes = Math.min(childNeeds, parentProvides);
     
-    // What child actually takes
-    const childTakes = Math.min(childStrength, canProvide);
+    // Check if child is over-demanding
+    const childOverDemanding = childNeeds > parentProvides;
     
-    // Excess that could flow forward (for future refinement)
-    const excess = canProvide - childTakes;
+    // Parent is stable UNLESS child is over-demanding
+    flowAnalysis[parentElement].isStable = !childOverDemanding;
     
-    flowAnalysis[element] = {
-      receives: receives,
-      provides: canProvide
-    };
+    // Only what child takes flows forward
+    currentFlow = childTakes;
   }
   
-  // Step 3: Analyze stability for ALL elements
+  // After cycle completes, Water receives the final flow
+  flowAnalysis[ELEMENTS.WATER].receives = currentFlow;
+  flowAnalysis[ELEMENTS.WATER].provides = currentFlow;
+  
+  // Step 3: Analyze stability and bilateral support for ALL elements
   const stabilityAnalysis: Record<string, {
     hasBilateralSupport: boolean;
     childIsOverDemanding: boolean;
@@ -336,9 +340,11 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
   
   for (const element of Object.values(ELEMENTS)) {
     const selfStrength = roots[element];
+    const parentElement = getParent(element);
     const childElement = getChild(element);
     const childStrength = roots[childElement];
     
+    // What element receives and provides from flow analysis
     const receivesFromParent = flowAnalysis[element]?.receives || 0;
     const providesToChild = flowAnalysis[element]?.provides || 0;
     
@@ -351,8 +357,8 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
     // Imbalance: how far from perfect balance
     const imbalance = Math.abs(providesToChild - childStrength);
     
-    // Stable: bilateral AND child not over-demanding
-    const isStable = hasBilateralSupport && !childIsOverDemanding;
+    // Stable: from flow analysis (set during cycle trace)
+    const isStable = flowAnalysis[element]?.isStable || false;
     
     stabilityAnalysis[element] = {
       hasBilateralSupport,
