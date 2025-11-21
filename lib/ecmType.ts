@@ -341,7 +341,6 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
   
   for (const element of Object.values(ELEMENTS)) {
     const selfStrength = roots[element];
-    const parentElement = getParent(element);
     const childElement = getChild(element);
     const childStrength = roots[childElement];
     
@@ -352,14 +351,12 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
     // Bilateral support: receives > 0 AND child exists (> 0)
     const hasBilateralSupport = receivesFromParent > 0 && childStrength > 0;
     
-    // Child is over-demanding if child needs more than element can provide
-    const childIsOverDemanding = childStrength > providesToChild;
-    
     // Imbalance: how far from perfect balance
     const imbalance = Math.abs(providesToChild - childStrength);
     
-    // Stable: from flow analysis (set during cycle trace)
+    // Use stability determined during cycle trace (no recalculation)
     const isStable = flowAnalysis[element]?.isStable || false;
+    const childIsOverDemanding = !isStable;  // If unstable, child was over-demanding
     
     stabilityAnalysis[element] = {
       hasBilateralSupport,
