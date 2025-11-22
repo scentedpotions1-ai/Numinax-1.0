@@ -3,82 +3,155 @@ export interface PricingPlan {
   name: string;
   description: string;
   price: number;
+  priceYearly?: number;
   currency: string;
   interval: 'month' | 'year' | 'lifetime';
   features: string[];
   popular?: boolean;
-  stripePriceId?: string;
+  stripePriceIdMonthly?: string;
+  stripePriceIdYearly?: string;
+  badge?: string;
+  maxSpots?: number;
+  discount?: number;
+  category: 'personal' | 'practitioner';
 }
 
-export const PRICING_PLANS: PricingPlan[] = [
+// Personal Membership Plans
+export const PERSONAL_PLANS: PricingPlan[] = [
   {
-    id: 'free',
-    name: 'Free',
-    description: 'Get started with basic BaZi calculations',
-    price: 0,
-    currency: 'USD',
-    interval: 'month',
-    features: [
-      '3 calculations per month',
-      'Basic Four Pillars analysis',
-      'ECM constitution type',
-      'Email support',
-    ],
-  },
-  {
-    id: 'pro',
-    name: 'Pro',
-    description: 'For enthusiasts and practitioners',
-    price: 19.99,
+    id: 'founders',
+    name: "Founders' Circle",
+    description: 'Only 500 lifetime spots — locked forever',
+    price: 11,
+    priceYearly: 111,
     currency: 'USD',
     interval: 'month',
     popular: true,
-    stripePriceId: 'price_pro_monthly', // Replace with your actual Stripe Price ID
+    category: 'personal',
+    badge: '500 SPOTS ONLY',
+    maxSpots: 500,
+    stripePriceIdMonthly: 'price_founders_monthly',
+    stripePriceIdYearly: 'price_founders_yearly',
     features: [
-      'Unlimited calculations',
-      'Advanced analysis reports',
-      'Calculation history storage',
-      'Export to PDF',
-      'Priority email support',
-      'Access to marketplace',
+      'Full personal platform forever at this price',
+      'Constitutional Genome Report free ($495 value)',
+      'Direct chat with the founder',
+      '40% lifetime discount on practitioner licensing',
+      'Optional Personal Premium concierge available at launch',
+      'All future personal features included',
+      'Priority feature requests',
     ],
   },
   {
-    id: 'expert',
-    name: 'Expert',
-    description: 'For professional practitioners',
-    price: 49.99,
+    id: 'standard',
+    name: 'Personal Standard',
+    description: 'Full lifetime access to the entire personal platform',
+    price: 37,
+    priceYearly: 370,
     currency: 'USD',
     interval: 'month',
-    stripePriceId: 'price_expert_monthly', // Replace with your actual Stripe Price ID
+    category: 'personal',
+    stripePriceIdMonthly: 'price_standard_monthly',
+    stripePriceIdYearly: 'price_standard_yearly',
     features: [
-      'Everything in Pro',
-      'Client management system',
-      'Bulk calculations',
-      'API access',
-      'Custom branding',
-      'White-label reports',
-      'Premium marketplace access',
-      'Dedicated support',
+      'Unlimited BaZi calculations',
+      'ECM constitution analysis',
+      'Advanced Four Pillars reports',
+      'Calculation history & storage',
+      'Export to PDF',
+      'Access to marketplace',
+      'Email support',
+      'All personal platform features',
     ],
   },
   {
-    id: 'lifetime',
-    name: 'Lifetime',
-    description: 'One-time payment, lifetime access',
-    price: 299,
+    id: 'premium',
+    name: 'Personal Premium',
+    description: 'Optional add-on or standalone — direct access to founder',
+    price: 331,
+    priceYearly: 3333,
     currency: 'USD',
-    interval: 'lifetime',
-    stripePriceId: 'price_lifetime', // Replace with your actual Stripe Price ID
+    interval: 'month',
+    category: 'personal',
+    stripePriceIdMonthly: 'price_premium_monthly',
+    stripePriceIdYearly: 'price_premium_yearly',
     features: [
-      'All Expert features',
-      'Lifetime access',
-      'All future updates',
-      'Priority feature requests',
-      'Exclusive marketplace items',
+      'Everything in Standard',
+      'Monthly 1-on-1 calls with the founder',
+      'Custom protocol creation',
+      'Quarterly deep-dive reviews',
+      'Priority support',
+      'Early access to new features',
     ],
   },
 ];
+
+// Practitioner Licensing Plans
+export const PRACTITIONER_PLANS: PricingPlan[] = [
+  {
+    id: 'practitioner_l1',
+    name: 'Practitioner Level 1',
+    description: 'For solo practitioners and coaches',
+    price: 179,
+    priceYearly: 1790,
+    currency: 'USD',
+    interval: 'month',
+    category: 'practitioner',
+    stripePriceIdMonthly: 'price_prac_l1_monthly',
+    stripePriceIdYearly: 'price_prac_l1_yearly',
+    features: [
+      'Unlimited client constitutions',
+      'White-label reports',
+      'Client management dashboard',
+      'Export & PDF generation',
+      'Email support',
+      'Professional liability coverage info',
+    ],
+  },
+  {
+    id: 'practitioner_l2',
+    name: 'Practitioner Level 2',
+    description: 'For clinics and teams (up to 15 seats)',
+    price: 331,
+    priceYearly: 3313,
+    currency: 'USD',
+    interval: 'month',
+    popular: true,
+    category: 'practitioner',
+    stripePriceIdMonthly: 'price_prac_l2_monthly',
+    stripePriceIdYearly: 'price_prac_l2_yearly',
+    features: [
+      'Everything in Level 1',
+      'Up to 15 team accounts',
+      'API access',
+      'Priority support',
+      'Custom branding options',
+      'Advanced analytics',
+      'Bulk calculations',
+    ],
+  },
+  {
+    id: 'enterprise',
+    name: 'Enterprise',
+    description: 'Full white-label under your brand',
+    price: 0, // Custom pricing
+    currency: 'USD',
+    interval: 'month',
+    category: 'practitioner',
+    features: [
+      'Full white-label solution',
+      'Unlimited seats',
+      'Custom domain',
+      'Revenue-share options',
+      'Dedicated account manager',
+      'Custom integrations',
+      'SLA guarantee',
+      'Custom contract terms',
+    ],
+  },
+];
+
+export const ALL_PLANS = [...PERSONAL_PLANS, ...PRACTITIONER_PLANS];
 
 export interface MarketplaceItem {
   id: string;

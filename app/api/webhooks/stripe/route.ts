@@ -47,7 +47,12 @@ export async function POST(request: Request) {
     // Handle the event
     switch (event.type) {
       case 'checkout.session.completed':
-        await handleCheckoutSessionCompleted(event.data.object as Stripe.Checkout.Session)
+        const session = event.data.object as Stripe.Checkout.Session
+        if (session.mode === 'subscription') {
+          await handleSubscriptionCheckout(session)
+        } else {
+          await handleCheckoutSessionCompleted(session)
+        }
         break
 
       case 'checkout.session.async_payment_succeeded':
@@ -56,6 +61,14 @@ export async function POST(request: Request) {
 
       case 'checkout.session.async_payment_failed':
         await handleCheckoutSessionFailed(event.data.object as Stripe.Checkout.Session)
+        break
+
+      case 'customer.subscription.updated':
+        await handleSubscriptionUpdated(event.data.object as Stripe.Subscription)
+        break
+
+      case 'customer.subscription.deleted':
+        await handleSubscriptionDeleted(event.data.object as Stripe.Subscription)
         break
 
       default:
@@ -199,4 +212,145 @@ async function handleCheckoutSessionFailed(session: Stripe.Checkout.Session) {
   
   // You could send an email to the customer here
   // or update order status if you created a pending order
+}
+
+async function handleSubscriptionCheckout(session: Stripe.Checkout.Session) {
+  if (!stripe) {
+    console.error('Stripe not initialized')
+    return
+  }
+
+  const supabase = await createClient()
+  const userId = session.metadata?.user_id
+  const planId = session.metadata?.plan_id
+
+  if (!userId || !planId) {
+    console.error('Missing user_id or plan_id in session metadata')
+    return
+  }
+
+  // Get the subscription ID from session
+  const subscriptionId = session.subscription as string
+  if (!subscriptionId) {
+    console.error('No subscription ID in session')
+    return
+  }
+
+  // Retrieve subscription details
+  let subscription: any
+  try {
+    subscription = await stripe.subscriptions.retrieve(subscriptionId)
+  } catch (error) {
+    console.error('Failed to retrieve subscription:', error)
+    return
+  }
+
+  // Check if this is a founders subscription and claim spot
+  if (planId === 'founders') {
+    const { data: result } = await supabase.rpc('claim_founder_spot')
+    
+    if (!result) {
+      console.error('Failed to claim founder spot - all spots taken')
+      // Could cancel the subscription here if needed
+      return
+    }
+
+    // Mark user as founder with 40% practitioner discount
+    await supabase
+      .from('profiles')
+      .update({
+        is_founder: true,
+        practitioner_discount: 40,
+      })
+      .eq('id', userId)
+  }
+
+  // Create or update subscription record
+  const { error: subError } = await supabase
+    .from('subscriptions')
+    .upsert({
+      user_id: userId,
+      stripe_customer_id: subscription.customer as string,
+      stripe_subscription_id: subscription.id,
+      stripe_price_id: subscription.items.data[0]?.price.id || '',
+      subscription_tier: planId,
+      status: subscription.status,
+      current_period_start: subscription.current_period_start 
+        ? new Date(subscription.current_period_start * 1000).toISOString()
+        : new Date().toISOString(),
+      current_period_end: subscription.current_period_end
+        ? new Date(subscription.current_period_end * 1000).toISOString()
+        : new Date().toISOString(),
+      cancel_at_period_end: subscription.cancel_at_period_end ?? false,
+    })
+
+  if (subError) {
+    console.error('Failed to create/update subscription:', subError)
+    return
+  }
+
+  // Update user profile tier
+  await supabase
+    .from('profiles')
+    .update({
+      subscription_tier: planId,
+    })
+    .eq('id', userId)
+
+  console.log(`Subscription created for user ${userId}, plan ${planId}`)
+}
+
+async function handleSubscriptionUpdated(subscription: any) {
+  const supabase = await createClient()
+  const userId = subscription.metadata?.user_id
+
+  if (!userId) {
+    console.error('No user_id in subscription metadata')
+    return
+  }
+
+  // Update subscription record
+  await supabase
+    .from('subscriptions')
+    .update({
+      status: subscription.status,
+      current_period_start: subscription.current_period_start
+        ? new Date(subscription.current_period_start * 1000).toISOString()
+        : new Date().toISOString(),
+      current_period_end: subscription.current_period_end
+        ? new Date(subscription.current_period_end * 1000).toISOString()
+        : new Date().toISOString(),
+      cancel_at_period_end: subscription.cancel_at_period_end ?? false,
+    })
+    .eq('stripe_subscription_id', subscription.id)
+
+  console.log(`Subscription updated for user ${userId}`)
+}
+
+async function handleSubscriptionDeleted(subscription: any) {
+  const supabase = await createClient()
+  const userId = subscription.metadata?.user_id
+
+  if (!userId) {
+    console.error('No user_id in subscription metadata')
+    return
+  }
+
+  // Update subscription status to canceled
+  await supabase
+    .from('subscriptions')
+    .update({
+      status: 'canceled',
+    })
+    .eq('stripe_subscription_id', subscription.id)
+
+  // Downgrade user to free tier (but keep founder status if they had it)
+  await supabase
+    .from('profiles')
+    .update({
+      subscription_tier: 'free',
+    })
+    .eq('id', userId)
+
+  console.log(`Subscription canceled for user ${userId}`)
 }

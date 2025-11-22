@@ -62,24 +62,24 @@ export function ECMResults({ baziResult }: ECMResultsProps) {
         </div>
       </div>
 
-      {/* Root Strength Analysis */}
+      {/* Visible Count Analysis */}
       {ecmResult.analysis && (
         <div className='mb-6'>
           <h3 className='text-lg font-semibold text-[#22d3ee] mb-4'>
-            Element Root Strength
+            Visible Element Counts
           </h3>
           <div className='overflow-x-auto rounded-lg border border-[#22d3ee]/30'>
             <table className='w-full text-sm'>
               <thead>
                 <tr className='bg-gradient-to-r from-[#22d3ee]/20 to-[#9F7AEA]/20 border-b border-[#22d3ee]/30'>
                   <th className='px-4 py-3 text-left font-semibold text-[#22d3ee]'>Element</th>
-                  <th className='px-4 py-3 text-center font-semibold text-[#22d3ee]'>Root Strength</th>
+                  <th className='px-4 py-3 text-center font-semibold text-[#22d3ee]'>Visible Count v(E)</th>
                   <th className='px-4 py-3 text-center font-semibold text-[#22d3ee]'>Status</th>
                 </tr>
               </thead>
               <tbody>
                 {ELEMENT_ORDER.map((element, idx) => {
-                  const strength = ecmResult.analysis!.roots[element] || 0;
+                  const count = ecmResult.analysis!.visibleCounts[element] || 0;
                   const isBase = element === ecmResult.baseElement;
                   return (
                     <tr key={element} className={`border-b border-[#22d3ee]/10 ${
@@ -88,12 +88,12 @@ export function ECMResults({ baziResult }: ECMResultsProps) {
                       <td className='px-4 py-3'>
                         {element} {isBase && '⭐'}
                       </td>
-                      <td className='px-4 py-3 text-center font-mono'>
-                        {strength.toFixed(1)}
+                      <td className='px-4 py-3 text-center font-mono text-lg'>
+                        {count}
                       </td>
                       <td className='px-4 py-3 text-center'>
                         <span className={isBase ? 'text-[#FCD34D]' : ecmResult.analysis?.candidates.includes(element) ? 'text-[#22d3ee]' : 'text-muted-foreground'}>
-                          {isBase ? 'Base Element' : ecmResult.analysis?.candidates.includes(element) ? 'Candidate' : 'Not Rooted'}
+                          {isBase ? 'Dominant Element' : ecmResult.analysis?.candidates.includes(element) ? 'Eligible' : count === 0 ? 'Zero (Disqualified)' : 'Not Eligible'}
                         </span>
                       </td>
                     </tr>
@@ -103,34 +103,34 @@ export function ECMResults({ baziResult }: ECMResultsProps) {
             </table>
           </div>
           <p className='text-xs text-muted-foreground mt-2'>
-            Root weights: Branch = 2.0, Visible Stem = 1.0
+            v(E) = visible stems + visible branches (each counts as 1)
           </p>
         </div>
       )}
 
-      {/* Generating Cycle Stability Analysis */}
+      {/* Ability Band Analysis (Canon 8.0 Rev 2) */}
       {ecmResult.analysis && (
         <div className='mb-6'>
           <h3 className='text-lg font-semibold text-[#22d3ee] mb-4'>
-            Generating Cycle Stability Analysis
+            Ability Band Analysis (Canon 8.0 Rev 2)
           </h3>
           <div className='overflow-x-auto rounded-lg border border-[#22d3ee]/30'>
             <table className='w-full text-xs'>
               <thead>
                 <tr className='bg-gradient-to-r from-[#22d3ee]/20 to-[#9F7AEA]/20 border-b border-[#22d3ee]/30'>
                   <th className='px-3 py-3 text-left font-semibold text-[#22d3ee]'>Element</th>
-                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>Self</th>
-                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>Receives</th>
-                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>Provides</th>
-                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>Child</th>
-                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>Bilateral?</th>
-                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>Imbalance</th>
-                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>Status</th>
+                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>vP(E)<br/>Parent</th>
+                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>v(E)<br/>Self</th>
+                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>vC(E)<br/>Child</th>
+                  <th className='px-3 py-3 text-center font-semibold text-[#FCD34D]'>Ability<br/>Band</th>
+                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>ΔL</th>
+                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>ΔR</th>
+                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>Eligible?</th>
                 </tr>
               </thead>
               <tbody>
-                {ELEMENT_ORDER.filter(e => ecmResult.analysis?.stabilityAnalysis[e]).map((element, idx) => {
-                  const stability = ecmResult.analysis!.stabilityAnalysis[element];
+                {ELEMENT_ORDER.filter(e => ecmResult.analysis?.abilityBands[e]).map((element, idx) => {
+                  const band = ecmResult.analysis!.abilityBands[element];
                   const isSelected = element === ecmResult.baseElement;
                   return (
                     <tr key={element} className={`border-b border-[#22d3ee]/10 ${
@@ -139,33 +139,34 @@ export function ECMResults({ baziResult }: ECMResultsProps) {
                       <td className='px-3 py-3'>
                         {element} {isSelected && '⭐'}
                       </td>
-                      <td className='px-3 py-3 text-center font-mono'>
-                        {stability.selfStrength.toFixed(1)}
+                      <td className='px-3 py-3 text-center font-mono text-[#9F7AEA]'>
+                        {band.vP}
+                      </td>
+                      <td className='px-3 py-3 text-center font-mono font-semibold text-lg'>
+                        {band.vE}
                       </td>
                       <td className='px-3 py-3 text-center font-mono text-[#9F7AEA]'>
-                        {stability.receivesFromParent.toFixed(1)}
+                        {band.vC}
                       </td>
-                      <td className='px-3 py-3 text-center font-mono font-semibold text-[#22d3ee]'>
-                        {stability.providesToChild.toFixed(1)}
-                      </td>
-                      <td className='px-3 py-3 text-center font-mono'>
-                        {stability.childStrength.toFixed(1)}
-                      </td>
-                      <td className={`px-3 py-3 text-center ${
-                        stability.hasBilateralSupport ? 'text-[#22d3ee]' : 'text-red-400'
+                      <td className={`px-3 py-3 text-center font-mono font-bold text-lg ${
+                        isSelected ? 'text-[#FCD34D]' : 'text-[#22d3ee]'
                       }`}>
-                        {stability.hasBilateralSupport ? 'Yes ✓' : 'No ❌'}
+                        {band.abilityBand}
                       </td>
-                      <td className={`px-3 py-3 text-center font-mono font-semibold ${
-                        stability.imbalance === 0 ? 'text-[#22d3ee]' : 
-                        stability.imbalance <= 2 ? 'text-[#FCD34D]' : 'text-red-400'
+                      <td className={`px-3 py-3 text-center font-mono ${
+                        band.deltaL < 0 ? 'text-red-400' : 'text-[#22d3ee]'
                       }`}>
-                        {stability.imbalance.toFixed(1)}
+                        {band.deltaL > 0 ? '+' : ''}{band.deltaL}
+                      </td>
+                      <td className={`px-3 py-3 text-center font-mono ${
+                        band.deltaR < 0 ? 'text-red-400' : 'text-[#22d3ee]'
+                      }`}>
+                        {band.deltaR > 0 ? '+' : ''}{band.deltaR}
                       </td>
                       <td className={`px-3 py-3 text-center font-semibold ${
-                        stability.isStable ? 'text-[#22d3ee]' : 'text-muted-foreground'
+                        band.isEligible ? 'text-[#22d3ee]' : 'text-red-400'
                       }`}>
-                        {stability.isStable ? 'STABLE ✓' : 'Unstable'}
+                        {band.isEligible ? 'Yes ✓' : 'No ❌'}
                       </td>
                     </tr>
                   );
@@ -174,8 +175,9 @@ export function ECMResults({ baziResult }: ECMResultsProps) {
             </table>
           </div>
           <div className='text-xs text-muted-foreground mt-2 space-y-1'>
-            <p><strong className='text-foreground'>Flow Analysis:</strong> Receives = what element gets from parent (limited by grandparent). Provides = what element can give to child.</p>
-            <p><strong className='text-foreground'>Selection:</strong> (1) Bilateral support, (2) Child NOT over-demanding, (3) Lowest imbalance = most stable</p>
+            <p><strong className='text-foreground'>Ability Band:</strong> AbilityBand(E) = vP(E) + v(E) + vC(E) - Measures bilateral support strength</p>
+            <p><strong className='text-foreground'>Left Gap (ΔL):</strong> vP - v (negative = over-demanding from parent). <strong>Right Gap (ΔR):</strong> v - vC (negative = over-fed child)</p>
+            <p><strong className='text-foreground'>Selection:</strong> Highest AbilityBand wins. Fire is excluded. Tie-breaks: (1) Higher v(E), (2) More symmetric ΔL + ΔR</p>
           </div>
         </div>
       )}
