@@ -1,154 +1,246 @@
 ﻿import Link from 'next/link'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Calculator, History, Settings, BookOpen, ArrowRight, Crown, ShoppingBag, User } from 'lucide-react'
+import {
+  Activity,
+  Apple,
+  ArrowRight,
+  Bell,
+  Calendar,
+  Dna,
+  Droplet,
+  Dumbbell,
+  FileText,
+  Flame,
+  FlaskConical,
+  Heart,
+  LineChart,
+  Pill,
+  ShieldAlert,
+  User,
+  Wind,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { createClient } from '@/lib/supabase/server'
+import { OnboardingPrompt } from '@/components/OnboardingPrompt'
+
+const dashboardCards = [
+  {
+    id: 1,
+    icon: Dna,
+    title: 'Constitutional Genotype Overview',
+    description: 'Explore your complete elemental composition and constitutional blueprint with interactive visualization.',
+    href: '/dashboard/genotype',
+    color: 'purple',
+  },
+  {
+    id: 2,
+    icon: Apple,
+    title: 'Therapeutic Foods & Dietary Protocol',
+    description: 'Personalized food recommendations based on your constitutional type to optimize metabolic function.',
+    href: '/dashboard/diet',
+    color: 'green',
+  },
+  {
+    id: 3,
+    icon: ShieldAlert,
+    title: 'Contra-Indicated Foods & Neutralisation',
+    description: 'Foods to avoid or neutralize based on your constitution to prevent inflammatory responses.',
+    href: '/dashboard/contraindications',
+    color: 'red',
+  },
+  {
+    id: 4,
+    icon: Pill,
+    title: 'Constitutional Supplement & Herbal Recommendations',
+    description: 'Evidence-based supplement and botanical protocols tailored to your elemental imbalances.',
+    href: '/dashboard/supplements',
+    color: 'amber',
+  },
+  {
+    id: 5,
+    icon: Wind,
+    title: 'Olfactory Rebalancing Protocol',
+    description: 'Aromatic compounds and essential oils calibrated to your constitutional vulnerabilities.',
+    href: '/dashboard/aromatherapy',
+    color: 'cyan',
+  },
+  {
+    id: 6,
+    icon: Activity,
+    title: 'Respiratory & Autonomic Regulation',
+    description: 'Breathwork and nervous system modulation techniques for your constitutional pattern.',
+    href: '/dashboard/breathwork',
+    color: 'blue',
+  },
+  {
+    id: 7,
+    icon: Dumbbell,
+    title: 'Constitutional Movement & Exercise',
+    description: 'Movement prescriptions aligned with your energetic constitution and metabolic tendencies.',
+    href: '/dashboard/exercise',
+    color: 'orange',
+  },
+  {
+    id: 8,
+    icon: Calendar,
+    title: 'Chronobiological Timing Recommendations',
+    description: 'Optimal timing for meals, supplements, and activities based on your circadian type.',
+    href: '/dashboard/chronobiology',
+    color: 'indigo',
+  },
+  {
+    id: 9,
+    icon: Flame,
+    title: 'Constitutional Allergy & Sensitivity Analysis',
+    description: 'Predicted sensitivities and allergen patterns based on your elemental constitution.',
+    href: '/dashboard/allergies',
+    color: 'rose',
+  },
+  {
+    id: 10,
+    icon: Heart,
+    title: 'Sexual & Relational Compatibility',
+    description: 'Constitutional compatibility analysis for romantic and professional relationships.',
+    href: '/dashboard/compatibility',
+    color: 'pink',
+  },
+  {
+    id: 11,
+    icon: LineChart,
+    title: 'Epigenetic Modulation Dashboard',
+    description: 'Track your constitutional optimization progress with biomarker-inspired metrics.',
+    href: '/dashboard/epigenetics',
+    color: 'emerald',
+  },
+  {
+    id: 12,
+    icon: FlaskConical,
+    title: 'Lifestyle Compliance & Habit Tracking',
+    description: 'Monitor adherence to your constitutional protocol with intelligent feedback loops.',
+    href: '/dashboard/habits',
+    color: 'violet',
+  },
+  {
+    id: 13,
+    icon: Droplet,
+    title: 'Counteraction Library',
+    description: 'Emergency protocols for acute constitutional imbalances and reactive states.',
+    href: '/dashboard/counteractions',
+    color: 'teal',
+  },
+  {
+    id: 14,
+    icon: FileText,
+    title: 'Report Generation & Export',
+    description: 'Generate comprehensive PDF reports of your constitutional analysis and protocols.',
+    href: '/dashboard/reports',
+    color: 'slate',
+  },
+]
+
+const getColorClasses = (color: string) => {
+  const colors: Record<string, { bg: string; text: string; border: string }> = {
+    purple: { bg: 'bg-purple-500/20', text: 'text-purple-400', border: 'border-purple-500/30' },
+    green: { bg: 'bg-green-500/20', text: 'text-green-400', border: 'border-green-500/30' },
+    red: { bg: 'bg-red-500/20', text: 'text-red-400', border: 'border-red-500/30' },
+    amber: { bg: 'bg-amber-500/20', text: 'text-amber-400', border: 'border-amber-500/30' },
+    cyan: { bg: 'bg-cyan-500/20', text: 'text-cyan-400', border: 'border-cyan-500/30' },
+    blue: { bg: 'bg-blue-500/20', text: 'text-blue-400', border: 'border-blue-500/30' },
+    orange: { bg: 'bg-orange-500/20', text: 'text-orange-400', border: 'border-orange-500/30' },
+    indigo: { bg: 'bg-indigo-500/20', text: 'text-indigo-400', border: 'border-indigo-500/30' },
+    rose: { bg: 'bg-rose-500/20', text: 'text-rose-400', border: 'border-rose-500/30' },
+    pink: { bg: 'bg-pink-500/20', text: 'text-pink-400', border: 'border-pink-500/30' },
+    emerald: { bg: 'bg-emerald-500/20', text: 'text-emerald-400', border: 'border-emerald-500/30' },
+    violet: { bg: 'bg-violet-500/20', text: 'text-violet-400', border: 'border-violet-500/30' },
+    teal: { bg: 'bg-teal-500/20', text: 'text-teal-400', border: 'border-teal-500/30' },
+    slate: { bg: 'bg-slate-500/20', text: 'text-slate-400', border: 'border-slate-500/30' },
+  }
+  return colors[color] || colors.purple
+}
 
 export default async function DashboardPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
+  // Fetch user's ECM result
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('ecm_result')
+    .eq('id', user?.id)
+    .single()
+
+  const genotype = profile?.ecm_result?.type || 'Not yet calculated'
+
   return (
-    <div className='relative min-h-screen py-8 px-6 overflow-hidden'>
+    <div className='relative min-h-screen py-8 px-4 md:px-6 overflow-hidden'>
+      {/* Main Content */}
       <div className='max-w-7xl mx-auto relative z-10'>
-        <div className='mb-12'>
-          <h1 className='text-4xl md:text-5xl font-["Playfair_Display"] font-bold bg-gradient-to-r from-[#FCD34D] via-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent mb-3'>
-            Welcome back, {user?.user_metadata?.full_name || 'there'}!
+        <div className='mb-8'>
+          <h1 className='text-3xl md:text-4xl font-["Playfair_Display"] font-bold text-[#FAFAFA] mb-2'>
+            Welcome back, {user?.user_metadata?.full_name || 'there'}
           </h1>
-          <p className='text-xl text-foreground/70'>
-            Access your BaZi calculator and explore your cosmic blueprint.
+          <p className='text-lg text-gray-400'>
+            Your personalized constitutional medicine dashboard
           </p>
         </div>
 
-        <div className='grid md:grid-cols-2 gap-6'>
-          <Card className='bg-card/40 backdrop-blur-md border-border hover:border-[#22d3ee]/50 transition-all duration-300 group'>
-            <CardHeader>
-              <div className='flex items-center justify-between'>
-                <div className='p-3 rounded-xl bg-[#9F7AEA]/20'>
-                  <Calculator className='h-10 w-10 text-[#9F7AEA]' />
-                </div>
-                <ArrowRight className='h-5 w-5 text-muted-foreground group-hover:text-purple-600 group-hover:translate-x-1 transition-all' />
+        {/* Onboarding Prompt or Current Genotype */}
+        {genotype === 'Not yet calculated' ? (
+          <OnboardingPrompt />
+        ) : (
+          <div className='mb-6 flex items-center justify-between bg-gradient-to-r from-purple-900/30 to-cyan-900/30 border border-purple-500/20 rounded-lg p-4'>
+            <div className='flex items-center space-x-4'>
+              <Badge className='px-4 py-2 border-2 border-[#FCD34D] bg-gradient-to-r from-purple-900/50 to-cyan-900/50 text-[#FCD34D] text-base font-medium'>
+                {genotype.toUpperCase()}
+              </Badge>
+              <div>
+                <p className='text-sm text-gray-400'>Your Constitutional Genotype</p>
+                <p className='text-xs text-gray-500'>Calculated from your birth data</p>
               </div>
-              <CardTitle className='mt-4 text-xl'>BaZi Calculator</CardTitle>
-              <CardDescription className='text-base'>
-                Calculate your Four Pillars and discover your ECM constitution type.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button asChild className='w-full h-11 shadow-lg hover:shadow-xl transition-all'>
-                <Link href='/calculator'>Start Calculation</Link>
-              </Button>
-            </CardContent>
-          </Card>
+            </div>
+            <Button asChild variant='outline' size='sm' className='border-purple-500/30 hover:border-purple-500/50'>
+              <Link href='/onboarding/birth-data'>
+                Recalculate
+              </Link>
+            </Button>
+          </div>
+        )}
 
-          <Card className='bg-card/40 backdrop-blur-md border-border hover:border-[#22d3ee]/50 transition-all duration-300 group'>
-            <CardHeader>
-              <div className='flex items-center justify-between'>
-                <div className='p-3 rounded-xl bg-[#FCD34D]/20'>
-                  <User className='h-10 w-10 text-[#FCD34D]' />
-                </div>
-                <ArrowRight className='h-5 w-5 text-muted-foreground group-hover:text-pink-600 group-hover:translate-x-1 transition-all' />
-              </div>
-              <CardTitle className='mt-4 text-xl'>Health Profile</CardTitle>
-              <CardDescription className='text-base'>
-                View your personalized health recommendations and download your profile.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button asChild className='w-full h-11' variant='outline'>
-                <Link href='/profile'>View Profile</Link>
-              </Button>
-            </CardContent>
-          </Card>
+        {/* 14 Dashboard Cards */}
+        <div className='space-y-4'>
+          {dashboardCards.map((card) => {
+            const Icon = card.icon
+            const colors = getColorClasses(card.color)
 
-          <Card className='bg-card/40 backdrop-blur-md border-border hover:border-[#22d3ee]/50 transition-all duration-300 group'>
-            <CardHeader>
-              <div className='flex items-center justify-between'>
-                <div className='p-3 rounded-xl bg-[#9F7AEA]/20'>
-                  <History className='h-10 w-10 text-[#9F7AEA]' />
-                </div>
-                <ArrowRight className='h-5 w-5 text-muted-foreground group-hover:text-[#22d3ee] group-hover:translate-x-1 transition-all' />
-              </div>
-              <CardTitle className='mt-4'>Calculation History</CardTitle>
-              <CardDescription>
-                View your past calculations and saved results.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button asChild className='w-full h-11' variant='outline'>
-                <Link href='/profile#history'>View History</Link>
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card className='bg-card/40 backdrop-blur-md border-border hover:border-[#22d3ee]/50 transition-all duration-300 group'>
-            <CardHeader>
-              <div className='flex items-center justify-between'>
-                <div className='p-3 rounded-xl bg-[#FCD34D]/20'>
-                  <Settings className='h-10 w-10 text-[#FCD34D]' />
-                </div>
-                <ArrowRight className='h-5 w-5 text-muted-foreground group-hover:text-[#22d3ee] group-hover:translate-x-1 transition-all' />
-              </div>
-              <CardTitle className='mt-4'>Account Settings</CardTitle>
-              <CardDescription>
-                Manage your profile and preferences.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button asChild className='w-full h-11' variant='outline'>
-                <Link href='/profile'>Manage Settings</Link>
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card className='bg-card/40 backdrop-blur-md border-border'>
-            <CardHeader>
-              <BookOpen className='h-10 w-10 text-[#22d3ee]' />
-              <CardTitle className='mt-4'>Learn More</CardTitle>
-              <CardDescription>
-                Explore BaZi and ECM constitution medicine resources.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className='text-sm text-gray-500 font-medium'>
-                Coming soon...
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className='bg-card/40 backdrop-blur-md border-2 border-[#9F7AEA]'>
-            <CardHeader>
-              <Crown className='h-10 w-10 text-[#9F7AEA]' />
-              <CardTitle className='mt-4 flex items-center gap-2'>
-                Subscription
-                <Badge>Free</Badge>
-              </CardTitle>
-              <CardDescription>
-                Manage your plan and billing information.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button asChild className='w-full' variant='outline'>
-                <Link href='/subscription'>View Subscription</Link>
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card className='bg-card/40 backdrop-blur-md border-border'>
-            <CardHeader>
-              <ShoppingBag className='h-10 w-10 text-[#22d3ee]' />
-              <CardTitle className='mt-4'>Marketplace</CardTitle>
-              <CardDescription>
-                Browse premium reports, guides, and courses.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button asChild className='w-full' variant='outline'>
-                <Link href='/marketplace'>Browse Marketplace</Link>
-              </Button>
-            </CardContent>
-          </Card>
+            return (
+              <Card
+                key={card.id}
+                className='bg-card/40 backdrop-blur-md border-border hover:border-purple-500/50 transition-all duration-300 group cursor-pointer'
+              >
+                <Link href={card.href}>
+                  <CardHeader>
+                    <div className='flex items-start justify-between'>
+                      <div className='flex items-start space-x-4'>
+                        <div className={`p-3 rounded-xl ${colors.bg} shrink-0`}>
+                          <Icon className={`h-6 w-6 ${colors.text}`} />
+                        </div>
+                        <div className='flex-1'>
+                          <CardTitle className='text-xl text-[#FAFAFA] mb-2 group-hover:text-purple-400 transition-colors'>
+                            {card.title}
+                          </CardTitle>
+                          <CardDescription className='text-base text-gray-400'>
+                            {card.description}
+                          </CardDescription>
+                        </div>
+                      </div>
+                      <ArrowRight className='h-5 w-5 text-muted-foreground group-hover:text-purple-400 group-hover:translate-x-1 transition-all shrink-0' />
+                    </div>
+                  </CardHeader>
+                </Link>
+              </Card>
+            )
+          })}
         </div>
       </div>
     </div>
