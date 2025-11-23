@@ -17,12 +17,15 @@ export default function RevealPage() {
   useEffect(() => {
     const fetchGenotype = async () => {
       try {
+        console.log('=== REVEAL PAGE: Fetching ECM Result ===')
         const { data: { user } } = await supabase.auth.getUser()
         
         if (!user) {
+          console.log('❌ No user found')
           router.push('/login')
           return
         }
+        console.log('✓ User:', user.email)
 
         const { data: profile, error } = await supabase
           .from('profiles')
@@ -30,11 +33,18 @@ export default function RevealPage() {
           .eq('id', user.id)
           .single()
 
-        if (error) throw error
+        if (error) {
+          console.error('❌ Database error:', error)
+          throw error
+        }
 
+        console.log('✓ Profile data retrieved:', profile)
+        console.log('✓ ECM Result from database:', profile.ecm_result)
+        console.log('✓ ECM Type:', profile.ecm_result?.type)
+        
         setEcmResult(profile.ecm_result)
       } catch (error) {
-        console.error('Error fetching genotype:', error)
+        console.error('❌ Error fetching genotype:', error)
         router.push('/onboarding/birth-data')
       } finally {
         setLoading(false)

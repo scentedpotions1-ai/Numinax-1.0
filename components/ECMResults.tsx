@@ -62,38 +62,73 @@ export function ECMResults({ baziResult }: ECMResultsProps) {
         </div>
       </div>
 
-      {/* Visible Count Analysis */}
+      {/* Canon 8.2 Analysis */}
       {ecmResult.analysis && (
-        <div className='mb-6'>
+        <div className='mb-6 p-6 bg-gradient-to-br from-[#22d3ee]/10 to-[#9F7AEA]/10 backdrop-blur-sm rounded-xl border-2 border-[#22d3ee]/50'>
           <h3 className='text-lg font-semibold text-[#22d3ee] mb-4'>
-            Visible Element Counts
+            Canon 8.2 Analysis — {ecmResult.analysis.calculationCase === 'A' ? 'Case A: Overfeeding Parent' : ecmResult.analysis.calculationCase === 'B' ? 'Case B: Excess-Flow' : 'Case C: All Elements Equal'}
           </h3>
+          
+          {/* Calculation Details */}
+          <div className='grid grid-cols-2 gap-4 mb-4 text-sm'>
+            <div>
+              <span className='text-muted-foreground'>Calculation Case:</span>
+              <span className='ml-2 font-semibold text-[#FCD34D]'>{ecmResult.analysis.calculationCase}</span>
+            </div>
+            <div>
+              <span className='text-muted-foreground'>Day Master:</span>
+              <span className='ml-2 font-semibold text-foreground'>{ecmResult.analysis.dayMaster}</span>
+            </div>
+            {ecmResult.analysis.startChild && (
+              <>
+                <div>
+                  <span className='text-muted-foreground'>Start Child:</span>
+                  <span className='ml-2 font-semibold text-[#22d3ee]'>{ecmResult.analysis.startChild}</span>
+                </div>
+                <div>
+                  <span className='text-muted-foreground'>Excess:</span>
+                  <span className='ml-2 font-semibold text-[#FCD34D]'>{ecmResult.analysis.excess}</span>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Visible Counts & Boosted Counts */}
           <div className='overflow-x-auto rounded-lg border border-[#22d3ee]/30'>
             <table className='w-full text-sm'>
               <thead>
                 <tr className='bg-gradient-to-r from-[#22d3ee]/20 to-[#9F7AEA]/20 border-b border-[#22d3ee]/30'>
                   <th className='px-4 py-3 text-left font-semibold text-[#22d3ee]'>Element</th>
-                  <th className='px-4 py-3 text-center font-semibold text-[#22d3ee]'>Visible Count v(E)</th>
+                  <th className='px-4 py-3 text-center font-semibold text-[#22d3ee]'>Visible Count</th>
+                  {ecmResult.analysis.calculationCase === 'B' && (
+                    <th className='px-4 py-3 text-center font-semibold text-[#FCD34D]'>Boosted Count</th>
+                  )}
                   <th className='px-4 py-3 text-center font-semibold text-[#22d3ee]'>Status</th>
                 </tr>
               </thead>
               <tbody>
                 {ELEMENT_ORDER.map((element, idx) => {
                   const count = ecmResult.analysis!.visibleCounts[element] || 0;
-                  const isBase = element === ecmResult.baseElement;
+                  const boosted = ecmResult.analysis!.boosted[element] || 0;
+                  const isDominant = element === ecmResult.analysis!.dominantElement;
                   return (
                     <tr key={element} className={`border-b border-[#22d3ee]/10 ${
-                      isBase ? 'bg-[#22d3ee]/20 font-bold' : idx % 2 === 0 ? 'bg-card/20' : 'bg-card/40'
+                      isDominant ? 'bg-[#22d3ee]/20 font-bold' : idx % 2 === 0 ? 'bg-card/20' : 'bg-card/40'
                     }`}>
                       <td className='px-4 py-3'>
-                        {element} {isBase && '⭐'}
+                        {element} {isDominant && '⭐'}
                       </td>
                       <td className='px-4 py-3 text-center font-mono text-lg'>
                         {count}
                       </td>
+                      {ecmResult.analysis!.calculationCase === 'B' && (
+                        <td className='px-4 py-3 text-center font-mono text-lg text-[#FCD34D]'>
+                          {boosted} {boosted !== count && `(+${boosted - count})`}
+                        </td>
+                      )}
                       <td className='px-4 py-3 text-center'>
-                        <span className={isBase ? 'text-[#FCD34D]' : ecmResult.analysis?.candidates.includes(element) ? 'text-[#22d3ee]' : 'text-muted-foreground'}>
-                          {isBase ? 'Dominant Element' : ecmResult.analysis?.candidates.includes(element) ? 'Eligible' : count === 0 ? 'Zero (Disqualified)' : 'Not Eligible'}
+                        <span className={isDominant ? 'text-[#FCD34D]' : 'text-muted-foreground'}>
+                          {isDominant ? 'Dominant Element' : count === 0 ? 'Zero' : 'Non-dominant'}
                         </span>
                       </td>
                     </tr>
@@ -102,85 +137,18 @@ export function ECMResults({ baziResult }: ECMResultsProps) {
               </tbody>
             </table>
           </div>
-          <p className='text-xs text-muted-foreground mt-2'>
-            v(E) = visible stems + visible branches (each counts as 1)
-          </p>
+          
+          <div className='text-xs text-muted-foreground mt-4 space-y-1'>
+            <p><strong className='text-foreground'>Canon 8.2 Algorithm:</strong></p>
+            <p>• <strong>Case C:</strong> All elements equal → Day Master becomes dominant</p>
+            <p>• <strong>Case B:</strong> Overdemanding child exists → Excess flows forward through generating cycle (Wood→Fire→Earth→Metal→Water)</p>
+            <p>• <strong>Case A:</strong> No overdemanding child → Overfeeding parent with highest count wins</p>
+            <p>• <strong>Fire Exclusion:</strong> Applied ONLY in Case B ties</p>
+          </div>
         </div>
       )}
 
-      {/* Ability Band Analysis (Canon 8.0 Rev 2) */}
-      {ecmResult.analysis && (
-        <div className='mb-6'>
-          <h3 className='text-lg font-semibold text-[#22d3ee] mb-4'>
-            Ability Band Analysis (Canon 8.0 Rev 2)
-          </h3>
-          <div className='overflow-x-auto rounded-lg border border-[#22d3ee]/30'>
-            <table className='w-full text-xs'>
-              <thead>
-                <tr className='bg-gradient-to-r from-[#22d3ee]/20 to-[#9F7AEA]/20 border-b border-[#22d3ee]/30'>
-                  <th className='px-3 py-3 text-left font-semibold text-[#22d3ee]'>Element</th>
-                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>vP(E)<br/>Parent</th>
-                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>v(E)<br/>Self</th>
-                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>vC(E)<br/>Child</th>
-                  <th className='px-3 py-3 text-center font-semibold text-[#FCD34D]'>Ability<br/>Band</th>
-                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>ΔL</th>
-                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>ΔR</th>
-                  <th className='px-3 py-3 text-center font-semibold text-[#22d3ee]'>Eligible?</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ELEMENT_ORDER.filter(e => ecmResult.analysis?.abilityBands[e]).map((element, idx) => {
-                  const band = ecmResult.analysis!.abilityBands[element];
-                  const isSelected = element === ecmResult.baseElement;
-                  return (
-                    <tr key={element} className={`border-b border-[#22d3ee]/10 ${
-                      isSelected ? 'bg-[#22d3ee]/20 font-bold' : idx % 2 === 0 ? 'bg-card/20' : 'bg-card/40'
-                    }`}>
-                      <td className='px-3 py-3'>
-                        {element} {isSelected && '⭐'}
-                      </td>
-                      <td className='px-3 py-3 text-center font-mono text-[#9F7AEA]'>
-                        {band.vP}
-                      </td>
-                      <td className='px-3 py-3 text-center font-mono font-semibold text-lg'>
-                        {band.vE}
-                      </td>
-                      <td className='px-3 py-3 text-center font-mono text-[#9F7AEA]'>
-                        {band.vC}
-                      </td>
-                      <td className={`px-3 py-3 text-center font-mono font-bold text-lg ${
-                        isSelected ? 'text-[#FCD34D]' : 'text-[#22d3ee]'
-                      }`}>
-                        {band.abilityBand}
-                      </td>
-                      <td className={`px-3 py-3 text-center font-mono ${
-                        band.deltaL < 0 ? 'text-red-400' : 'text-[#22d3ee]'
-                      }`}>
-                        {band.deltaL > 0 ? '+' : ''}{band.deltaL}
-                      </td>
-                      <td className={`px-3 py-3 text-center font-mono ${
-                        band.deltaR < 0 ? 'text-red-400' : 'text-[#22d3ee]'
-                      }`}>
-                        {band.deltaR > 0 ? '+' : ''}{band.deltaR}
-                      </td>
-                      <td className={`px-3 py-3 text-center font-semibold ${
-                        band.isEligible ? 'text-[#22d3ee]' : 'text-red-400'
-                      }`}>
-                        {band.isEligible ? 'Yes ✓' : 'No ❌'}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <div className='text-xs text-muted-foreground mt-2 space-y-1'>
-            <p><strong className='text-foreground'>Ability Band:</strong> AbilityBand(E) = vP(E) + v(E) + vC(E) - Measures bilateral support strength</p>
-            <p><strong className='text-foreground'>Left Gap (ΔL):</strong> vP - v (negative = over-demanding from parent). <strong>Right Gap (ΔR):</strong> v - vC (negative = over-fed child)</p>
-            <p><strong className='text-foreground'>Selection:</strong> Highest AbilityBand wins. Fire is excluded. Tie-breaks: (1) Higher v(E), (2) More symmetric ΔL + ΔR</p>
-          </div>
-        </div>
-      )}
+
 
       {/* Chart Visualization */}
       <div className='mb-6'>

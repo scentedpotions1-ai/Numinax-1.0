@@ -1,14 +1,14 @@
 /**
- * ECM TYPE MODULE - Canon 8.0 Revision 2 (ABILITY BAND MODEL)
- * Determines core organ constitution using bilateral ability analysis
+ * ECM TYPE MODULE - Canon 8.2 (EXCESS-FLOW DOMINANT ELEMENT ALGORITHM)
+ * Determines core organ constitution using excess-flow analysis
  * 
  * Key Algorithm:
- * 1. Calculate visible counts v(E) for each element (stems + branches only)
- * 2. Check bilateral presence: v(E) ≥ 1, vP(E) ≥ 1, vC(E) ≥ 1
- * 3. Compute AbilityBand(E) = vP(E) + v(E) + vC(E) for eligible elements
- * 4. Select element with maximum AbilityBand (tie-breaking if needed)
- * 5. Apply Fire exclusion rule
- * 6. Map to constitution via temperature & moisture logic
+ * 1. Calculate visible counts for each element (stems + branches only)
+ * 2. Check if all elements are equal (Case C) → use dayMaster
+ * 3. Check for overdemanding child (Case B) → use excess-flow method
+ * 4. Otherwise use overfeeding parent with highest count (Case A)
+ * 5. Apply Fire exclusion ONLY in Case B ties
+ * 6. Map to constitution via element + polarity
  */
 
 // ============================================================================
@@ -35,21 +35,12 @@ export interface ECMTypeResult {
   polarity?: string;
   analysis?: {
     visibleCounts: Record<string, number>;
-    candidates: string[];
-    abilityBands: Record<string, {
-      vE: number;           // v(E) - self count
-      vP: number;           // vP(E) - parent count
-      vC: number;           // vC(E) - child count
-      abilityBand: number;  // vP + vE + vC
-      deltaL: number;       // vP - vE (left gap, diagnostic)
-      deltaR: number;       // vE - vC (right gap, diagnostic)
-      isEligible: boolean;  // bilateral presence check
-    }>;
-    selectedElement: {
-      element: string;
-      abilityBand: number;
-      visibleCount: number;
-    };
+    calculationCase: 'A' | 'B' | 'C';
+    startChild: string | null;
+    excess: number | null;
+    boosted: Record<string, number>;
+    dominantElement: string;
+    dayMaster: string;
   };
   error?: string;
 }
@@ -82,17 +73,8 @@ export const ECM_TYPES = {
   VESICOTONIA: 'Vesicotonia'
 } as const;
 
-// Generating cycle relationships (complete circle)
-const GENERATING_CYCLE = {
-  [ELEMENTS.WOOD]: { parent: ELEMENTS.WATER, child: ELEMENTS.FIRE },
-  [ELEMENTS.FIRE]: { parent: ELEMENTS.WOOD, child: ELEMENTS.EARTH },
-  [ELEMENTS.EARTH]: { parent: ELEMENTS.FIRE, child: ELEMENTS.METAL },
-  [ELEMENTS.METAL]: { parent: ELEMENTS.EARTH, child: ELEMENTS.WATER },
-  [ELEMENTS.WATER]: { parent: ELEMENTS.METAL, child: ELEMENTS.WOOD }
-};
-
-// Cycle order for flow tracing
-const CYCLE_ORDER = [
+// Cycle order for Canon 8.2 (wood → fire → earth → metal → water → wood)
+const CYCLE_ORDER: string[] = [
   ELEMENTS.WOOD,
   ELEMENTS.FIRE,
   ELEMENTS.EARTH,
@@ -100,7 +82,18 @@ const CYCLE_ORDER = [
   ELEMENTS.WATER
 ];
 
-// Canon 8.0 Rev 2: Simple visible count (stems + branches, no weights)
+// Helper functions for cycle navigation
+const next = (element: string): string => {
+  const index = CYCLE_ORDER.indexOf(element);
+  return CYCLE_ORDER[(index + 1) % 5];
+};
+
+const prev = (element: string): string => {
+  const index = CYCLE_ORDER.indexOf(element);
+  return CYCLE_ORDER[(index + 4) % 5];
+};
+
+// Canon 8.2: Simple visible count (stems + branches, no weights)
 // Each occurrence counts as 1
 
 // ============================================================================
@@ -124,20 +117,6 @@ function extractElement(baziElement: string): string {
  */
 function extractPolarity(baziElement: string): string {
   return baziElement.startsWith('Yang') ? POLARITY.YANG : POLARITY.YIN;
-}
-
-/**
- * Get parent element in generating cycle
- */
-function getParent(element: string): string {
-  return GENERATING_CYCLE[element as keyof typeof GENERATING_CYCLE].parent;
-}
-
-/**
- * Get child element in generating cycle
- */
-function getChild(element: string): string {
-  return GENERATING_CYCLE[element as keyof typeof GENERATING_CYCLE].child;
 }
 
 /**
@@ -212,11 +191,15 @@ function mapToECMType(baseElement: string, polarity: string): string | null {
 
 /**
  * Determine ECM constitution type from BaZi chart
- * Canon 8.0 Revision 2: Ability Band Model
+ * Canon 8.2: Excess-Flow Dominant Element Algorithm
  */
 export function determineECMType(chart: ECMChart): ECMTypeResult {
+  console.log('🧬 === ECM TYPE DETERMINATION START (Canon 8.2) ===')
+  console.log('Input chart:', chart)
+  
   // Validate input
   if (!chart || !chart.stems || !chart.branches) {
+    console.error('❌ Invalid chart: missing stems or branches')
     return {
       success: false,
       error: 'Invalid chart data: missing stems or branches'
@@ -224,141 +207,171 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
   }
   
   if (chart.stems.length !== 4 || chart.branches.length !== 4) {
+    console.error(`❌ Invalid chart: ${chart.stems.length} stems, ${chart.branches.length} branches (expected 4 each)`)
     return {
       success: false,
       error: 'Invalid chart data: must have exactly 4 stems and 4 branches'
     };
   }
   
-  // STEP 1: Compute v(E) for all five elements
-  // v(E) = visible count (stems + branches)
-  const visibleCounts: Record<string, number> = {};
+  console.log('✓ Chart structure valid')
   
+  // Calculate visible counts for all five elements
+  const count: Record<string, number> = {};
   for (const element of Object.values(ELEMENTS)) {
-    visibleCounts[element] = calculateVisibleCount(element, chart);
+    count[element] = calculateVisibleCount(element, chart);
   }
   
-  // STEP 2: Determine eligibility & compute Ability Bands
-  // Eligible if: v(E) ≥ 1, vP(E) ≥ 1, vC(E) ≥ 1
-  const abilityBands: Record<string, {
-    vE: number;
-    vP: number;
-    vC: number;
-    abilityBand: number;
-    deltaL: number;
-    deltaR: number;
-    isEligible: boolean;
-  }> = {};
+  console.log('✓ Visible counts calculated:', count)
   
-  const candidateSet: string[] = [];
-  
-  for (const element of Object.values(ELEMENTS)) {
-    const vE = visibleCounts[element];
-    const parentElement = getParent(element);
-    const childElement = getChild(element);
-    const vP = visibleCounts[parentElement];
-    const vC = visibleCounts[childElement];
-    
-    // Bilateral presence check
-    const isEligible = vE >= 1 && vP >= 1 && vC >= 1;
-    
-    // Ability Band = vP + vE + vC
-    const abilityBand = vP + vE + vC;
-    
-    // Diagnostic gaps (not used as penalties)
-    const deltaL = vP - vE;  // Left gap
-    const deltaR = vE - vC;  // Right gap
-    
-    abilityBands[element] = {
-      vE,
-      vP,
-      vC,
-      abilityBand,
-      deltaL,
-      deltaR,
-      isEligible
-    };
-    
-    if (isEligible) {
-      candidateSet.push(element);
-    }
-  }
-  
-  // Check if we have any eligible elements
-  if (candidateSet.length === 0) {
+  // Extract Day Master element from Day Stem
+  const dayMasterStem = chart.stems.find(s => s.pillar === 'Day');
+  if (!dayMasterStem) {
     return {
       success: false,
-      error: 'No eligible elements found with bilateral presence (v(E) ≥ 1, vP(E) ≥ 1, vC(E) ≥ 1)'
+      error: 'Unable to find Day Master stem'
     };
   }
+  const dayMaster = extractElement(dayMasterStem.element);
+  console.log('✓ Day Master:', dayMaster)
   
-  // STEP 3: Select element with maximum AbilityBand
-  // Sort by AbilityBand (descending), then by v(E) (descending), then by symmetry
-  const sortedCandidates = [...candidateSet].sort((a, b) => {
-    const bandA = abilityBands[a].abilityBand;
-    const bandB = abilityBands[b].abilityBand;
+  // CASE C — All elements equal
+  const vals = Object.values(count);
+  if (vals.every(v => v === vals[0])) {
+    console.log('📊 CASE C: All elements equal → using Day Master')
     
-    // Primary: Highest AbilityBand
-    if (bandA !== bandB) {
-      return bandB - bandA;
-    }
+    const polarity = determinePolarity(dayMaster, chart);
+    const ecmType = mapToECMType(dayMaster, polarity);
     
-    // Tie-break 1: Higher v(E)
-    const vA = abilityBands[a].vE;
-    const vB = abilityBands[b].vE;
-    
-    if (vA !== vB) {
-      return vB - vA;
-    }
-    
-    // Tie-break 2: Smaller |ΔL| + |ΔR| (more symmetric)
-    const symmetryA = Math.abs(abilityBands[a].deltaL) + Math.abs(abilityBands[a].deltaR);
-    const symmetryB = Math.abs(abilityBands[b].deltaL) + Math.abs(abilityBands[b].deltaR);
-    
-    if (symmetryA !== symmetryB) {
-      return symmetryA - symmetryB;
-    }
-    
-    // Tie-break 3: Deterministic order (Wood > Fire > Earth > Metal > Water)
-    const orderMap: Record<string, number> = {
-      [ELEMENTS.WOOD]: 0,
-      [ELEMENTS.FIRE]: 1,
-      [ELEMENTS.EARTH]: 2,
-      [ELEMENTS.METAL]: 3,
-      [ELEMENTS.WATER]: 4
-    };
-    
-    return orderMap[a] - orderMap[b];
-  });
-  
-  // STEP 4: Apply Fire Exclusion
-  let dominantElement = sortedCandidates[0];
-  
-  if (dominantElement === ELEMENTS.FIRE) {
-    // Remove Fire and select next highest
-    const nonFireCandidates = sortedCandidates.filter(e => e !== ELEMENTS.FIRE);
-    
-    if (nonFireCandidates.length === 0) {
+    if (!ecmType) {
       return {
         success: false,
-        error: 'No valid base element found: only Fire is eligible'
+        error: `Unable to map ${dayMaster} + ${polarity} to ECM type`
       };
     }
     
-    dominantElement = nonFireCandidates[0];
-  }
-  
-  if (!dominantElement) {
-    return {
-      success: false,
-      error: 'Unable to determine dominant element from chart'
+    const result = {
+      success: true,
+      type: ecmType,
+      baseElement: dayMaster,
+      polarity: polarity,
+      analysis: {
+        visibleCounts: count,
+        calculationCase: 'C' as const,
+        startChild: null,
+        excess: null,
+        boosted: { ...count },
+        dominantElement: dayMaster,
+        dayMaster: dayMaster
+      }
     };
+    
+    console.log('✅ ECM TYPE DETERMINATION COMPLETE (Case C)')
+    console.log('Result:', result)
+    console.log('=== END ECM DETERMINATION ===')
+    
+    return result;
   }
   
-  // STEP 5: Determine polarity
-  const polarity = determinePolarity(dominantElement, chart);
+  // Helper: Check if element is overdemanding child
+  const isOverdemandingChild = (child: string) => count[child] > count[prev(child)];
   
-  // STEP 6: Map to ECM type
+  // CASE B — Overdemanding child exists
+  let startChild: string | null = null;
+  for (const E of CYCLE_ORDER) {
+    if (isOverdemandingChild(E)) {
+      startChild = E;
+      break;
+    }
+  }
+  
+  if (startChild) {
+    console.log(`📊 CASE B: Overdemanding child found → ${startChild}`)
+    
+    const parent = prev(startChild);
+    const excess = count[startChild] - count[parent];
+    
+    console.log(`   Parent: ${parent} (${count[parent]})`)
+    console.log(`   Child: ${startChild} (${count[startChild]})`)
+    console.log(`   Excess: ${excess}`)
+    
+    // Boost downstream elements with excess
+    const boosted: Record<string, number> = { ...count };
+    let current = startChild;
+    
+    for (let i = 0; i < 4; i++) {
+      current = next(current);
+      boosted[current] += excess;
+    }
+    
+    console.log('   Boosted counts:', boosted)
+    
+    // Find dominant element (highest boosted count)
+    const maxBoost = Math.max(...Object.values(boosted));
+    let candidates = CYCLE_ORDER.filter(E => boosted[E] === maxBoost);
+    
+    console.log(`   Max boosted value: ${maxBoost}`)
+    console.log(`   Candidates: ${candidates.join(', ')}`)
+    
+    // Fire exclusion ONLY for ties
+    if (candidates.includes(ELEMENTS.FIRE) && candidates.length > 1) {
+      console.log('   🔥 Fire exclusion applied (tie)')
+      candidates = candidates.filter(E => E !== ELEMENTS.FIRE);
+    }
+    
+    const dominantElement = candidates[0];
+    console.log(`   ✓ Dominant element: ${dominantElement}`)
+    
+    const polarity = determinePolarity(dominantElement, chart);
+    const ecmType = mapToECMType(dominantElement, polarity);
+    
+    if (!ecmType) {
+      return {
+        success: false,
+        error: `Unable to map ${dominantElement} + ${polarity} to ECM type`
+      };
+    }
+    
+    const result = {
+      success: true,
+      type: ecmType,
+      baseElement: dominantElement,
+      polarity: polarity,
+      analysis: {
+        visibleCounts: count,
+        calculationCase: 'B' as const,
+        startChild,
+        excess,
+        boosted,
+        dominantElement,
+        dayMaster
+      }
+    };
+    
+    console.log('✅ ECM TYPE DETERMINATION COMPLETE (Case B)')
+    console.log('Result:', result)
+    console.log('=== END ECM DETERMINATION ===')
+    
+    return result;
+  }
+  
+  // CASE A — No overdemanding child (overfeeding parent)
+  console.log('📊 CASE A: No overdemanding child → overfeeding parent')
+  
+  const overfeedingParents = CYCLE_ORDER.filter(E => count[E] > count[next(E)]);
+  
+  console.log(`   Overfeeding parents: ${overfeedingParents.join(', ')}`)
+  
+  const candidates = overfeedingParents.length ? overfeedingParents : CYCLE_ORDER;
+  
+  const dominantElement = candidates.reduce(
+    (best, E) => (count[E] > count[best] ? E : best),
+    candidates[0]
+  );
+  
+  console.log(`   ✓ Dominant element: ${dominantElement} (${count[dominantElement]})`)
+  
+  const polarity = determinePolarity(dominantElement, chart);
   const ecmType = mapToECMType(dominantElement, polarity);
   
   if (!ecmType) {
@@ -368,23 +381,27 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
     };
   }
   
-  // STEP 7: Return complete analysis
-  return {
+  const result = {
     success: true,
     type: ecmType,
     baseElement: dominantElement,
     polarity: polarity,
     analysis: {
-      visibleCounts: visibleCounts,
-      candidates: candidateSet,
-      abilityBands: abilityBands,
-      selectedElement: {
-        element: dominantElement,
-        abilityBand: abilityBands[dominantElement].abilityBand,
-        visibleCount: visibleCounts[dominantElement]
-      }
+      visibleCounts: count,
+      calculationCase: 'A' as const,
+      startChild: null,
+      excess: null,
+      boosted: { ...count },
+      dominantElement,
+      dayMaster
     }
   };
+  
+  console.log('✅ ECM TYPE DETERMINATION COMPLETE (Case A)')
+  console.log('Result:', result)
+  console.log('=== END ECM DETERMINATION ===')
+  
+  return result;
 }
 
 export default determineECMType;

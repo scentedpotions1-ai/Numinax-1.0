@@ -23,12 +23,15 @@ export default function ComputingPage() {
   useEffect(() => {
     const processCalculation = async () => {
       try {
+        console.log('=== ECM CALCULATION START ===')
         const { data: { user } } = await supabase.auth.getUser()
         
         if (!user) {
+          console.log('❌ No user found, redirecting to login')
           router.push('/login')
           return
         }
+        console.log('✓ User authenticated:', user.email)
 
         // Fetch birth data
         const { data: profile, error: profileError } = await supabase
@@ -37,7 +40,11 @@ export default function ComputingPage() {
           .eq('id', user.id)
           .single()
 
-        if (profileError) throw profileError
+        if (profileError) {
+          console.error('❌ Profile fetch error:', profileError)
+          throw profileError
+        }
+        console.log('✓ Birth data retrieved:', profile)
 
         // Animate through loading messages
         let currentIndex = 0
@@ -53,6 +60,8 @@ export default function ComputingPage() {
         // Calculate BaZi and ECM
         const birthDate = profile.birth_date // YYYY-MM-DD format
         const birthTime = profile.birth_time || '12:00' // HH:MM format
+        console.log('🔮 Calculating BaZi with:', { birthDate, birthTime, location: profile.birth_location })
+        
         const baziResult = await calculateBazi(
           user.email || 'User',
           birthDate,
@@ -60,6 +69,7 @@ export default function ComputingPage() {
           profile.birth_location || 'New York, USA',
           null
         )
+        console.log('✓ BaZi calculation complete:', baziResult)
         
         // Map BaziResult to ECMChart format
         const ecmChart = {
@@ -76,10 +86,15 @@ export default function ComputingPage() {
             { element: baziResult.chart.hour.branch.element, pillar: 'Hour', character: baziResult.chart.hour.branch.chinese, english: baziResult.chart.hour.branch.english, animal: baziResult.chart.hour.branch.animal },
           ],
         }
+        console.log('✓ ECM Chart formatted:', ecmChart)
         
+        console.log('🧬 Determining ECM type...')
         const ecmResult = determineECMType(ecmChart)
+        console.log('✓ ECM Result:', ecmResult)
+        console.log('✓ ECM Type:', ecmResult.type)
 
         // Store results
+        console.log('💾 Storing results in database...')
         const { error: updateError } = await supabase
           .from('profiles')
           .update({
@@ -89,16 +104,23 @@ export default function ComputingPage() {
           })
           .eq('id', user.id)
 
-        if (updateError) throw updateError
+        if (updateError) {
+          console.error('❌ Database update error:', updateError)
+          throw updateError
+        }
+        console.log('✓ Results saved successfully')
 
         // Wait for animation to complete
+        console.log('⏳ Waiting for animation to complete...')
         setTimeout(() => {
           clearInterval(messageInterval)
+          console.log('✓ Redirecting to reveal page')
           router.push('/onboarding/reveal')
         }, loadingMessages.length * 3500)
 
       } catch (error) {
-        console.error('Error processing calculation:', error)
+        console.error('❌ ERROR PROCESSING CALCULATION:', error)
+        console.error('Error details:', JSON.stringify(error, null, 2))
         alert('Failed to calculate genotype. Please try again.')
         router.push('/onboarding/birth-data')
       }
