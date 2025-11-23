@@ -225,8 +225,9 @@ export function determineECMType(chart: ECMChart): ECMTypeResult {
   console.log('✓ Visible counts calculated:', count)
   
   // Extract Day Master element from Day Stem
-  const dayMasterStem = chart.stems.find(s => s.pillar === 'Day');
+  const dayMasterStem = chart.stems.find(s => s.pillar === 'day');
   if (!dayMasterStem) {
+    console.error('❌ Unable to find Day Master. Available pillars:', chart.stems.map(s => s.pillar))
     return {
       success: false,
       error: 'Unable to find Day Master stem'
