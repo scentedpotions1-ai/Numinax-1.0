@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { calculateBazi } from '@/lib/core/bazi'
-import { determineECMType } from '@/lib/ecmType'
 
 const loadingMessages = [
   'Calculating elemental ratios…',
@@ -71,30 +70,27 @@ export default function ComputingPage() {
         )
         console.log('✓ BaZi calculation complete:', baziResult)
         
-        // Map BaziResult to ECMChart format
-        const ecmChart = {
-          stems: [
-            { element: baziResult.chart.year.stem.element, pillar: 'Year', character: baziResult.chart.year.stem.chinese, english: baziResult.chart.year.stem.english },
-            { element: baziResult.chart.month.stem.element, pillar: 'Month', character: baziResult.chart.month.stem.chinese, english: baziResult.chart.month.stem.english },
-            { element: baziResult.chart.day.stem.element, pillar: 'Day', character: baziResult.chart.day.stem.chinese, english: baziResult.chart.day.stem.english },
-            { element: baziResult.chart.hour.stem.element, pillar: 'Hour', character: baziResult.chart.hour.stem.chinese, english: baziResult.chart.hour.stem.english },
-          ],
-          branches: [
-            { element: baziResult.chart.year.branch.element, pillar: 'Year', character: baziResult.chart.year.branch.chinese, english: baziResult.chart.year.branch.english, animal: baziResult.chart.year.branch.animal },
-            { element: baziResult.chart.month.branch.element, pillar: 'Month', character: baziResult.chart.month.branch.chinese, english: baziResult.chart.month.branch.english, animal: baziResult.chart.month.branch.animal },
-            { element: baziResult.chart.day.branch.element, pillar: 'Day', character: baziResult.chart.day.branch.chinese, english: baziResult.chart.day.branch.english, animal: baziResult.chart.day.branch.animal },
-            { element: baziResult.chart.hour.branch.element, pillar: 'Hour', character: baziResult.chart.hour.branch.chinese, english: baziResult.chart.hour.branch.english, animal: baziResult.chart.hour.branch.animal },
-          ],
-        }
-        console.log('✓ ECM Chart formatted:', ecmChart)
-        
-        console.log('🧬 Determining ECM type...')
-        const ecmResult = determineECMType(ecmChart)
-        console.log('✓ ECM Result:', ecmResult)
-        console.log('✓ ECM Type:', ecmResult.type)
+        // Canon 8.3 Analysis
+        console.log('🧬 Running Canon 8.3 analysis...')
+        const { analyzeWithCanon83 } = await import('@/lib/canon83Adapter')
+        const canon83Result = analyzeWithCanon83(baziResult)
+        console.log('✓ Canon 8.3 Result:', canon83Result)
+        console.log('✓ Constitution:', canon83Result.polarity.constitution)
 
-        // Store results
+        // Store results (Canon 8.3 format)
         console.log('💾 Storing results in database...')
+        const ecmResult = {
+          type: canon83Result.polarity.constitution,
+          baseElement: canon83Result.dominant.dominantElement,
+          polarity: canon83Result.polarity.polarity,
+          breath: canon83Result.polarity.breath,
+          calculationCase: canon83Result.dominant.calculationCase,
+          startChild: canon83Result.dominant.startChild,
+          excess: canon83Result.dominant.excess,
+          counts: canon83Result.counts,
+          dayMaster: canon83Result.dayMaster,
+        }
+        
         const { error: updateError } = await supabase
           .from('profiles')
           .update({
