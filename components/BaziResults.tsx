@@ -51,16 +51,11 @@ export function BaziResults({ baziData, onReset }: BaziResultsProps) {
       {/* Header */}
       <Card className='bg-card/40 backdrop-blur-md border-border'>
         <CardHeader>
-          <div className='flex items-center justify-between'>
-            <div>
-              <CardTitle className='text-3xl mb-2 text-foreground'>{personalInfo.name}</CardTitle>
-              <CardDescription className='text-base text-muted-foreground'>
-                BaZi Four Pillars Chart (八字)
-              </CardDescription>
-            </div>
-            <Badge className='text-lg px-4 py-2 bg-[#FCD34D] text-[#0B0E1A]'>
-              {analysis.constitution}
-            </Badge>
+          <div>
+            <CardTitle className='text-3xl mb-2 text-foreground'>{personalInfo.name}</CardTitle>
+            <CardDescription className='text-base text-muted-foreground'>
+              BaZi Four Pillars Chart (八字)
+            </CardDescription>
           </div>
         </CardHeader>
         <CardContent>

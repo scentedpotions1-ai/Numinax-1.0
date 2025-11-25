@@ -113,7 +113,6 @@ export interface Analysis {
   personalElement: PillarElement;
   elements: Record<string, number>;
   elementDetails: Record<string, ElementDetail[]>;
-  constitution: string;
 }
 
 export interface BaziResult {
@@ -397,27 +396,6 @@ function countElements(chart: Record<string, [number, number]>): {
 }
 
 /**
- * Determine body constitution
- */
-function determineConstitution(elementCounts: Record<string, number>): string {
-  const fire = elementCounts.Fire || 0;
-  const water = elementCounts.Water || 0;
-  const earth = elementCounts.Earth || 0;
-
-  if (fire >= 4 || (fire >= 3 && water <= 1)) {
-    return 'Lesser Yang';
-  } else if (water >= 4 || (water >= 3 && fire <= 1)) {
-    return 'Lesser Yin';
-  } else if (earth <= 1 && water >= 3) {
-    return 'Lesser Yin';
-  } else if (water >= fire) {
-    return 'Lesser Yin';
-  } else {
-    return 'Lesser Yang';
-  }
-}
-
-/**
  * Main BaZi calculation function (ASYNC - requires geocoding)
  * 
  * @param name - Person's name
@@ -580,10 +558,6 @@ export async function calculateBazi(
   console.log(`   Metal: ${elements.Metal || 0}`);
   console.log(`   Water: ${elements.Water || 0}`);
   console.log('');
-  
-  const constitution = determineConstitution(elements);
-  console.log('🏥 CONSTITUTION:', constitution);
-  console.log('');
 
   console.log('✅ BaZi calculation complete!');
   console.log('='.repeat(60) + '\n');
@@ -665,8 +639,7 @@ export async function calculateBazi(
         element: STEMS_ELEMENT[dayPillar[0]]
       },
       elements,
-      elementDetails,
-      constitution
+      elementDetails
     }
   };
 }
