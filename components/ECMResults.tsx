@@ -1,46 +1,43 @@
 import { useState, useEffect } from 'react';
 import { BaziResult } from '../lib/core/bazi';
-import { analyzeWithCanon83, Canon83Result } from '../lib/canon83Adapter';
+import { analyzeWithECMLookup, ECMAnalysisResult } from '../lib/ecmLookupAdapter';
 
 interface ECMResultsProps {
   baziResult: BaziResult;
 }
 
 export function ECMResults({ baziResult }: ECMResultsProps) {
-  const [canon83Result, setCanon83Result] = useState<Canon83Result | null>(null);
+  const [ecmResult, setEcmResult] = useState<ECMAnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     try {
-      // Canon 8.3 Analysis
-      const result = analyzeWithCanon83(baziResult);
-      setCanon83Result(result);
+      // Pure Lookup Table Analysis - NO calculations
+      const result = analyzeWithECMLookup(baziResult);
+      setEcmResult(result);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Analysis failed');
-      setCanon83Result(null);
+      setEcmResult(null);
     }
   }, [baziResult]);
 
-  if (!canon83Result) {
+  if (!ecmResult) {
     if (error) {
       return (
         <div style={{ marginTop: '2rem', padding: '1rem', background: '#fee', border: '1px solid #c33', borderRadius: '4px' }}>
-          <h3 style={{ marginTop: 0, color: '#c33' }}>Canon 8.3 Analysis Error</h3>
+          <h3 style={{ marginTop: 0, color: '#c33' }}>ECM Lookup Analysis Error</h3>
           <p>{error}</p>
         </div>
       );
     }
-    return <div style={{ marginTop: '2rem' }}>Loading Canon 8.3 analysis...</div>;
+    return <div style={{ marginTop: '2rem' }}>Loading ECM analysis...</div>;
   }
-
-  const ELEMENT_ORDER: Array<'wood' | 'fire' | 'earth' | 'metal' | 'water'> = ['wood', 'fire', 'earth', 'metal', 'water'];
-  const { dominant, polarity, counts, dayMaster } = canon83Result;
 
   return (
     <div className='mt-8 p-6 bg-card/40 backdrop-blur-md border-2 border-[#22d3ee]/30 rounded-xl'>
       <h2 className='text-3xl font-bold text-center mb-8 bg-gradient-to-r from-[#22d3ee] to-[#9F7AEA] bg-clip-text text-transparent'>
-        Canon 8.3 — Eight Constitution Medicine
+        Eight Constitution Medicine — Pure Lookup Table
       </h2>
       
       {/* Constitution Type */}
@@ -49,97 +46,66 @@ export function ECMResults({ baziResult }: ECMResultsProps) {
           Constitution Type
         </h3>
         <div className='text-4xl font-bold text-[#FCD34D] mb-4'>
-          {polarity.constitution}
+          {ecmResult.ecmType}
         </div>
-        <div className='grid grid-cols-3 gap-4 text-sm'>
+        <div className='grid grid-cols-2 gap-4 text-sm'>
           <div>
             <span className='text-muted-foreground'>Dominant Element:</span>
-            <span className='ml-2 font-semibold text-foreground capitalize'>{dominant.dominantElement}</span>
+            <span className='ml-2 font-semibold text-foreground capitalize'>{ecmResult.dominantElement}</span>
           </div>
           <div>
-            <span className='text-muted-foreground'>Polarity:</span>
-            <span className='ml-2 font-semibold text-foreground capitalize'>{polarity.polarity}</span>
+            <span className='text-muted-foreground'>Dominance Mode:</span>
+            <span className='ml-2 font-semibold text-foreground'>{ecmResult.dominanceMode}</span>
           </div>
           <div>
-            <span className='text-muted-foreground'>Breath Type:</span>
-            <span className='ml-2 font-semibold text-foreground capitalize'>{polarity.breath}</span>
+            <span className='text-muted-foreground'>Base Polarity:</span>
+            <span className='ml-2 font-semibold text-foreground'>{ecmResult.basePolarity}</span>
+          </div>
+          <div>
+            <span className='text-muted-foreground'>Final Polarity:</span>
+            <span className='ml-2 font-semibold text-foreground'>{ecmResult.finalPolarity}</span>
           </div>
         </div>
       </div>
 
-      {/* Canon 8.3 Dominant Analysis */}
+      {/* Day Pillar Analysis */}
       <div className='mb-6 p-6 bg-gradient-to-br from-[#22d3ee]/10 to-[#9F7AEA]/10 backdrop-blur-sm rounded-xl border-2 border-[#22d3ee]/50'>
         <h3 className='text-lg font-semibold text-[#22d3ee] mb-4'>
-          Canon 8.3 Dominant Logic — {dominant.calculationCase === 'A' ? 'Case A: Overfeeding Parent' : dominant.calculationCase === 'B' ? 'Case B: Strongest Downstream Receptor' : 'Case C: All Elements Equal'}
+          Day Pillar Constitutional Pattern
         </h3>
         
-        {/* Calculation Details */}
-        <div className='grid grid-cols-2 gap-4 mb-4 text-sm'>
-          <div>
-            <span className='text-muted-foreground'>Calculation Case:</span>
-            <span className='ml-2 font-semibold text-[#FCD34D]'>{dominant.calculationCase}</span>
+        {/* Day Pillar Info */}
+        <div className='grid grid-cols-2 gap-4 mb-4'>
+          <div className='p-4 bg-card/30 rounded-lg border border-[#22d3ee]/30'>
+            <div className='text-xs text-muted-foreground mb-2'>Day Stem</div>
+            <div className='text-4xl font-bold text-center mb-2'>{ecmResult.dayStemChar}</div>
+            <div className='text-sm text-center text-foreground'>{ecmResult.dayStemElement}</div>
           </div>
-          <div>
-            <span className='text-muted-foreground'>Day Master:</span>
-            <span className='ml-2 font-semibold text-foreground capitalize'>{dayMaster}</span>
+          <div className='p-4 bg-card/30 rounded-lg border border-[#22d3ee]/30'>
+            <div className='text-xs text-muted-foreground mb-2'>Day Branch</div>
+            <div className='text-4xl font-bold text-center mb-2'>{ecmResult.dayBranchChar}</div>
+            <div className='text-sm text-center text-foreground'>{ecmResult.dayBranchElement}</div>
           </div>
-          {dominant.startChild && (
-            <>
-              <div>
-                <span className='text-muted-foreground'>Start Child (Overdemanding):</span>
-                <span className='ml-2 font-semibold text-[#22d3ee] capitalize'>{dominant.startChild}</span>
-              </div>
-              <div>
-                <span className='text-muted-foreground'>Excess:</span>
-                <span className='ml-2 font-semibold text-[#FCD34D]'>{dominant.excess}</span>
-              </div>
-            </>
-          )}
         </div>
 
-        {/* Element Counts */}
-        <div className='overflow-x-auto rounded-lg border border-[#22d3ee]/30'>
-          <table className='w-full text-sm'>
-            <thead>
-              <tr className='bg-gradient-to-r from-[#22d3ee]/20 to-[#9F7AEA]/20 border-b border-[#22d3ee]/30'>
-                <th className='px-4 py-3 text-left font-semibold text-[#22d3ee]'>Element</th>
-                <th className='px-4 py-3 text-center font-semibold text-[#22d3ee]'>Count (Stems + Branches)</th>
-                <th className='px-4 py-3 text-center font-semibold text-[#22d3ee]'>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ELEMENT_ORDER.map((element, idx) => {
-                const count = counts[element] || 0;
-                const isDominant = element === dominant.dominantElement;
-                return (
-                  <tr key={element} className={`border-b border-[#22d3ee]/10 ${
-                    isDominant ? 'bg-[#22d3ee]/20 font-bold' : idx % 2 === 0 ? 'bg-card/20' : 'bg-card/40'
-                  }`}>
-                    <td className='px-4 py-3 capitalize'>
-                      {element} {isDominant && '⭐'}
-                    </td>
-                    <td className='px-4 py-3 text-center font-mono text-lg'>
-                      {count}
-                    </td>
-                    <td className='px-4 py-3 text-center'>
-                      <span className={isDominant ? 'text-[#FCD34D]' : 'text-muted-foreground'}>
-                        {isDominant ? 'Dominant' : count === 0 ? 'Zero' : 'Present'}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div className='grid grid-cols-2 gap-4 text-sm'>
+          <div>
+            <span className='text-muted-foreground'>Main Hidden Stem:</span>
+            <span className='ml-2 font-semibold text-foreground'>{ecmResult.mainHiddenStem}</span>
+          </div>
+          <div>
+            <span className='text-muted-foreground'>Hidden Element:</span>
+            <span className='ml-2 font-semibold text-foreground capitalize'>{ecmResult.mainHiddenElement}</span>
+          </div>
         </div>
         
-        <div className='text-xs text-muted-foreground mt-4 space-y-1'>
-          <p><strong className='text-foreground'>Canon 8.3 Algorithm:</strong></p>
-          <p>• <strong>Case C:</strong> All elements equal → Day Master becomes dominant</p>
-          <p>• <strong>Case B:</strong> Overdemanding child exists → Strongest downstream receptor (highest ORIGINAL count among 4 downstream elements)</p>
-          <p>• <strong>Case A:</strong> No overdemanding child → Overfeeding parent with highest count</p>
-          <p>• <strong>Fire Exclusion:</strong> Applied ONLY in Case B ties</p>
-          <p>• <strong>Visible Stems + Branches ONLY:</strong> No hidden stems, no multipliers</p>
+        <div className='text-xs text-muted-foreground mt-4 space-y-1 p-4 bg-card/20 rounded-lg'>
+          <p><strong className='text-foreground'>⭐ Pure Lookup Table — NO Calculations</strong></p>
+          <p>• Day Pillar (Day Stem + Day Branch) uniquely determines ECM Type</p>
+          <p>• All classical logic pre-baked: Dominant element, Mother-rooting, Fire splitting, Polarity from hidden Qi</p>
+          <p>• Hidden-stem aware, Polarity-correct, Fire-correct, Dominant-element correct</p>
+          <p>• Covers all 120 possible Day Pillar combinations (10 stems × 12 branches)</p>
+          <p>• Zero computation required — instant, deterministic, reproducible</p>
         </div>
       </div>
 

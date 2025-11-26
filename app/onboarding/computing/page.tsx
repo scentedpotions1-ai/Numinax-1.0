@@ -70,32 +70,40 @@ export default function ComputingPage() {
         )
         console.log('✓ BaZi calculation complete:', baziResult)
         
-        // Canon 8.3 Analysis
-        console.log('🧬 Running Canon 8.3 analysis...')
-        const { analyzeWithCanon83 } = await import('@/lib/canon83Adapter')
-        const canon83Result = analyzeWithCanon83(baziResult)
-        console.log('✓ Canon 8.3 Result:', canon83Result)
-        console.log('✓ Constitution:', canon83Result.polarity.constitution)
+        // ECM Lookup Table Analysis
+        console.log('🧬 Running ECM Lookup Table analysis...')
+        const { analyzeWithECMLookup } = await import('@/lib/ecmLookupAdapter')
+        const ecmResult = analyzeWithECMLookup(baziResult)
+        console.log('✓ ECM Lookup Result:', ecmResult)
+        
+        if (!ecmResult) {
+          console.error('❌ ECM lookup failed - no result returned')
+          throw new Error('ECM lookup failed')
+        }
+        
+        console.log('✓ Constitution:', ecmResult.ecmType)
 
-        // Store results (Canon 8.3 format)
+        // Store results (ECM Lookup Table format)
         console.log('💾 Storing results in database...')
-        const ecmResult = {
-          type: canon83Result.polarity.constitution,
-          baseElement: canon83Result.dominant.dominantElement,
-          polarity: canon83Result.polarity.polarity,
-          breath: canon83Result.polarity.breath,
-          calculationCase: canon83Result.dominant.calculationCase,
-          startChild: canon83Result.dominant.startChild,
-          excess: canon83Result.dominant.excess,
-          counts: canon83Result.counts,
-          dayMaster: canon83Result.dayMaster,
+        const ecmResultForStorage = {
+          type: ecmResult.ecmType,
+          dominantElement: ecmResult.dominantElement,
+          dominanceMode: ecmResult.dominanceMode,
+          basePolarity: ecmResult.basePolarity,
+          finalPolarity: ecmResult.finalPolarity,
+          mainHiddenStem: ecmResult.mainHiddenStem,
+          mainHiddenElement: ecmResult.mainHiddenElement,
+          dayStemChar: ecmResult.dayStemChar,
+          dayBranchChar: ecmResult.dayBranchChar,
+          dayStemElement: ecmResult.dayStemElement,
+          dayBranchElement: ecmResult.dayBranchElement,
         }
         
         const { error: updateError } = await supabase
           .from('profiles')
           .update({
             bazi_result: baziResult,
-            ecm_result: ecmResult,
+            ecm_result: ecmResultForStorage,
             onboarding_completed: true,
           })
           .eq('id', user.id)
