@@ -40,6 +40,8 @@ export function analyzeWithECMLookup(baziResult: BaziResult): ECMAnalysisResult 
   console.log(`📅 Day Pillar: ${dayStemChar}${dayBranchChar}`);
   console.log(`   Day Stem: ${dayStemChar} (${dayStemElement})`);
   console.log(`   Day Branch: ${dayBranchChar} (${dayBranchElement})`);
+  console.log(`   🔬 DEBUG - Stem char code: ${dayStemChar.charCodeAt(0)} (length: ${dayStemChar.length})`);
+  console.log(`   🔬 DEBUG - Branch char code: ${dayBranchChar.charCodeAt(0)} (length: ${dayBranchChar.length})`);
   console.log('');
 
   // Lookup in table - ZERO calculations

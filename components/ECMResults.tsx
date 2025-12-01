@@ -36,6 +36,18 @@ export function ECMResults({ baziResult }: ECMResultsProps) {
 
   return (
     <div className='mt-8 p-6 bg-card/40 backdrop-blur-md border-2 border-[#22d3ee]/30 rounded-xl'>
+      {/* DEBUG PANEL */}
+      <div className='mb-6 p-4 bg-yellow-900/20 border-2 border-yellow-500/50 rounded-lg'>
+        <h3 className='text-sm font-bold text-yellow-400 mb-2'>🔬 DEBUG INFO</h3>
+        <div className='text-xs text-yellow-200 space-y-1 font-mono'>
+          <div>Day Pillar: {ecmResult.dayStemChar}{ecmResult.dayBranchChar} ({ecmResult.dayStemChar.charCodeAt(0)}, {ecmResult.dayBranchChar.charCodeAt(0)})</div>
+          <div>Stem Element: {ecmResult.dayStemElement}</div>
+          <div>Branch Element: {ecmResult.dayBranchElement}</div>
+          <div>ECM Type Result: <span className='text-yellow-400 font-bold'>{ecmResult.ecmType}</span></div>
+          <div>Expected mapping: Check if this Day Pillar → ECM Type is correct in CSV</div>
+        </div>
+      </div>
+      
       <h2 className='text-3xl font-bold text-center mb-8 bg-gradient-to-r from-[#22d3ee] to-[#9F7AEA] bg-clip-text text-transparent'>
         Eight Constitution Medicine — Pure Lookup Table
       </h2>
