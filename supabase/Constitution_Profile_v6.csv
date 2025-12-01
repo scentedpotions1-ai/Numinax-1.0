@@ -1,0 +1,121 @@
+Stem_Polarity,Stem_Element,Stem_Char,Branch_Polarity,Branch_Element,Branch_Char,Main_Hidden_Stem,Main_Hidden_Element,Dominant_Element,Dominance_Mode,Base_Polarity,Final_Polarity,ECM_Type,Organ_Family,Element_Root,Fire_Subtype,ECM_Mode
+Yang,Wood,甲,Yang,Water,子,癸,Water,Water,Mother-rooted,Exhale/Hollow,Inhale/Dense,Renotonia,Water,Water,,Mother-rooted Renotonia
+Yang,Wood,甲,Yin,Earth,丑,己,Earth,Wood,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Hepatonia,Wood,Wood,,Self-expressive/pressured Hepatonia
+Yang,Wood,甲,Yang,Wood,寅,甲,Wood,Wood,Self-rooted,Inhale/Dense,Exhale/Hollow,Cholecystonia,Wood,Wood,,Self-rooted Cholecystonia
+Yang,Wood,甲,Yin,Wood,卯,乙,Wood,Wood,Self-rooted,Inhale/Dense,Exhale/Hollow,Cholecystonia,Wood,Wood,,Self-rooted Cholecystonia
+Yang,Wood,甲,Yang,Earth,辰,戊,Earth,Wood,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Hepatonia,Wood,Wood,,Self-expressive/pressured Hepatonia
+Yang,Wood,甲,Yin,Fire,巳,丙,Fire,Wood,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Hepatonia,Wood,Wood,,Self-expressive/pressured Hepatonia
+Yang,Wood,甲,Yang,Fire,午,丁,Fire,Wood,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Hepatonia,Wood,Wood,,Self-expressive/pressured Hepatonia
+Yang,Wood,甲,Yin,Earth,未,己,Earth,Wood,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Cholecystonia,Wood,Wood,,Self-expressive/pressured Cholecystonia
+Yang,Wood,甲,Yang,Metal,申,庚,Metal,Wood,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Hepatonia,Wood,Wood,,Self-expressive/pressured Hepatonia
+Yang,Wood,甲,Yin,Metal,酉,辛,Metal,Wood,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Hepatonia,Wood,Wood,,Self-expressive/pressured Hepatonia
+Yang,Wood,甲,Yang,Earth,戌,戊,Earth,Wood,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Hepatonia,Wood,Wood,,Self-expressive/pressured Hepatonia
+Yang,Wood,甲,Yin,Water,亥,壬,Water,Water,Mother-rooted,Exhale/Hollow,Exhale/Hollow,Vesicotonia,Water,Water,,Mother-rooted Vesicotonia
+Yin,Wood,乙,Yang,Water,子,癸,Water,Water,Mother-rooted,Exhale/Hollow,Inhale/Dense,Renotonia,Water,Water,,Mother-rooted Renotonia
+Yin,Wood,乙,Yin,Earth,丑,己,Earth,Wood,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Hepatonia,Wood,Wood,,Self-expressive/pressured Hepatonia
+Yin,Wood,乙,Yang,Wood,寅,甲,Wood,Wood,Self-rooted,Inhale/Dense,Exhale/Hollow,Cholecystonia,Wood,Wood,,Self-rooted Cholecystonia
+Yin,Wood,乙,Yin,Wood,卯,乙,Wood,Wood,Self-rooted,Inhale/Dense,Exhale/Hollow,Cholecystonia,Wood,Wood,,Self-rooted Cholecystonia
+Yin,Wood,乙,Yang,Earth,辰,戊,Earth,Wood,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Hepatonia,Wood,Wood,,Self-expressive/pressured Hepatonia
+Yin,Wood,乙,Yin,Fire,巳,丙,Fire,Wood,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Hepatonia,Wood,Wood,,Self-expressive/pressured Hepatonia
+Yin,Wood,乙,Yang,Fire,午,丁,Fire,Wood,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Hepatonia,Wood,Wood,,Self-expressive/pressured Hepatonia
+Yin,Wood,乙,Yin,Earth,未,己,Earth,Wood,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Cholecystonia,Wood,Wood,,Self-expressive/pressured Cholecystonia
+Yin,Wood,乙,Yang,Metal,申,庚,Metal,Wood,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Hepatonia,Wood,Wood,,Self-expressive/pressured Hepatonia
+Yin,Wood,乙,Yin,Metal,酉,辛,Metal,Wood,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Hepatonia,Wood,Wood,,Self-expressive/pressured Hepatonia
+Yin,Wood,乙,Yang,Earth,戌,戊,Earth,Wood,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Hepatonia,Wood,Wood,,Self-expressive/pressured Hepatonia
+Yin,Wood,乙,Yin,Water,亥,壬,Water,Water,Mother-rooted,Exhale/Hollow,Exhale/Hollow,Vesicotonia,Water,Water,,Mother-rooted Vesicotonia
+Yang,Fire,丙,Yang,Water,子,癸,Water,Water Fire,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,Water Fire,Self-expressive/pressured Renotonia
+Yang,Fire,丙,Yin,Earth,丑,己,Earth,Earth Fire,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,Earth Fire,Self-expressive/pressured Pancreotonia
+Yang,Fire,丙,Yang,Wood,寅,甲,Wood,Wood,Mother-rooted,Exhale/Hollow,Exhale/Hollow,Cholecystonia,Wood,Wood,,Mother-rooted Cholecystonia
+Yang,Fire,丙,Yin,Wood,卯,乙,Wood,Wood,Mother-rooted,Exhale/Hollow,Exhale/Hollow,Cholecystonia,Wood,Wood,,Mother-rooted Cholecystonia
+Yang,Fire,丙,Yang,Earth,辰,戊,Earth,Earth Fire,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,Earth Fire,Self-expressive/pressured Pancreotonia
+Yang,Fire,丙,Yin,Fire,巳,丙,Fire,Water Fire,Self-rooted,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,Water Fire,Self-rooted Renotonia
+Yang,Fire,丙,Yang,Fire,午,丁,Fire,Earth Fire,Self-rooted,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,Earth Fire,Self-rooted Pancreotonia
+Yang,Fire,丙,Yin,Earth,未,己,Earth,Earth Fire,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Gastrotonia,Earth,Earth,Earth Fire,Self-expressive/pressured Gastrotonia
+Yang,Fire,丙,Yang,Metal,申,庚,Metal,Water Fire,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,Water Fire,Self-expressive/pressured Renotonia
+Yang,Fire,丙,Yin,Metal,酉,辛,Metal,Water Fire,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,Water Fire,Self-expressive/pressured Renotonia
+Yang,Fire,丙,Yang,Earth,戌,戊,Earth,Earth Fire,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,Earth Fire,Self-expressive/pressured Pancreotonia
+Yang,Fire,丙,Yin,Water,亥,壬,Water,Water Fire,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,Water Fire,Self-expressive/pressured Renotonia
+Yin,Fire,丁,Yang,Water,子,癸,Water,Water Fire,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,Water Fire,Self-expressive/pressured Renotonia
+Yin,Fire,丁,Yin,Earth,丑,己,Earth,Earth Fire,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,Earth Fire,Self-expressive/pressured Pancreotonia
+Yin,Fire,丁,Yang,Wood,寅,甲,Wood,Wood,Mother-rooted,Exhale/Hollow,Exhale/Hollow,Cholecystonia,Wood,Wood,,Mother-rooted Cholecystonia
+Yin,Fire,丁,Yin,Wood,卯,乙,Wood,Wood,Mother-rooted,Exhale/Hollow,Exhale/Hollow,Cholecystonia,Wood,Wood,,Mother-rooted Cholecystonia
+Yin,Fire,丁,Yang,Earth,辰,戊,Earth,Earth Fire,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,Earth Fire,Self-expressive/pressured Pancreotonia
+Yin,Fire,丁,Yin,Fire,巳,丙,Fire,Water Fire,Self-rooted,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,Water Fire,Self-rooted Renotonia
+Yin,Fire,丁,Yang,Fire,午,丁,Fire,Earth Fire,Self-rooted,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,Earth Fire,Self-rooted Pancreotonia
+Yin,Fire,丁,Yin,Earth,未,己,Earth,Earth Fire,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Gastrotonia,Earth,Earth,Earth Fire,Self-expressive/pressured Gastrotonia
+Yin,Fire,丁,Yang,Metal,申,庚,Metal,Water Fire,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,Water Fire,Self-expressive/pressured Renotonia
+Yin,Fire,丁,Yin,Metal,酉,辛,Metal,Water Fire,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,Water Fire,Self-expressive/pressured Renotonia
+Yin,Fire,丁,Yang,Earth,戌,戊,Earth,Earth Fire,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,Earth Fire,Self-expressive/pressured Pancreotonia
+Yin,Fire,丁,Yin,Water,亥,壬,Water,Water Fire,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,Water Fire,Self-expressive/pressured Renotonia
+Yang,Earth,戊,Yang,Water,子,癸,Water,Earth,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,,Self-expressive/pressured Pancreotonia
+Yang,Earth,戊,Yin,Earth,丑,己,Earth,Earth,Self-rooted,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,,Self-rooted Pancreotonia
+Yang,Earth,戊,Yang,Wood,寅,甲,Wood,Earth,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Gastrotonia,Earth,Earth,,Self-expressive/pressured Gastrotonia
+Yang,Earth,戊,Yin,Wood,卯,乙,Wood,Earth,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Gastrotonia,Earth,Earth,,Self-expressive/pressured Gastrotonia
+Yang,Earth,戊,Yang,Earth,辰,戊,Earth,Earth,Self-rooted,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,,Self-rooted Pancreotonia
+Yang,Earth,戊,Yin,Fire,巳,丙,Fire,Water Fire,Mother-rooted,Exhale/Hollow,Inhale/Dense,Renotonia,Water,Water,Water Fire,Mother-rooted Renotonia
+Yang,Earth,戊,Yang,Fire,午,丁,Fire,Earth Fire,Mother-rooted,Exhale/Hollow,Exhale/Hollow,Gastrotonia,Earth,Earth,Earth Fire,Mother-rooted Gastrotonia
+Yang,Earth,戊,Yin,Earth,未,己,Earth,Earth,Self-rooted,Inhale/Dense,Exhale/Hollow,Gastrotonia,Earth,Earth,,Self-rooted Gastrotonia
+Yang,Earth,戊,Yang,Metal,申,庚,Metal,Earth,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,,Self-expressive/pressured Pancreotonia
+Yang,Earth,戊,Yin,Metal,酉,辛,Metal,Earth,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,,Self-expressive/pressured Pancreotonia
+Yang,Earth,戊,Yang,Earth,戌,戊,Earth,Earth,Self-rooted,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,,Self-rooted Pancreotonia
+Yang,Earth,戊,Yin,Water,亥,壬,Water,Earth,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,,Self-expressive/pressured Pancreotonia
+Yin,Earth,己,Yang,Water,子,癸,Water,Earth,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,,Self-expressive/pressured Pancreotonia
+Yin,Earth,己,Yin,Earth,丑,己,Earth,Earth,Self-rooted,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,,Self-rooted Pancreotonia
+Yin,Earth,己,Yang,Wood,寅,甲,Wood,Earth,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Gastrotonia,Earth,Earth,,Self-expressive/pressured Gastrotonia
+Yin,Earth,己,Yin,Wood,卯,乙,Wood,Earth,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Gastrotonia,Earth,Earth,,Self-expressive/pressured Gastrotonia
+Yin,Earth,己,Yang,Earth,辰,戊,Earth,Earth,Self-rooted,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,,Self-rooted Pancreotonia
+Yin,Earth,己,Yin,Fire,巳,丙,Fire,Water Fire,Mother-rooted,Exhale/Hollow,Inhale/Dense,Renotonia,Water,Water,Water Fire,Mother-rooted Renotonia
+Yin,Earth,己,Yang,Fire,午,丁,Fire,Earth Fire,Mother-rooted,Exhale/Hollow,Exhale/Hollow,Gastrotonia,Earth,Earth,Earth Fire,Mother-rooted Gastrotonia
+Yin,Earth,己,Yin,Earth,未,己,Earth,Earth,Self-rooted,Inhale/Dense,Exhale/Hollow,Gastrotonia,Earth,Earth,,Self-rooted Gastrotonia
+Yin,Earth,己,Yang,Metal,申,庚,Metal,Earth,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,,Self-expressive/pressured Pancreotonia
+Yin,Earth,己,Yin,Metal,酉,辛,Metal,Earth,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,,Self-expressive/pressured Pancreotonia
+Yin,Earth,己,Yang,Earth,戌,戊,Earth,Earth,Self-rooted,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,,Self-rooted Pancreotonia
+Yin,Earth,己,Yin,Water,亥,壬,Water,Earth,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pancreotonia,Earth,Earth,,Self-expressive/pressured Pancreotonia
+Yang,Metal,庚,Yang,Water,子,癸,Water,Metal,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pulmonotonia,Metal,Metal,,Self-expressive/pressured Pulmonotonia
+Yang,Metal,庚,Yin,Earth,丑,己,Earth,Earth,Mother-rooted,Exhale/Hollow,Inhale/Dense,Pancreotonia,Earth,Earth,,Mother-rooted Pancreotonia
+Yang,Metal,庚,Yang,Wood,寅,甲,Wood,Metal,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Colonotonia,Metal,Metal,,Self-expressive/pressured Colonotonia
+Yang,Metal,庚,Yin,Wood,卯,乙,Wood,Metal,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Colonotonia,Metal,Metal,,Self-expressive/pressured Colonotonia
+Yang,Metal,庚,Yang,Earth,辰,戊,Earth,Earth,Mother-rooted,Exhale/Hollow,Inhale/Dense,Pancreotonia,Earth,Earth,,Mother-rooted Pancreotonia
+Yang,Metal,庚,Yin,Fire,巳,丙,Fire,Metal,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pulmonotonia,Metal,Metal,,Self-expressive/pressured Pulmonotonia
+Yang,Metal,庚,Yang,Fire,午,丁,Fire,Metal,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pulmonotonia,Metal,Metal,,Self-expressive/pressured Pulmonotonia
+Yang,Metal,庚,Yin,Earth,未,己,Earth,Earth,Mother-rooted,Exhale/Hollow,Exhale/Hollow,Gastrotonia,Earth,Earth,,Mother-rooted Gastrotonia
+Yang,Metal,庚,Yang,Metal,申,庚,Metal,Metal,Self-rooted,Inhale/Dense,Inhale/Dense,Pulmonotonia,Metal,Metal,,Self-rooted Pulmonotonia
+Yang,Metal,庚,Yin,Metal,酉,辛,Metal,Metal,Self-rooted,Inhale/Dense,Inhale/Dense,Pulmonotonia,Metal,Metal,,Self-rooted Pulmonotonia
+Yang,Metal,庚,Yang,Earth,戌,戊,Earth,Earth,Mother-rooted,Exhale/Hollow,Inhale/Dense,Pancreotonia,Earth,Earth,,Mother-rooted Pancreotonia
+Yang,Metal,庚,Yin,Water,亥,壬,Water,Metal,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pulmonotonia,Metal,Metal,,Self-expressive/pressured Pulmonotonia
+Yin,Metal,辛,Yang,Water,子,癸,Water,Metal,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pulmonotonia,Metal,Metal,,Self-expressive/pressured Pulmonotonia
+Yin,Metal,辛,Yin,Earth,丑,己,Earth,Earth,Mother-rooted,Exhale/Hollow,Inhale/Dense,Pancreotonia,Earth,Earth,,Mother-rooted Pancreotonia
+Yin,Metal,辛,Yang,Wood,寅,甲,Wood,Metal,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Colonotonia,Metal,Metal,,Self-expressive/pressured Colonotonia
+Yin,Metal,辛,Yin,Wood,卯,乙,Wood,Metal,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Colonotonia,Metal,Metal,,Self-expressive/pressured Colonotonia
+Yin,Metal,辛,Yang,Earth,辰,戊,Earth,Earth,Mother-rooted,Exhale/Hollow,Inhale/Dense,Pancreotonia,Earth,Earth,,Mother-rooted Pancreotonia
+Yin,Metal,辛,Yin,Fire,巳,丙,Fire,Metal,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pulmonotonia,Metal,Metal,,Self-expressive/pressured Pulmonotonia
+Yin,Metal,辛,Yang,Fire,午,丁,Fire,Metal,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pulmonotonia,Metal,Metal,,Self-expressive/pressured Pulmonotonia
+Yin,Metal,辛,Yin,Earth,未,己,Earth,Earth,Mother-rooted,Exhale/Hollow,Exhale/Hollow,Gastrotonia,Earth,Earth,,Mother-rooted Gastrotonia
+Yin,Metal,辛,Yang,Metal,申,庚,Metal,Metal,Self-rooted,Inhale/Dense,Inhale/Dense,Pulmonotonia,Metal,Metal,,Self-rooted Pulmonotonia
+Yin,Metal,辛,Yin,Metal,酉,辛,Metal,Metal,Self-rooted,Inhale/Dense,Inhale/Dense,Pulmonotonia,Metal,Metal,,Self-rooted Pulmonotonia
+Yin,Metal,辛,Yang,Earth,戌,戊,Earth,Earth,Mother-rooted,Exhale/Hollow,Inhale/Dense,Pancreotonia,Earth,Earth,,Mother-rooted Pancreotonia
+Yin,Metal,辛,Yin,Water,亥,壬,Water,Metal,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Pulmonotonia,Metal,Metal,,Self-expressive/pressured Pulmonotonia
+Yang,Water,壬,Yang,Water,子,癸,Water,Water,Self-rooted,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,,Self-rooted Renotonia
+Yang,Water,壬,Yin,Earth,丑,己,Earth,Water,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,,Self-expressive/pressured Renotonia
+Yang,Water,壬,Yang,Wood,寅,甲,Wood,Water,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Vesicotonia,Water,Water,,Self-expressive/pressured Vesicotonia
+Yang,Water,壬,Yin,Wood,卯,乙,Wood,Water,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Vesicotonia,Water,Water,,Self-expressive/pressured Vesicotonia
+Yang,Water,壬,Yang,Earth,辰,戊,Earth,Water,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,,Self-expressive/pressured Renotonia
+Yang,Water,壬,Yin,Fire,巳,丙,Fire,Water,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,,Self-expressive/pressured Renotonia
+Yang,Water,壬,Yang,Fire,午,丁,Fire,Water,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,,Self-expressive/pressured Renotonia
+Yang,Water,壬,Yin,Earth,未,己,Earth,Water,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Vesicotonia,Water,Water,,Self-expressive/pressured Vesicotonia
+Yang,Water,壬,Yang,Metal,申,庚,Metal,Metal,Mother-rooted,Exhale/Hollow,Inhale/Dense,Pulmonotonia,Metal,Metal,,Mother-rooted Pulmonotonia
+Yang,Water,壬,Yin,Metal,酉,辛,Metal,Metal,Mother-rooted,Exhale/Hollow,Inhale/Dense,Pulmonotonia,Metal,Metal,,Mother-rooted Pulmonotonia
+Yang,Water,壬,Yang,Earth,戌,戊,Earth,Water,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,,Self-expressive/pressured Renotonia
+Yang,Water,壬,Yin,Water,亥,壬,Water,Water,Self-rooted,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,,Self-rooted Renotonia
+Yin,Water,癸,Yang,Water,子,癸,Water,Water,Self-rooted,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,,Self-rooted Renotonia
+Yin,Water,癸,Yin,Earth,丑,己,Earth,Water,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,,Self-expressive/pressured Renotonia
+Yin,Water,癸,Yang,Wood,寅,甲,Wood,Water,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Vesicotonia,Water,Water,,Self-expressive/pressured Vesicotonia
+Yin,Water,癸,Yin,Wood,卯,乙,Wood,Water,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Vesicotonia,Water,Water,,Self-expressive/pressured Vesicotonia
+Yin,Water,癸,Yang,Earth,辰,戊,Earth,Water,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,,Self-expressive/pressured Renotonia
+Yin,Water,癸,Yin,Fire,巳,丙,Fire,Water,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,,Self-expressive/pressured Renotonia
+Yin,Water,癸,Yang,Fire,午,丁,Fire,Water,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,,Self-expressive/pressured Renotonia
+Yin,Water,癸,Yin,Earth,未,己,Earth,Water,Self-expressive/pressured,Inhale/Dense,Exhale/Hollow,Vesicotonia,Water,Water,,Self-expressive/pressured Vesicotonia
+Yin,Water,癸,Yang,Metal,申,庚,Metal,Metal,Mother-rooted,Exhale/Hollow,Inhale/Dense,Pulmonotonia,Metal,Metal,,Mother-rooted Pulmonotonia
+Yin,Water,癸,Yin,Metal,酉,辛,Metal,Metal,Mother-rooted,Exhale/Hollow,Inhale/Dense,Pulmonotonia,Metal,Metal,,Mother-rooted Pulmonotonia
+Yin,Water,癸,Yang,Earth,戌,戊,Earth,Water,Self-expressive/pressured,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,,Self-expressive/pressured Renotonia
+Yin,Water,癸,Yin,Water,亥,壬,Water,Water,Self-rooted,Inhale/Dense,Inhale/Dense,Renotonia,Water,Water,,Self-rooted Renotonia

@@ -20,22 +20,82 @@ interface BaziFormProps {
 
 const TEST_USERS = [
   {
-    name: 'Jelani',
-    birthDate: '1963-08-12',
-    birthTime: '06:20',
-    placeOfBirth: 'New York',
+    name: 'Aslan Lodmell',
+    birthDate: '2008-04-26',
+    birthTime: '19:00',
+    placeOfBirth: 'Miami, Florida, USA',
   },
   {
-    name: 'Jani',
+    name: 'Doug Lodmell',
+    birthDate: '1968-08-07',
+    birthTime: '18:30',
+    placeOfBirth: 'Geneva, Switzerland',
+  },
+  {
+    name: 'Elaine Black',
+    birthDate: '1947-08-05',
+    birthTime: '01:00',
+    placeOfBirth: 'Richmond, Virginia, USA',
+  },
+  {
+    name: 'Estee Bas',
+    birthDate: '1962-08-08',
+    birthTime: '10:28',
+    placeOfBirth: 'Colón, Panama',
+  },
+  {
+    name: 'Imani',
+    birthDate: '2000-01-07',
+    birthTime: '18:37',
+    placeOfBirth: 'Paris, France',
+  },
+  {
+    name: 'Janisha',
     birthDate: '1983-03-30',
     birthTime: '12:05',
     placeOfBirth: 'Panama City, Panama',
   },
   {
-    name: 'JC Colón',
-    birthDate: '1976-08-18',
-    birthTime: '15:41',
-    placeOfBirth: 'New York',
+    name: 'Jelani',
+    birthDate: '1963-08-12',
+    birthTime: '06:00',
+    placeOfBirth: 'New York City, New York, USA',
+  },
+  {
+    name: 'John Maybin',
+    birthDate: '1978-09-12',
+    birthTime: '10:00',
+    placeOfBirth: 'Caracas, Venezuela',
+  },
+  {
+    name: 'Kritika Kumar',
+    birthDate: '1992-06-29',
+    birthTime: '13:00',
+    placeOfBirth: 'Gurugram, India',
+  },
+  {
+    name: 'Mara Lodmell',
+    birthDate: '1974-10-03',
+    birthTime: '06:45',
+    placeOfBirth: 'Dakar, Senegal',
+  },
+  {
+    name: 'Nana Gyepi',
+    birthDate: '1955-01-25',
+    birthTime: '12:00',
+    placeOfBirth: 'Tema, Ghana',
+  },
+  {
+    name: 'Reness',
+    birthDate: '2006-02-07',
+    birthTime: '03:30',
+    placeOfBirth: 'Miami, Florida, USA',
+  },
+  {
+    name: 'Tanisha N',
+    birthDate: '1983-03-30',
+    birthTime: '11:45',
+    placeOfBirth: 'Panama, Republic of Panama',
   },
 ]
 

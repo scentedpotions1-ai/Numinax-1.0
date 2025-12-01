@@ -1,0 +1,195 @@
+```json
+{
+  "ecm_type_id": "gastrotonia",
+  "modes": {
+    "self_rooted": {
+      "id": "gastrotonia.self_rooted",
+      "ecm_type_id": "gastrotonia",
+      "mode_type_id": "self_rooted",
+      "tag": "Central Earth / Damp Earth",
+      "one_liner": "You are warm, grounding Earth – steady, comforting, and sensitive to dampness.",
+      "summary_short": "Your Earth nature is strong and centered. You digest steadily, warm easily, and feel most like yourself when there is rhythm, comfort, and food you trust. When your stomach is happy, your mood is stable. Dampness and heaviness are your main challenges.",
+      "traits": {
+        "core": [
+          "You are naturally warm, welcoming, and grounding.",
+          "You have a strong desire for routine, food rhythm, and comfort.",
+          "Your moods are stable when your digestion is stable.",
+          "Food, eating, and community are emotionally central for you.",
+          "Your body tends toward softness or fullness."
+        ],
+        "digestive": [
+          "You have a strong appetite.",
+          "Your digestion is slower and prefers a consistent rhythm.",
+          "You are susceptible to damp accumulation:",
+          "You bloat easily.",
+          "You feel heaviness in your body.",
+          "You may have sinus congestion.",
+          "You are prone to phlegm.",
+          "Your tongue often has a thick coating."
+        ],
+        "emotion_spirit": [
+          "Your element, Earth, governs worry.",
+          "You worry gently and continuously.",
+          "You often think about other people’s well-being.",
+          "You internalize responsibilities instead of voicing them.",
+          "You dislike conflict or abrupt, destabilizing change."
+        ],
+        "behavior": [
+          "You tend to be supportive, dependable, and soft-spoken.",
+          "You are slow to anger and slow to move.",
+          "You are emotionally stable but very sensitive to what and how you eat."
+        ]
+      },
+      "description_long": "You are the warm kitchen of the body. Your energy rises from your center like heat from a hearth, and you feel most like yourself when there is food, rhythm, and emotional safety. When you eat regularly and gently, your mood stays steady and your body feels grounded. When your eating rhythm is disturbed, everything wobbles – your energy, your emotions, even your sense of comfort in your own skin.\n\nYou digest well, but you digest slowly. Food sits in your stomach for a while before moving on, and during that time you feel full, warm, and often a bit heavy. When there is too much food, too much sugar, or too much damp weather, your body holds onto fluid and phlegm. You bloat, your limbs feel heavier, and your head and sinuses can feel clogged.\n\nEmotionally, you carry people in your stomach. You worry quietly about those you care for. You don’t necessarily show it on the outside, but inside you are constantly processing – meals, conversations, obligations. You prefer familiar spaces, familiar meals, and familiar people. Sudden change or conflict feels like indigestion for your mind and your gut.\n\nThis is your most archetypal mode: warm, caring, central Earth. When you honor your digestion and your need for comfort and routine, you feel like yourself. When you ignore or override your stomach, everything else begins to unravel from the center outward."
+    },
+
+    "mother_rooted": {
+      "id": "gastrotonia.mother_rooted",
+      "ecm_type_id": "gastrotonia",
+      "mode_type_id": "mother_rooted",
+      "tag": "Fire-Earth / Hot Earth",
+      "one_liner": "You are hot Earth – warm, expressive, hungry, and more easily overheated in your stomach and emotions.",
+      "summary_short": "Fire feeds your Earth constitution. Your appetite is strong, your emotions are warm and expressive, and your stomach reacts quickly to heat, stimulation, and irregular food rhythm.",
+      "traits": {
+        "core": [
+          "You have strong digestive \"fire.\"",
+          "You experience rapid hunger cycles.",
+          "You show emotional warmth and expressiveness.",
+          "Your face clearly shows when you are hungry or upset.",
+          "You are more extroverted than a typical Gastrotonia."
+        ],
+        "digestive": [
+          "You have a strong, burning appetite.",
+          "You are prone to acid reflux.",
+          "You may feel upper-epigastric burning.",
+          "You show heat signs in your stomach.",
+          "You dehydrate easily, especially with heat, spices, or stimulants."
+        ],
+        "emotion_spirit": [
+          "Fire adds drama, movement, and warmth to your Earth nature.",
+          "You can have reactive mood swings.",
+          "You are sentimental and expressive.",
+          "You become easily overstimulated.",
+          "You are more prone to heat-induced irritation and emotional flare-ups."
+        ],
+        "behavior": [
+          "You are sociable, talkative, and energized by being around others.",
+          "You need consistent food rhythm to maintain emotional stability.",
+          "You may feel \"anger in your stomach\" when you are stressed or hungry."
+        ]
+      },
+      "description_long": "In this mode, your Earth constitution is lit by Fire. You feel warmer, more expressive, and more reactive than the classic, soft Gastrotonia. Your stomach and your emotions are closely linked to heat: warmth feels good up to a point, and then it tips into irritation, burning, or overstimulation.\n\nYour appetite arrives quickly and strongly. You can go from fine to \"I need to eat now\" in a short time. When you eat, you may feel satisfied and energized, but if the food is too heating, oily, spicy, or rushed, your stomach can respond with burning, reflux, or a sense of heat rising up the chest and into the face.\n\nEmotionally, you wear more of your inner world on the surface. Your face shows your hunger, your joy, your hurt. You connect through warmth, conversation, and shared meals. At the same time, too much stimulation, conflict, or excitement can cause your stomach to clench and heat up. You may notice that emotional drama and digestive heat often arrive together.\n\nThis mode makes you a bright, hot version of Gastrotonia: warm-hearted, expressive, socially engaged, and more at risk for heat patterns in the stomach. When you respect your need for gentle warmth rather than constant fire, your digestion and emotions both become easier to live with."
+    },
+
+    "wood_pressured": {
+      "id": "gastrotonia.wood_pressured",
+      "ecm_type_id": "gastrotonia",
+      "mode_type_id": "wood_pressured",
+      "tag": "Wind-Stomach Type",
+      "one_liner": "You have a wind-swept stomach – stress and emotions go straight to your gut and disturb your appetite.",
+      "summary_short": "Wood tension pushes sideways on your Earth. Your stomach becomes nervous and reactive. Emotional events quickly affect your appetite, digestion, and comfort in the upper abdomen.",
+      "traits": {
+        "core": [
+          "\"Nervous stomach\" is a core theme for you.",
+          "Emotional events hit your stomach directly.",
+          "Your appetite can drop instantly under stress.",
+          "You are prone to IBS-type patterns."
+        ],
+        "digestive": [
+          "You feel distention under your rib cage.",
+          "You experience sour belching.",
+          "You alternate between hunger and aversion to food.",
+          "You may feel nausea from emotional tension."
+        ],
+        "emotion_spirit": [
+          "You struggle with indecision.",
+          "You experience irritability when stressed.",
+          "Emotional stagnation can give you stomach flutters."
+        ]
+      },
+      "description_long": "In this mode, your stomach feels like it lives on a tight emotional leash. When something happens in your life, you feel it first in your upper abdomen. News, arguments, decisions, changes – your gut responds immediately.\n\nYour appetite is sensitive to your emotional landscape. One moment you may be hungry, and the next, a stressful thought or interaction can shut the stomach down. Distention under the ribs, sour belching, and a sense of upward-moving tension are common. It can feel as if your stomach is being pulled sideways or upward by invisible strings.\n\nInternally, you carry a lot of tension. You may go back and forth mentally, second-guessing decisions, and this mental back-and-forth shows up physically as a \"nervous stomach.\" Your Earth element is still hollow and outward, but Wood’s movement disturbs the calm flow, creating gusts of internal wind.\n\nWhen you learn to calm your nervous system, choose gentler environments, and move your body in ways that release tension from your ribcage and diaphragm, your digestion responds quickly. The more you ease your internal wind, the more your stomach can return to its natural, warm, receptive state."
+    },
+
+    "fire_pressured": {
+      "id": "gastrotonia.fire_pressured",
+      "ecm_type_id": "gastrotonia",
+      "mode_type_id": "fire_pressured",
+      "tag": "Dry Fire–Earth Stomach",
+      "one_liner": "You have a dry, hot, reactive stomach – easily inflamed, easily overstimulated, and very spice-sensitive.",
+      "summary_short": "Fire scorches your hollow Earth. Your stomach becomes dry, hot, and quick to react. You are extremely sensitive to spices, coffee, and heat, and your worry tends to burn rather than quietly simmer.",
+      "traits": {
+        "core": [
+          "Your stomach becomes dry, hot, and reactive.",
+          "You are extremely spice-sensitive.",
+          "You show a \"burnt soil\" pattern in the stomach.",
+          "Your stomach fluids are weak and easily depleted."
+        ],
+        "digestive": [
+          "You experience dryness in your stomach.",
+          "You feel burning hunger.",
+          "You have gastritis-like symptoms.",
+          "You cannot handle heat, coffee, ginger, or pepper.",
+          "You are prone to acid reflux."
+        ],
+        "emotion_spirit": [
+          "You feel agitation in your diaphragm.",
+          "You experience nervous excitement.",
+          "Your worry feels like burning rather than gentle concern.",
+          "You have difficulty relaxing your stomach after stress."
+        ]
+      },
+      "description_long": "In this mode, your stomach feels like scorched Earth. It is still hollow and outward by nature, but its lining becomes dry and hot, making it much more reactive to food, stimulants, and stress. Hunger can arrive as a sharp, burning sensation rather than a gentle emptiness.\n\nYou may find that even small amounts of spice, coffee, ginger, or pepper trigger discomfort – burning pain, reflux, or a restless, agitated feeling in your chest and throat. Your stomach fluids are easily depleted, so you can feel empty and burning at the same time, as if the soil has been baked dry.\n\nEmotionally, your worry doesn’t just sit quietly in your belly; it ignites. You may feel agitation under the diaphragm, a fluttering heat, or a sense that your middle burner is wired and over-alert. After stress, it is hard for your stomach to relax; it holds tension and heat long after the stressful event has passed.\n\nThis mode makes your hollow Earth constitution extremely sensitive to both external and internal fire. Respecting your stomach’s need for cooling, moistening, and simple, non-irritating foods is crucial. When you cool and soothe the fire, you rediscover the gentler, comforting qualities of your Gastrotonia nature."
+    },
+
+    "water_pressured": {
+      "id": "gastrotonia.water_pressured",
+      "ecm_type_id": "gastrotonia",
+      "mode_type_id": "water_pressured",
+      "tag": "Cold Stomach Type",
+      "one_liner": "You carry a cold stomach – low morning appetite, nausea, and bloating with cold and damp.",
+      "summary_short": "Water cools your Earth too much. Your stomach loses warmth and drive, your appetite drops, and you become prone to nausea, loose stools, and cold-induced bloating.",
+      "traits": {
+        "core": [
+          "You have a cold stomach.",
+          "You are prone to nausea.",
+          "You dislike cold foods.",
+          "You have low appetite in the morning."
+        ],
+        "digestive": [
+          "You are prone to loose stools.",
+          "You bloat with cold exposure (weather or food).",
+          "You retain fluid around your middle."
+        ],
+        "emotion_spirit": [
+          "Your worry has a fear-based tone.",
+          "You experience low motivation.",
+          "You tend toward introverted rumination."
+        ]
+      },
+      "description_long": "In this mode, it is as if someone has turned down the flame under your stomach. Your hollow Earth is still there, but the warmth that normally helps food transform and move is weakened. Mornings can feel especially slow: you may not want breakfast, or even the thought of eating early can make you queasy.\n\nCold food, cold drinks, or cold environments often go straight to your gut. You may bloat after salads, iced beverages, or raw foods, and feel more comfortable with soups, broths, and warm, cooked meals. Your stools may be loose or unformed, and your belly can feel both puffy and cool at the same time.\n\nEmotionally, your worry shifts toward a quieter, more fearful flavor. Motivation drops. You may ruminate inwards rather than reaching out for support. You conserve energy instead of expanding, even though your natural constitution is designed to move outward with warmth and comfort.\n\nYour work in this mode is to gently re-warm and protect your center. Warmth, predictability, cooked foods, and emotional safety all help your stomach remember how to be a welcoming hearth instead of a cold stone bowl."
+    },
+
+    "metal_pressured": {
+      "id": "gastrotonia.metal_pressured",
+      "ecm_type_id": "gastrotonia",
+      "mode_type_id": "metal_pressured",
+      "tag": "Dry-Metal Stomach",
+      "one_liner": "You carry a dry-metal stomach – tight chest, dryness, constipation, and grief that lands in your gut.",
+      "summary_short": "Metal dries and tightens your hollow Earth. Your stomach and intestines become drier and more constrained, and emotional grief or loss tends to hit your digestion and chest at the same time.",
+      "traits": {
+        "core": [
+          "You experience dryness in your stomach and intestines.",
+          "You are prone to constipation.",
+          "You may have dryness in your mouth but a damp center.",
+          "You feel a strong respiratory–digestive linkage."
+        ],
+        "emotion_spirit": [
+          "Grief or loss strongly affects your digestion.",
+          "Tension in your chest often leads to stomach tightness."
+        ]
+      },
+      "description_long": "In this mode, Metal pulls moisture away from your stomach and tightens the tissues around your chest and diaphragm. Your digestion feels more constricted and less forgiving. You may notice dryness in your mouth or throat, slower bowel movements, or constipation, even as your stomach still feels sensitive or slightly damp inside.\n\nYour breathing and your digestion become closely linked. When your chest is tight, your stomach feels smaller and less willing to receive food. Stress that hits your lungs – sadness, disappointment, grief, unspoken words – often travels straight down to your gut, tightening and drying things at the same time.\n\nYou may feel like your system is caught between wanting to let go and not quite being able to. Hunger signals can be blunted, and the pleasure of eating may be dulled by a sense of constriction or dryness. This is a different pattern from the hot, burning Fire-pressured stomach; here the emphasis is on tightness, dryness, and a subtle emotional chill.\n\nNourishing your fluids, softening your chest, and giving grief a way to move through your system are key in this mode. As your lungs and chest relax, your stomach can breathe again, and your Earth can regain some of its softness and receptivity."
+    }
+  }
+}
+```
