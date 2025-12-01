@@ -4,13 +4,62 @@ import { useState } from 'react'
 import { BaziForm } from '@/components/BaziForm'
 import { BaziResults } from '@/components/BaziResults'
 import type { BaziResult } from '@/lib/core/bazi'
-import { Sparkles } from 'lucide-react'
+import { Sparkles, Lock } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+
+const CALCULATOR_PASSWORD = 'numinax2299*'
 
 export default function CalculatorPage() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [password, setPassword] = useState('')
+  const [passwordError, setPasswordError] = useState('')
   const [baziData, setBaziData] = useState<BaziResult | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+
+  const handlePasswordSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (password === CALCULATOR_PASSWORD) {
+      setIsAuthenticated(true)
+      setPasswordError('')
+    } else {
+      setPasswordError('Incorrect password')
+    }
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className='relative min-h-screen py-8 px-6 overflow-hidden flex items-center justify-center'>
+        <div className='max-w-md w-full relative z-10'>
+          <div className='text-center mb-8'>
+            <Lock className='h-16 w-16 mx-auto mb-4 text-[#22d3ee]' />
+            <h1 className='text-3xl font-bold mb-2 text-foreground'>Protected Access</h1>
+            <p className='text-muted-foreground'>Enter password to access the calculator</p>
+          </div>
+          
+          <form onSubmit={handlePasswordSubmit} className='space-y-4'>
+            <div>
+              <Input
+                type='password'
+                placeholder='Enter password'
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className='w-full'
+              />
+              {passwordError && (
+                <p className='text-sm text-destructive mt-2'>{passwordError}</p>
+              )}
+            </div>
+            <Button type='submit' className='w-full'>
+              Access Calculator
+            </Button>
+          </form>
+        </div>
+      </div>
+    )
+  }
 
   const handleCalculate = async (formData: {
     name: string

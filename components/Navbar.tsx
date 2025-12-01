@@ -100,10 +100,6 @@ export function Navbar() {
                   <LayoutDashboard className='h-5 w-5' />
                   <span>Dashboard</span>
                 </Link>
-                <Link href='/calculator' className='flex items-center gap-2 text-sm text-foreground/80 hover:text-foreground transition-colors'>
-                  <Calculator className='h-5 w-5' />
-                  <span>Calculator</span>
-                </Link>
                 
                 <Link href='/cart' className='relative text-foreground/80 hover:text-foreground transition-colors'>
                   <ShoppingCart className='h-5 w-5' />
