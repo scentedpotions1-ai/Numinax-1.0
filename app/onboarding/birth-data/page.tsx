@@ -65,10 +65,13 @@ export default function BirthDataPage() {
           {/* Header */}
           <div className='text-center space-y-2'>
             <h1 className='text-3xl font-["Playfair_Display"] font-bold text-[#FAFAFA]'>
-              We need only one data point
+              We only need this once
             </h1>
-            <p className='text-gray-400 text-lg'>
-              The exact time and place of birth — the gold-standard diagnostic in traditional constitutional medicine.
+            <p className='text-gray-400 text-base md:text-lg leading-relaxed max-w-md mx-auto'>
+              Your birth moment is the most accurate diagnostic tool in constitutional medicine — more precise than blood tests or questionnaires.
+            </p>
+            <p className='text-gray-300 text-sm md:text-base italic pt-2'>
+              It reveals the elemental ratios you were born with and never change.
             </p>
           </div>
 

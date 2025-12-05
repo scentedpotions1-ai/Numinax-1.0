@@ -87,9 +87,26 @@ export default function RevealPage() {
             </div>
           </div>
 
-          {/* Clinical Summary */}
-          <div className='bg-purple-950/30 border border-purple-500/20 rounded-lg p-6'>
+          {/* Disclaimer */}
+          <div className='bg-cyan-950/20 border border-cyan-500/30 rounded-lg p-4'>
+            <p className='text-cyan-300 font-semibold text-center text-sm'>
+              This is not astrology.
+            </p>
+          </div>
+
+          {/* Clinical Explanation */}
+          <div className='bg-purple-950/30 border border-purple-500/20 rounded-lg p-6 space-y-4'>
             <p className='text-gray-300 leading-relaxed text-center'>
+              This is the original blueprint of your physiology — the same patterns that Tibetan, Ayurvedic, and Korean Eight-Constitution physicians spent decades learning to feel in the pulse.
+            </p>
+            <p className='text-gray-400 text-sm text-center italic'>
+              We simply bypass the 20-year apprenticeship.
+            </p>
+          </div>
+
+          {/* Clinical Summary */}
+          <div className='bg-gradient-to-br from-purple-900/30 to-cyan-900/30 border border-purple-500/20 rounded-lg p-6'>
+            <p className='text-gray-200 leading-relaxed text-center'>
               {summary}
             </p>
           </div>

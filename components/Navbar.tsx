@@ -84,6 +84,9 @@ export function Navbar() {
               <Sparkles className='h-8 w-8 text-[#22d3ee] fill-current' />
             </Link>
             <div className='hidden md:flex items-center gap-8'>
+              <Link href='/about' className='text-sm font-medium text-foreground/80 hover:text-foreground transition-colors'>
+                About
+              </Link>
               <Link href='/pricing' className='text-sm font-medium text-foreground/80 hover:text-foreground transition-colors'>
                 Pricing
               </Link>

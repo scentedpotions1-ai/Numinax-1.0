@@ -77,15 +77,15 @@ const dashboardCards = [
     id: 7,
     icon: Dumbbell,
     title: 'Constitutional Movement & Exercise',
-    description: 'Movement prescriptions aligned with your energetic constitution and metabolic tendencies.',
+    description: 'Movement prescriptions that build resilience instead of depletion for your specific physiology.',
     href: '/dashboard/exercise',
     color: 'orange',
   },
   {
     id: 8,
     icon: Calendar,
-    title: 'Chronobiological Timing Recommendations',
-    description: 'Optimal timing for meals, supplements, and activities based on your circadian type.',
+    title: 'Chronobiological & Seasonal Timing',
+    description: 'Optimal windows for eating, sleeping, and detoxification based on your constitutional rhythms.',
     href: '/dashboard/chronobiology',
     color: 'indigo',
   },
@@ -181,7 +181,10 @@ export default async function DashboardPage() {
             Welcome back, {user?.user_metadata?.full_name || 'there'}
           </h1>
           <p className='text-lg text-gray-400'>
-            Your personalized constitutional medicine dashboard
+            Your Constitutional Medicine Dashboard
+          </p>
+          <p className='text-sm text-gray-500 mt-1 italic'>
+            Every protocol calibrated to your fixed genotype
           </p>
         </div>
 

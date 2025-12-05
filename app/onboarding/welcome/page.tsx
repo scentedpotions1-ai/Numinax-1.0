@@ -59,9 +59,12 @@ export default function WelcomePage() {
         <div className='p-8 space-y-8'>
           {/* Header */}
           <div className='text-center space-y-3'>
-            <h1 className='text-3xl font-["Playfair_Display"] font-bold bg-gradient-to-r from-[#FCD34D] via-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent'>
-              Welcome to constitutional medicine, reimagined.
+            <h1 className='text-2xl md:text-3xl font-["Playfair_Display"] font-bold bg-gradient-to-r from-[#FCD34D] via-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent'>
+              Give us the exact time and place of your birth
             </h1>
+            <p className='text-gray-400 text-base md:text-lg'>
+              We use that single data point — the same way a master physician once used pulse diagnosis — to calculate your lifelong constitutional genotype.
+            </p>
           </div>
 
           {/* OAuth Buttons */}

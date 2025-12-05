@@ -243,7 +243,7 @@ export default function PricingPage() {
             <div className='mt-4 inline-flex items-center gap-2 px-4 py-2 bg-[#FCD34D]/10 border border-[#FCD34D]/30 rounded-full'>
               <Sparkles className='h-4 w-4 text-[#FCD34D]' />
               <span className='text-sm font-semibold text-[#FCD34D]'>
-                All 500 Founders get 40% off any practitioner plan for life
+                All 500 Founders get 50-70% off any practitioner plan for life
               </span>
             </div>
           </div>
@@ -345,7 +345,7 @@ export default function PricingPage() {
                 I'm an individual — which should I choose?
               </h3>
               <p className='text-foreground/70'>
-                Start with Founders ($11) or Personal Standard ($37). Add Personal Premium ($331) only if you want direct 1-on-1 time with the founder.
+                Start with Founders ($9) or Personal Standard ($37). Add Personal Premium ($331) only if you want direct 1-on-1 time with the founder.
               </p>
             </div>
             <div>
@@ -358,10 +358,18 @@ export default function PricingPage() {
             </div>
             <div>
               <h3 className='font-semibold text-lg mb-2 text-[#22d3ee]'>
-                Do Founders get practitioner access free?
+                What about practitioner access?
               </h3>
               <p className='text-foreground/70'>
-                No — but every Founder gets a permanent 40% discount on any practitioner plan (so Level 1 = ~$107/mo forever).
+                Every Founder receives a permanent 50-70% discount on future practitioner licensing (so $89-$99/mo instead of $179-$331). Standard members will pay full practitioner rates when Praxis launches.
+              </p>
+            </div>
+            <div>
+              <h3 className='font-semibold text-lg mb-2 text-[#22d3ee]'>
+                Why not free for Founders?
+              </h3>
+              <p className='text-foreground/70'>
+                Running unlimited client reports has real server and liability costs. The massive discount still makes Founders the most rewarded group in Numinax history.
               </p>
             </div>
             <div>
@@ -378,14 +386,6 @@ export default function PricingPage() {
               </h3>
               <p className='text-foreground/70'>
                 Yes, instantly. Your billing will be prorated automatically.
-              </p>
-            </div>
-            <div>
-              <h3 className='font-semibold text-lg mb-2 text-[#22d3ee]'>
-                What payment methods do you accept?
-              </h3>
-              <p className='text-foreground/70'>
-                We accept all major credit cards, debit cards, and Apple Pay through our secure Stripe integration.
               </p>
             </div>
           </div>
