@@ -3,11 +3,12 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button } from './ui/button'
-import { Sparkles, LayoutDashboard, Calculator, LogOut, User, ChevronDown, ShoppingCart } from 'lucide-react'
+import { Sparkles, LayoutDashboard, Calculator, LogOut, User, ChevronDown, ShoppingCart, Stethoscope } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useEffect, useState } from 'react'
 import type { User as SupabaseUser } from '@supabase/supabase-js'
 import Image from 'next/image'
+import { useUserRoles } from '@/hooks/useUserRoles'
 
 interface UserProfile {
   id: string
@@ -24,6 +25,7 @@ export function Navbar() {
   const [cartCount, setCartCount] = useState(0)
   const router = useRouter()
   const supabase = createClient()
+  const { hasRole } = useUserRoles()
 
   useEffect(() => {
     const getUser = async () => {
@@ -145,6 +147,16 @@ export function Navbar() {
                         <User className='mr-2 h-4 w-4' />
                         Profile Settings
                       </Link>
+                      {hasRole('practitioner') && (
+                        <Link
+                          href='/practitioner/dashboard'
+                          className='flex items-center px-4 py-2 text-sm text-foreground/80 hover:bg-accent/10 hover:text-foreground border-b border-border'
+                          onClick={() => setShowDropdown(false)}
+                        >
+                          <Stethoscope className='mr-2 h-4 w-4' />
+                          Practitioner Dashboard
+                        </Link>
+                      )}
                       <Link
                         href='/subscription'
                         className='flex items-center px-4 py-2 text-sm text-foreground/80 hover:bg-accent/10 hover:text-foreground'
