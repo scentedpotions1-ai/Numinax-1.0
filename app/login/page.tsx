@@ -49,18 +49,30 @@ export default function LoginPage() {
     setSuccess('')
     setLoading(true)
 
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        emailRedirectTo: `${globalThis.location.origin}/auth/callback`,
-      },
-    })
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo: `${globalThis.location.origin}/auth/callback`,
+        },
+      })
 
-    if (error) {
-      setError(error.message)
-      setLoading(false)
-    } else {
-      setSuccess('Check your email for the magic link!')
+      if (error) {
+        console.error('Magic link error:', error)
+        // Provide more helpful error message for common issues
+        if (error.message.includes('Invalid API key') || error.message.includes('API key')) {
+          setError('Email authentication is not properly configured. Please contact support.')
+        } else {
+          setError(error.message)
+        }
+        setLoading(false)
+      } else {
+        setSuccess('Check your email for the magic link!')
+        setLoading(false)
+      }
+    } catch (err: any) {
+      console.error('Magic link exception:', err)
+      setError('An unexpected error occurred. Please try again.')
       setLoading(false)
     }
   }
