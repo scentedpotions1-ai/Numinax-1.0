@@ -124,7 +124,7 @@ export default function CheckoutPage() {
 
       // Redirect to Stripe Checkout
       if (data.url) {
-        window.location.href = data.url
+        globalThis.location.href = data.url
       }
     } catch (error: any) {
       console.error('Checkout error:', error)

@@ -6,7 +6,7 @@
  * ACCURATE VERSION - Uses @photostructure/tz-lookup (browser-compatible)
  */
 import { DateTime } from 'luxon';
-import { default as tzlookup } from '@photostructure/tz-lookup';
+import tzlookup from '@photostructure/tz-lookup';
 
 // Heavenly Stems (天干)
 export const STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
@@ -34,21 +34,21 @@ const geocodeCache = new Map<string, GeocodeResult>();
 
 // Built-in coordinates for common cities
 const CITY_COORDINATES: { [key: string]: { lat: number; lon: number; timezone: string; displayName: string } } = {
-  'new york': { lat: 40.7128, lon: -74.0060, timezone: 'America/New_York', displayName: 'New York, NY, USA' },
+  'new york': { lat: 40.7128, lon: -74.006, timezone: 'America/New_York', displayName: 'New York, NY, USA' },
   'los angeles': { lat: 34.0522, lon: -118.2437, timezone: 'America/Los_Angeles', displayName: 'Los Angeles, CA, USA' },
   'chicago': { lat: 41.8781, lon: -87.6298, timezone: 'America/Chicago', displayName: 'Chicago, IL, USA' },
   'san francisco': { lat: 37.7749, lon: -122.4194, timezone: 'America/Los_Angeles', displayName: 'San Francisco, CA, USA' },
   'london': { lat: 51.5074, lon: -0.1278, timezone: 'Europe/London', displayName: 'London, UK' },
   'paris': { lat: 48.8566, lon: 2.3522, timezone: 'Europe/Paris', displayName: 'Paris, France' },
-  'berlin': { lat: 52.5200, lon: 13.4050, timezone: 'Europe/Berlin', displayName: 'Berlin, Germany' },
+  'berlin': { lat: 52.52, lon: 13.405, timezone: 'Europe/Berlin', displayName: 'Berlin, Germany' },
   'moscow': { lat: 55.7558, lon: 37.6173, timezone: 'Europe/Moscow', displayName: 'Moscow, Russia' },
   'tokyo': { lat: 35.6762, lon: 139.6503, timezone: 'Asia/Tokyo', displayName: 'Tokyo, Japan' },
   'beijing': { lat: 39.9042, lon: 116.4074, timezone: 'Asia/Shanghai', displayName: 'Beijing, China' },
   'shanghai': { lat: 31.2304, lon: 121.4737, timezone: 'Asia/Shanghai', displayName: 'Shanghai, China' },
   'hong kong': { lat: 22.3193, lon: 114.1694, timezone: 'Asia/Hong_Kong', displayName: 'Hong Kong' },
   'singapore': { lat: 1.3521, lon: 103.8198, timezone: 'Asia/Singapore', displayName: 'Singapore' },
-  'seoul': { lat: 37.5665, lon: 126.9780, timezone: 'Asia/Seoul', displayName: 'Seoul, South Korea' },
-  'mumbai': { lat: 19.0760, lon: 72.8777, timezone: 'Asia/Kolkata', displayName: 'Mumbai, India' },
+  'seoul': { lat: 37.5665, lon: 126.978, timezone: 'Asia/Seoul', displayName: 'Seoul, South Korea' },
+  'mumbai': { lat: 19.076, lon: 72.8777, timezone: 'Asia/Kolkata', displayName: 'Mumbai, India' },
   'delhi': { lat: 28.7041, lon: 77.1025, timezone: 'Asia/Kolkata', displayName: 'Delhi, India' },
   'dubai': { lat: 25.2048, lon: 55.2708, timezone: 'Asia/Dubai', displayName: 'Dubai, UAE' },
   'sydney': { lat: -33.8688, lon: 151.2093, timezone: 'Australia/Sydney', displayName: 'Sydney, Australia' },
@@ -189,8 +189,8 @@ async function geocodeLocation(location: string): Promise<GeocodeResult | null> 
     const data = await response.json();
 
     if (data && data.length > 0) {
-      const lat = parseFloat(data[0].lat);
-      const lon = parseFloat(data[0].lon);
+      const lat = Number.parseFloat(data[0].lat);
+      const lon = Number.parseFloat(data[0].lon);
       
       // Get timezone using approximation
       const timezone = getTimezoneFromCoordinates(lat, lon);

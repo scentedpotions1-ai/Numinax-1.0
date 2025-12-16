@@ -8,29 +8,37 @@ export async function GET(req: NextRequest) {
   try {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const { data, error } = await supabase
-      .from('founders_config')
-      .select('total_spots, spots_claimed, is_active')
-      .eq('is_active', true)
-      .single();
+    // Use the SQL function to get founders status
+    const { data, error } = await supabase.rpc('get_founders_status');
 
     if (error) {
-      console.error('Error fetching founders config:', error);
+      console.error('Error fetching founders status:', error);
       return NextResponse.json(
         { error: 'Failed to fetch founders status' },
         { status: 500 }
       );
     }
 
-    const spotsRemaining = data.total_spots - data.spots_claimed;
-    const percentageClaimed = Math.round((data.spots_claimed / data.total_spots) * 100);
+    if (!data || data.length === 0) {
+      return NextResponse.json(
+        { error: 'Founders program not configured' },
+        { status: 404 }
+      );
+    }
+
+    const status = data[0];
+    const percentageClaimed = Math.round((status.spots_claimed / status.total_spots) * 100);
 
     return NextResponse.json({
-      totalSpots: data.total_spots,
-      spotsClaimed: data.spots_claimed,
-      spotsRemaining,
+      totalSpots: status.total_spots,
+      spotsClaimed: status.spots_claimed,
+      spotsRemaining: status.spots_remaining,
       percentageClaimed,
-      isActive: data.is_active && spotsRemaining > 0,
+      isActive: status.is_active && !status.is_expired && !status.is_sold_out,
+      deadline: status.deadline,
+      timeRemaining: status.time_remaining,
+      isExpired: status.is_expired,
+      isSoldOut: status.is_sold_out,
     });
   } catch (error) {
     console.error('Error in founders status API:', error);

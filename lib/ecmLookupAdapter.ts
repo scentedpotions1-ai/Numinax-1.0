@@ -5,7 +5,7 @@
  */
 
 import { BaziResult } from './core/bazi';
-import { lookupECMType, ECMLookupResult, ECMType } from './ecmLookupTable';
+import { lookupECMType, ECMType } from './ecmLookupTable';
 
 export interface ECMAnalysisResult {
   ecmType: ECMType;
@@ -40,8 +40,8 @@ export function analyzeWithECMLookup(baziResult: BaziResult): ECMAnalysisResult 
   console.log(`📅 Day Pillar: ${dayStemChar}${dayBranchChar}`);
   console.log(`   Day Stem: ${dayStemChar} (${dayStemElement})`);
   console.log(`   Day Branch: ${dayBranchChar} (${dayBranchElement})`);
-  console.log(`   🔬 DEBUG - Stem char code: ${dayStemChar.charCodeAt(0)} (length: ${dayStemChar.length})`);
-  console.log(`   🔬 DEBUG - Branch char code: ${dayBranchChar.charCodeAt(0)} (length: ${dayBranchChar.length})`);
+  console.log(`   🔬 DEBUG - Stem char code: ${dayStemChar.codePointAt(0)} (length: ${dayStemChar.length})`);
+  console.log(`   🔬 DEBUG - Branch char code: ${dayBranchChar.codePointAt(0)} (length: ${dayBranchChar.length})`);
   console.log('');
 
   // Lookup in table - ZERO calculations

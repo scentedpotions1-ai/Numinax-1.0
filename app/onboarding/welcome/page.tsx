@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -9,7 +8,6 @@ import { Mail, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 
 export default function WelcomePage() {
-  const router = useRouter()
   const supabase = createClient()
   const [loading, setLoading] = useState<string | null>(null)
 
@@ -19,7 +17,7 @@ export default function WelcomePage() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: `${window.location.origin}/onboarding/birth-data`,
+          redirectTo: `${globalThis.location.origin}/onboarding/birth-data`,
         },
       })
       if (error) throw error
@@ -39,9 +37,9 @@ export default function WelcomePage() {
       
       {/* Animated particles */}
       <div className='absolute inset-0 opacity-30'>
-        {[...Array(50)].map((_, i) => (
+        {Array.from({ length: 50 }, (_, i) => (
           <div
-            key={i}
+            key={`particle-${i}`}
             className='absolute rounded-full bg-cyan-400/30'
             style={{
               width: Math.random() * 3 + 1 + 'px',
@@ -149,7 +147,7 @@ export default function WelcomePage() {
         </div>
       </Card>
 
-      <style jsx global>{`
+      <style>{`
         @keyframes float {
           0%, 100% {
             transform: translateY(0) translateX(0);

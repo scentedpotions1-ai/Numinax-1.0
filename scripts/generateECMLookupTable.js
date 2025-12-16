@@ -3,8 +3,8 @@
  * Can be run directly with node (no TypeScript compilation needed)
  */
 
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 
 function parseCSV(filePath) {
   const content = fs.readFileSync(filePath, 'utf-8');
@@ -236,11 +236,11 @@ function validateRows(rows) {
     seen.add(key);
   }
   
-  const validECMTypes = ['Gastrotonia', 'Pancreotonia', 'Cholecystonia', 'Hepatonia', 
-                         'Colonotonia', 'Pulmonotonia', 'Vesicotonia', 'Renotonia'];
+  const validECMTypes = new Set(['Gastrotonia', 'Pancreotonia', 'Cholecystonia', 'Hepatonia', 
+                         'Colonotonia', 'Pulmonotonia', 'Vesicotonia', 'Renotonia']);
   
   for (const row of rows) {
-    if (!validECMTypes.includes(row.ECM_Type)) {
+    if (!validECMTypes.has(row.ECM_Type)) {
       console.error(`❌ Invalid ECM_Type: ${row.ECM_Type} for ${row.Stem_Char}${row.Branch_Char}`);
       return false;
     }

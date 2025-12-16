@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Sparkles, Mail, CheckCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { getDashboardRoute } from '@/lib/supabase/queries'
 
 export default function SignupPage() {
   const [fullName, setFullName] = useState('')
@@ -47,7 +48,7 @@ export default function SignupPage() {
           data: {
             full_name: fullName,
           },
-          emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL || window.location.origin}/dashboard`,
+          emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL || globalThis.location.origin}/auth/callback`,
         },
       })
 
@@ -56,12 +57,13 @@ export default function SignupPage() {
         setLoading(false)
       } else if (data.user) {
         // Check if email confirmation is required
-        if (data.user.identities && data.user.identities.length === 0) {
+        if (data.user.identities?.length === 0) {
           setError('An account with this email already exists.')
           setLoading(false)
         } else if (data.session) {
           // User is automatically signed in (email confirmation disabled)
-          router.push('/dashboard')
+          const dashboardRoute = await getDashboardRoute(supabase)
+          router.push(dashboardRoute)
           router.refresh()
         } else {
           // Email confirmation required - show success message
@@ -70,6 +72,7 @@ export default function SignupPage() {
         }
       }
     } catch (err) {
+      console.error('Signup error:', err)
       setError('Failed to connect. Please check your internet connection and try again.')
       setLoading(false)
     }

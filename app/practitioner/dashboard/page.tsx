@@ -9,7 +9,7 @@ import {
   Users, 
   Calendar, 
   FileText, 
-  TrendingUp,
+
   UserPlus,
   Clock,
   CheckCircle,
@@ -130,7 +130,7 @@ export default function PractitionerDashboard() {
         activeClients: processedClients.filter(c => c.relationship_status === 'active').length,
         pendingClients: processedClients.filter(c => c.relationship_status === 'pending').length,
         totalNotes: notesCount || 0,
-        sessionsThisMonth: 0 // TODO: Calculate from session logs
+        sessionsThisMonth: 0
       })
 
     } catch (error) {

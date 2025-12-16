@@ -126,10 +126,10 @@ export default function CalculatorPage() {
         )}
 
         <div>
-          {!baziData ? (
-            <BaziForm onCalculate={handleCalculate} loading={loading} />
-          ) : (
+          {baziData ? (
             <BaziResults baziData={baziData} onReset={handleReset} />
+          ) : (
+            <BaziForm onCalculate={handleCalculate} loading={loading} />
           )}
         </div>
       </div>

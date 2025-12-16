@@ -7,20 +7,24 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Sparkles } from 'lucide-react'
+import { Sparkles, Mail } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { getDashboardRoute } from '@/lib/supabase/queries'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
   const [loading, setLoading] = useState(false)
+  const [useMagicLink, setUseMagicLink] = useState(false)
   const router = useRouter()
   const supabase = createClient()
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    setSuccess('')
     setLoading(true)
 
     const { error } = await supabase.auth.signInWithPassword({
@@ -32,10 +36,36 @@ export default function LoginPage() {
       setError(error.message)
       setLoading(false)
     } else {
-      router.push('/dashboard')
+      // Get appropriate dashboard route based on user role
+      const dashboardRoute = await getDashboardRoute(supabase)
+      router.push(dashboardRoute)
       router.refresh()
     }
   }
+
+  const handleMagicLinkLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError('')
+    setSuccess('')
+    setLoading(true)
+
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: `${globalThis.location.origin}/auth/callback`,
+      },
+    })
+
+    if (error) {
+      setError(error.message)
+      setLoading(false)
+    } else {
+      setSuccess('Check your email for the magic link!')
+      setLoading(false)
+    }
+  }
+
+  const handleSubmit = useMagicLink ? handleMagicLinkLogin : handlePasswordLogin
 
   return (
     <div className='relative min-h-screen flex flex-col justify-center py-8 px-6 overflow-hidden'>
@@ -51,7 +81,7 @@ export default function LoginPage() {
           <CardHeader className='space-y-1'>
             <CardTitle className='text-2xl text-center text-foreground'>Welcome back</CardTitle>
             <CardDescription className='text-center text-muted-foreground'>
-              Sign in to your account to continue
+              {useMagicLink ? 'Sign in with a magic link' : 'Sign in to your account to continue'}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -59,6 +89,12 @@ export default function LoginPage() {
               {error && (
                 <div className='bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-md text-sm backdrop-blur-md'>
                   {error}
+                </div>
+              )}
+
+              {success && (
+                <div className='bg-green-500/10 border border-green-500/30 text-green-600 px-4 py-3 rounded-md text-sm backdrop-blur-md'>
+                  {success}
                 </div>
               )}
 
@@ -76,21 +112,47 @@ export default function LoginPage() {
                 />
               </div>
 
-              <div className='space-y-2'>
-                <Label htmlFor='password'>Password</Label>
-                <Input
-                  id='password'
-                  name='password'
-                  type='password'
-                  autoComplete='current-password'
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
+              {!useMagicLink && (
+                <div className='space-y-2'>
+                  <Label htmlFor='password'>Password</Label>
+                  <Input
+                    id='password'
+                    name='password'
+                    type='password'
+                    autoComplete='current-password'
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </div>
+              )}
 
               <Button type='submit' className='w-full' disabled={loading}>
-                {loading ? 'Signing in...' : 'Sign in'}
+                {(() => {
+                  if (loading) {
+                    return useMagicLink ? 'Sending magic link...' : 'Signing in...'
+                  }
+                  return useMagicLink ? 'Send magic link' : 'Sign in'
+                })()}
+              </Button>
+
+              <div className='relative'>
+                <div className='absolute inset-0 flex items-center'>
+                  <span className='w-full border-t border-gray-600' />
+                </div>
+                <div className='relative flex justify-center text-xs uppercase'>
+                  <span className='bg-card px-2 text-gray-400'>Or</span>
+                </div>
+              </div>
+
+              <Button
+                type='button'
+                variant='outline'
+                className='w-full'
+                onClick={() => setUseMagicLink(!useMagicLink)}
+              >
+                <Mail className='h-4 w-4 mr-2' />
+                {useMagicLink ? 'Use password instead' : 'Use magic link'}
               </Button>
 
               <p className='text-center text-sm text-gray-600'>

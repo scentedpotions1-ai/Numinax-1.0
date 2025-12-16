@@ -99,7 +99,7 @@ const TEST_USERS = [
   },
 ]
 
-export function BaziForm({ onCalculate, loading = false }: BaziFormProps) {
+export function BaziForm({ onCalculate, loading = false }: Readonly<BaziFormProps>) {
   const [name, setName] = useState('')
   const [birthDate, setBirthDate] = useState('')
   const [birthTime, setBirthTime] = useState('')
@@ -140,7 +140,7 @@ export function BaziForm({ onCalculate, loading = false }: BaziFormProps) {
           <div className='flex flex-wrap gap-2'>
             {TEST_USERS.map((user, index) => (
               <Button
-                key={index}
+                key={`test-user-${user.name}-${user.birthDate}-${index}`}
                 type='button'
                 variant='outline'
                 size='sm'

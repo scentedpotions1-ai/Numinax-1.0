@@ -1,34 +1,37 @@
 ﻿'use client'
 
 import { useState, useEffect } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase/client'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Download, User, Upload, Save, Camera } from 'lucide-react'
+import { Download, User, Save, Camera, Mail, Phone, MapPin } from 'lucide-react'
 import { ECMResults } from '@/components/ECMResults'
-import { generateProfilePDF } from '@/lib/pdfGenerator'
 import Image from 'next/image'
+import { getCurrentProfile, updateProfile, getPrimaryEmail, getPrimaryPhone, getPrimaryAddress } from '@/lib/supabase/queries'
 
 interface UserProfile {
   id: string
-  email: string
+  email: string | null
   full_name: string | null
   avatar_url: string | null
-  birth_date: string | null
-  birth_time: string | null
-  birth_location: string | null
-  phone_number: string | null
-  bio: string | null
-  subscription_tier: string
-  calculations_used: number
-  calculations_limit: number
+  created_at: string
+  updated_at: string
+}
+
+interface ContactInfo {
+  email: string | null
+  phone: string | null
+  address: string | null
 }
 
 export default function ProfilePage() {
+  const queryClient = useQueryClient()
   const [user, setUser] = useState<any>(null)
   const [profile, setProfile] = useState<UserProfile | null>(null)
+  const [contactInfo, setContactInfo] = useState<ContactInfo>({ email: null, phone: null, address: null })
   const [baziData, setBaziData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -39,18 +42,52 @@ export default function ProfilePage() {
   useEffect(() => {
     const loadUserData = async () => {
       const { data: { user } } = await supabase.auth.getUser()
-      setUser(user)
 
       if (user) {
-        const { data: profileData } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', user.id)
-          .single()
+        setUser(user)
         
-        if (profileData) {
-          setProfile(profileData)
+        // Load profile
+        let profileData = await getCurrentProfile(supabase)
+        
+        // If profile doesn't exist, create it
+        if (!profileData) {
+          const { data: newProfile, error } = await supabase
+            .from('profiles')
+            .insert({
+              id: user.id,
+              email: user.email,
+              full_name: user.user_metadata?.full_name || null
+            })
+            .select()
+            .single()
+          
+          if (!error && newProfile) {
+            profileData = newProfile
+          }
         }
+        
+        // Always set profile, even if it's a minimal object
+        setProfile(profileData || {
+          id: user.id,
+          email: user.email || null,
+          full_name: user.user_metadata?.full_name || null,
+          avatar_url: null,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        })
+
+        // Load contact info
+        const [emailData, phoneData, addressData] = await Promise.all([
+          getPrimaryEmail(user.id, supabase),
+          getPrimaryPhone(user.id, supabase),
+          getPrimaryAddress(user.id, supabase)
+        ])
+
+        setContactInfo({
+          email: emailData || user.email || null,
+          phone: phoneData || null,
+          address: addressData ? `${addressData.line1}, ${addressData.city}, ${addressData.state} ${addressData.postal_code}` : null
+        })
       }
 
       // In a real app, fetch saved BaZi data from database
@@ -73,86 +110,131 @@ export default function ProfilePage() {
     setSaving(true)
     setMessage(null)
 
-    const { error } = await supabase
-      .from('profiles')
-      .update({
-        full_name: profile.full_name,
-        birth_date: profile.birth_date,
-        birth_time: profile.birth_time,
-        birth_location: profile.birth_location,
-        phone_number: profile.phone_number,
-        bio: profile.bio,
-      })
-      .eq('id', profile.id)
-
-    setSaving(false)
-
-    if (error) {
-      setMessage({ type: 'error', text: 'Failed to update profile' })
-    } else {
+    try {
+      await updateProfile({
+        full_name: profile.full_name || undefined
+      }, supabase)
+      
+      // Invalidate the profile cache to refresh navbar
+      queryClient.invalidateQueries({ queryKey: ['profile', user?.id] })
+      
       setMessage({ type: 'success', text: 'Profile updated successfully!' })
       setTimeout(() => setMessage(null), 3000)
+    } catch (error) {
+      console.error('Error updating profile:', error)
+      setMessage({ type: 'error', text: 'Failed to update profile' })
+    } finally {
+      setSaving(false)
     }
   }
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || !e.target.files[0] || !profile) return
+    if (!e.target.files?.[0] || !profile) return
 
     const file = e.target.files[0]
+    
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage({ type: 'error', text: 'File size must be less than 5MB' })
+      return
+    }
+    
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      setMessage({ type: 'error', text: 'Please upload an image file' })
+      return
+    }
+
     const fileExt = file.name.split('.').pop()
-    const fileName = `${profile.id}.${fileExt}`
-    const filePath = `${profile.id}/${fileName}`
+    const fileName = `${profile.id}-${Date.now()}.${fileExt}`
+    const filePath = fileName
 
     setUploading(true)
     setMessage(null)
 
-    // Upload file to Supabase Storage
-    const { error: uploadError } = await supabase.storage
-      .from('avatars')
-      .upload(filePath, file, { upsert: true })
+    try {
+      console.log('Uploading avatar:', { fileName, filePath, fileSize: file.size, fileType: file.type })
+      
+      // Upload file to Supabase Storage
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(filePath, file, { upsert: true })
 
-    if (uploadError) {
-      setMessage({ type: 'error', text: 'Failed to upload avatar' })
-      setUploading(false)
-      return
-    }
+      if (uploadError) {
+        console.error('Upload error:', uploadError)
+        setMessage({ 
+          type: 'error', 
+          text: `Failed to upload avatar: ${uploadError.message}` 
+        })
+        setUploading(false)
+        return
+      }
 
-    // Get public URL
-    const { data: { publicUrl } } = supabase.storage
-      .from('avatars')
-      .getPublicUrl(filePath)
+      console.log('Upload successful:', uploadData)
 
-    // Update profile with new avatar URL
-    const { error: updateError } = await supabase
-      .from('profiles')
-      .update({ avatar_url: publicUrl })
-      .eq('id', profile.id)
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(filePath)
 
-    setUploading(false)
+      console.log('Public URL:', publicUrl)
 
-    if (updateError) {
-      setMessage({ type: 'error', text: 'Failed to update profile' })
-    } else {
+      // Use RPC function to update avatar bypassing RLS policies
+      console.log('Calling update_user_avatar RPC with:', { p_user_id: profile.id, p_avatar_url: publicUrl })
+      
+      const { data: rpcData, error: updateError } = await supabase.rpc('update_user_avatar', {
+        p_user_id: profile.id,
+        p_avatar_url: publicUrl
+      })
+
+      console.log('RPC response:', { data: rpcData, error: updateError })
+
+      if (updateError) {
+        console.error('Avatar update error:', updateError)
+        console.error('Error code:', updateError.code)
+        console.error('Error message:', updateError.message)
+        
+        setMessage({ 
+          type: 'error', 
+          text: `Failed to update avatar: ${updateError.message || 'Please contact support'}` 
+        })
+        setUploading(false)
+        return
+      }
+
+      // Verify the update by fetching the profile
+      console.log('Verifying profile update...')
+      const { data: verifyProfile, error: verifyError } = await supabase
+        .from('profiles')
+        .select('avatar_url')
+        .eq('id', profile.id)
+        .single()
+      
+      console.log('Profile verification:', { avatar_url: verifyProfile?.avatar_url, error: verifyError })
+
+      console.log('Profile avatar updated successfully via RPC')
+      
+      // Update local state
       setProfile({ ...profile, avatar_url: publicUrl })
+
+      // Invalidate and refetch the profile cache to refresh navbar immediately
+      await queryClient.invalidateQueries({ queryKey: ['profile', user?.id] })
+      await queryClient.refetchQueries({ queryKey: ['profile', user?.id] })
+      
+      console.log('Profile cache invalidated and refetched')
+      
       setMessage({ type: 'success', text: 'Avatar updated successfully!' })
       setTimeout(() => setMessage(null), 3000)
+    } catch (error) {
+      console.error('Avatar upload error:', error)
+      setMessage({ type: 'error', text: 'An unexpected error occurred' })
+    } finally {
+      setUploading(false)
     }
   }
 
   const handleDownloadPDF = () => {
-    // TODO: Implement PDF generation with proper data structure
     alert('PDF generation will be available soon!')
-    // if (baziData && profile) {
-    //   generateProfilePDF({
-    //     userName: profile.full_name || profile.email,
-    //     birthDate: profile.birth_date || '',
-    //     birthTime: profile.birth_time || '',
-    //     birthPlace: profile.birth_location || '',
-    //     bazi: baziData,
-    //     ecm: ecmData,
-    //     healthProfile: healthProfileData
-    //   })
-    // }
   }
 
   if (loading) {
@@ -220,10 +302,7 @@ export default function ProfilePage() {
               </div>
               <div className='text-center'>
                 <p className='text-sm font-medium'>{profile?.full_name || 'User'}</p>
-                <p className='text-xs text-gray-500'>{profile?.email}</p>
-                <p className='text-xs text-purple-600 font-medium mt-2 capitalize'>
-                  {profile?.subscription_tier} Plan
-                </p>
+                <p className='text-xs text-gray-500'>{contactInfo.email || profile?.email}</p>
               </div>
             </CardContent>
           </Card>
@@ -235,80 +314,73 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent>
               <form onSubmit={handleProfileUpdate} className='space-y-4'>
-                <div className='grid md:grid-cols-2 gap-4'>
-                  <div className='space-y-2'>
-                    <Label htmlFor='full_name'>Full Name</Label>
-                    <Input
-                      id='full_name'
-                      value={profile?.full_name || ''}
-                      onChange={(e) => setProfile(profile ? { ...profile, full_name: e.target.value } : null)}
-                    />
-                  </div>
-                  <div className='space-y-2'>
-                    <Label htmlFor='email'>Email</Label>
-                    <Input
-                      id='email'
-                      type='email'
-                      value={profile?.email || ''}
-                      disabled
-                      className='bg-gray-50'
-                    />
-                  </div>
-                </div>
-
-                <div className='grid md:grid-cols-2 gap-4'>
-                  <div className='space-y-2'>
-                    <Label htmlFor='phone_number'>Phone Number</Label>
-                    <Input
-                      id='phone_number'
-                      type='tel'
-                      placeholder='+1 (555) 000-0000'
-                      value={profile?.phone_number || ''}
-                      onChange={(e) => setProfile(profile ? { ...profile, phone_number: e.target.value } : null)}
-                    />
-                  </div>
-                  <div className='space-y-2'>
-                    <Label htmlFor='birth_location'>Birth Location</Label>
-                    <Input
-                      id='birth_location'
-                      placeholder='City, Country'
-                      value={profile?.birth_location || ''}
-                      onChange={(e) => setProfile(profile ? { ...profile, birth_location: e.target.value } : null)}
-                    />
-                  </div>
-                </div>
-
-                <div className='grid md:grid-cols-2 gap-4'>
-                  <div className='space-y-2'>
-                    <Label htmlFor='birth_date'>Birth Date</Label>
-                    <Input
-                      id='birth_date'
-                      type='date'
-                      value={profile?.birth_date || ''}
-                      onChange={(e) => setProfile(profile ? { ...profile, birth_date: e.target.value } : null)}
-                    />
-                  </div>
-                  <div className='space-y-2'>
-                    <Label htmlFor='birth_time'>Birth Time</Label>
-                    <Input
-                      id='birth_time'
-                      type='time'
-                      value={profile?.birth_time || ''}
-                      onChange={(e) => setProfile(profile ? { ...profile, birth_time: e.target.value } : null)}
-                    />
-                  </div>
+                <div className='space-y-2'>
+                  <Label htmlFor='full_name'>Full Name</Label>
+                  <Input
+                    id='full_name'
+                    value={profile?.full_name || ''}
+                    onChange={(e) => {
+                      if (profile) {
+                        setProfile({ ...profile, full_name: e.target.value })
+                      } else if (user) {
+                        setProfile({
+                          id: user.id,
+                          email: user.email || null,
+                          full_name: e.target.value,
+                          avatar_url: null,
+                          created_at: new Date().toISOString(),
+                          updated_at: new Date().toISOString()
+                        })
+                      }
+                    }}
+                    placeholder="Enter your full name"
+                  />
                 </div>
 
                 <div className='space-y-2'>
-                  <Label htmlFor='bio'>Bio</Label>
-                  <textarea
-                    id='bio'
-                    rows={3}
-                    className='w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-600'
-                    placeholder='Tell us about yourself...'
-                    value={profile?.bio || ''}
-                    onChange={(e) => setProfile(profile ? { ...profile, bio: e.target.value } : null)}
+                  <Label htmlFor='email'>
+                    <Mail className='inline h-4 w-4 mr-2' />
+                    Primary Email
+                  </Label>
+                  <Input
+                    id='email'
+                    type='email'
+                    value={contactInfo.email || ''}
+                    disabled
+                    className='bg-gray-50'
                   />
+                  <p className='text-xs text-gray-500'>To update your email, please contact support</p>
+                </div>
+
+                <div className='space-y-2'>
+                  <Label htmlFor='phone'>
+                    <Phone className='inline h-4 w-4 mr-2' />
+                    Primary Phone
+                  </Label>
+                  <Input
+                    id='phone'
+                    type='tel'
+                    value={contactInfo.phone || ''}
+                    disabled
+                    className='bg-gray-50'
+                    placeholder='No phone number on file'
+                  />
+                  <p className='text-xs text-gray-500'>Contact management coming soon</p>
+                </div>
+
+                <div className='space-y-2'>
+                  <Label htmlFor='address'>
+                    <MapPin className='inline h-4 w-4 mr-2' />
+                    Primary Address
+                  </Label>
+                  <Input
+                    id='address'
+                    value={contactInfo.address || ''}
+                    disabled
+                    className='bg-gray-50'
+                    placeholder='No address on file'
+                  />
+                  <p className='text-xs text-gray-500'>Contact management coming soon</p>
                 </div>
 
                 <Button type='submit' disabled={saving} className='w-full'>
@@ -336,7 +408,9 @@ export default function ProfilePage() {
             </div>
           </CardHeader>
           <CardContent>
-            {!baziData ? (
+            {baziData ? (
+              <ECMResults baziResult={baziData} />
+            ) : (
               <div className='py-12 text-center'>
                 <p className='text-lg text-gray-600 mb-4'>
                   You haven't calculated your BaZi chart yet.
@@ -345,8 +419,6 @@ export default function ProfilePage() {
                   <a href='/calculator'>Calculate Now</a>
                 </Button>
               </div>
-            ) : (
-              <ECMResults baziResult={baziData} />
             )}
           </CardContent>
         </Card>

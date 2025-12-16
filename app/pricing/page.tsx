@@ -9,29 +9,16 @@ import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
-
-interface FoundersStatus {
-  totalSpots: number;
-  spotsClaimed: number;
-  spotsRemaining: number;
-  percentageClaimed: number;
-  isActive: boolean;
-}
+import { useFoundersStatus } from '@/hooks/useFounders'
 
 export default function PricingPage() {
-  const [foundersStatus, setFoundersStatus] = useState<FoundersStatus | null>(null);
+  const { data: foundersStatus } = useFoundersStatus();
   const [billingInterval, setBillingInterval] = useState<'monthly' | 'yearly'>('monthly');
   const [user, setUser] = useState<any>(null);
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
   const router = useRouter();
 
   useEffect(() => {
-    // Fetch founders status
-    fetch('/api/founders/status')
-      .then(res => res.json())
-      .then(data => setFoundersStatus(data))
-      .catch(err => console.error('Failed to load founders status:', err));
-
     // Check auth status
     const supabase = createClient();
     supabase.auth.getUser().then(({ data: { user } }) => {
@@ -70,7 +57,7 @@ export default function PricingPage() {
 
       if (response.ok && data.url) {
         // Redirect to Stripe checkout
-        window.location.href = data.url;
+        globalThis.location.href = data.url;
       } else {
         console.error('Failed to create checkout session:', data.error);
         alert(data.error || 'Failed to start checkout. Please try again.');
@@ -215,12 +202,12 @@ export default function PricingPage() {
                           Loading...
                         </>
                       ) : (
-                        isFounders ? 'Claim Your Founder Spot →' : 'Get Started →'
+                        <>{isFounders ? 'Claim Your Founder Spot →' : 'Get Started →'}</>
                       )}
                     </Button>
                     <ul className='space-y-3'>
-                      {plan.features.map((feature, idx) => (
-                        <li key={idx} className='flex items-start gap-2'>
+                      {plan.features.map((feature) => (
+                        <li key={feature} className='flex items-start gap-2'>
                           <Check className='h-5 w-5 text-[#22d3ee] flex-shrink-0 mt-0.5' />
                           <span className='text-sm text-foreground/80'>{feature}</span>
                         </li>
@@ -250,7 +237,12 @@ export default function PricingPage() {
 
           <div className='grid md:grid-cols-3 gap-8'>
             {PRACTITIONER_PLANS.map((plan) => {
-              const displayPrice = plan.price === 0 ? 'Custom' : billingInterval === 'yearly' ? plan.priceYearly : plan.price;
+              let displayPrice: string | number = plan.price
+              if (plan.price === 0) {
+                displayPrice = 'Custom'
+              } else if (billingInterval === 'yearly' && plan.priceYearly) {
+                displayPrice = plan.priceYearly
+              }
               const isEnterprise = plan.id === 'enterprise';
               
               return (
@@ -298,30 +290,36 @@ export default function PricingPage() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <Button
-                      className={`w-full mb-6 h-12 text-base font-semibold transition-all ${
-                        isEnterprise
-                          ? 'bg-gradient-to-r from-[#FCD34D] to-[#9F7AEA] text-[#0B0E1A] hover:opacity-90 shadow-lg'
-                          : plan.popular
-                          ? 'bg-[#9F7AEA] text-white hover:bg-[#9F7AEA]/90 shadow-lg shadow-[#9F7AEA]/30'
-                          : 'border-2 border-[#22d3ee]/30 hover:bg-[#22d3ee]/10 text-foreground'
-                      }`}
-                      variant={isEnterprise || plan.popular ? 'default' : 'outline'}
-                      onClick={() => handleSubscribe(plan.id, isEnterprise)}
-                      disabled={loadingPlan === plan.id}
-                    >
-                      {loadingPlan === plan.id ? (
-                        <>
-                          <Loader2 className='h-4 w-4 animate-spin mr-2' />
-                          Processing...
-                        </>
-                      ) : (
-                        <>{isEnterprise ? 'Contact Sales →' : 'Get Started →'}</>
-                      )}
-                    </Button>
+                    {(() => {
+                      let buttonClassName = 'w-full mb-6 h-12 text-base font-semibold transition-all ';
+                      if (isEnterprise) {
+                        buttonClassName += 'bg-gradient-to-r from-[#FCD34D] to-[#9F7AEA] text-[#0B0E1A] hover:opacity-90 shadow-lg';
+                      } else if (plan.popular) {
+                        buttonClassName += 'bg-[#9F7AEA] text-white hover:bg-[#9F7AEA]/90 shadow-lg shadow-[#9F7AEA]/30';
+                      } else {
+                        buttonClassName += 'border-2 border-[#22d3ee]/30 hover:bg-[#22d3ee]/10 text-foreground';
+                      }
+                      return (
+                        <Button
+                          className={buttonClassName}
+                          variant={isEnterprise || plan.popular ? 'default' : 'outline'}
+                          onClick={() => handleSubscribe(plan.id, isEnterprise)}
+                          disabled={loadingPlan === plan.id}
+                        >
+                          {loadingPlan === plan.id ? (
+                            <>
+                              <Loader2 className='h-4 w-4 animate-spin mr-2' />
+                              Processing...
+                            </>
+                          ) : (
+                            <>{isEnterprise ? 'Contact Sales →' : 'Get Started →'}</>
+                          )}
+                        </Button>
+                      );
+                    })()}
                     <ul className='space-y-3'>
-                      {plan.features.map((feature, idx) => (
-                        <li key={idx} className='flex items-start gap-2'>
+                      {plan.features.map((feature) => (
+                        <li key={feature} className='flex items-start gap-2'>
                           <Check className='h-5 w-5 text-[#9F7AEA] flex-shrink-0 mt-0.5' />
                           <span className='text-sm text-foreground/80'>{feature}</span>
                         </li>

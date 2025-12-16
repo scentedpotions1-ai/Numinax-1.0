@@ -27,22 +27,44 @@ export default function RevealPage() {
         }
         console.log('✓ User:', user.email)
 
-        const { data: profile, error } = await supabase
-          .from('profiles')
-          .select('ecm_result')
-          .eq('id', user.id)
+        // Fetch client record and latest chart for this user
+        const { data: client, error: clientError } = await supabase
+          .from('clients')
+          .select(`
+            id,
+            ecm_type,
+            ecm_nuances,
+            constitutional_charts (
+              id,
+              genotype_id,
+              chart_data,
+              created_at
+            )
+          `)
+          .eq('profile_id', user.id)
+          .eq('is_active', true)
+          .order('created_at', { ascending: false })
+          .limit(1)
           .single()
 
-        if (error) {
-          console.error('❌ Database error:', error)
-          throw error
+        if (clientError) {
+          console.error('❌ Database error:', clientError)
+          throw clientError
         }
 
-        console.log('✓ Profile data retrieved:', profile)
-        console.log('✓ ECM Result from database:', profile.ecm_result)
-        console.log('✓ ECM Type:', profile.ecm_result?.type)
+        console.log('✓ Client data retrieved:', client)
         
-        setEcmResult(profile.ecm_result)
+        // Get ECM result from latest chart
+        const latestChart = client.constitutional_charts?.[0]
+        const ecmData = latestChart?.chart_data?.ecm || {
+          type: client.ecm_type,
+          nuances: client.ecm_nuances,
+        }
+        
+        console.log('✓ ECM Result from database:', ecmData)
+        console.log('✓ ECM Type:', ecmData.type)
+        
+        setEcmResult(ecmData)
       } catch (error) {
         console.error('❌ Error fetching genotype:', error)
         router.push('/onboarding/birth-data')

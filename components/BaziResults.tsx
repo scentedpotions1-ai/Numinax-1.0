@@ -12,7 +12,7 @@ interface BaziResultsProps {
   onReset: () => void
 }
 
-function PillarDisplay({ pillar, title, highlight = false }: { pillar: Pillar; title: string; highlight?: boolean }) {
+function PillarDisplay({ pillar, title, highlight = false }: Readonly<{ pillar: Pillar; title: string; highlight?: boolean }>) {
   return (
     <Card className={`text-center bg-card/40 backdrop-blur-md ${highlight ? 'border-2 border-[#FCD34D]' : 'border-border'}`}>
       <CardHeader className='pb-3'>
@@ -43,7 +43,7 @@ function PillarDisplay({ pillar, title, highlight = false }: { pillar: Pillar; t
   )
 }
 
-export function BaziResults({ baziData, onReset }: BaziResultsProps) {
+export function BaziResults({ baziData, onReset }: Readonly<BaziResultsProps>) {
   const { personalInfo, chart, analysis } = baziData
 
   return (

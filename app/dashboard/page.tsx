@@ -1,10 +1,10 @@
 ﻿import Link from 'next/link'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { redirect } from 'next/navigation'
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Activity,
   Apple,
   ArrowRight,
-  Bell,
   Calendar,
   Dna,
   Droplet,
@@ -16,13 +16,13 @@ import {
   LineChart,
   Pill,
   ShieldAlert,
-  User,
   Wind,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { createClient } from '@/lib/supabase/server'
 import { OnboardingPrompt } from '@/components/OnboardingPrompt'
+import { getDashboardRoute } from '@/lib/supabase/queries'
 
 const dashboardCards = [
   {
@@ -162,15 +162,44 @@ const getColorClasses = (color: string) => {
 export default async function DashboardPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
+  
+  if (!user) {
+    redirect('/login')
+  }
 
-  // Fetch user's ECM result
+  // Smart routing - redirect to appropriate dashboard
+  const dashboardRoute = await getDashboardRoute(supabase)
+  
+  // If route is different from /dashboard, redirect
+  if (dashboardRoute !== '/dashboard' && dashboardRoute !== '/app') {
+    redirect(dashboardRoute)
+  }
+
+  // Fetch user profile (new schema)
   const { data: profile } = await supabase
     .from('profiles')
-    .select('ecm_result')
-    .eq('id', user?.id)
+    .select('*')
+    .eq('id', user.id)
     .single()
 
-  const genotype = profile?.ecm_result?.type || 'Not yet calculated'
+  // Check if user has completed onboarding by looking for their client record with ECM type
+  const { data: clientData } = await supabase
+    .from('clients')
+    .select(`
+      id,
+      ecm_type,
+      constitutional_charts (
+        id,
+        genotype_id
+      )
+    `)
+    .eq('profile_id', user.id)
+    .eq('is_active', true)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  const genotype = clientData?.ecm_type || 'Not yet calculated'
 
   return (
     <div className='relative min-h-screen py-8 px-4 md:px-6 overflow-hidden'>
@@ -178,7 +207,7 @@ export default async function DashboardPage() {
       <div className='max-w-7xl mx-auto relative z-10'>
         <div className='mb-8'>
           <h1 className='text-3xl md:text-4xl font-["Playfair_Display"] font-bold text-[#FAFAFA] mb-2'>
-            Welcome back, {user?.user_metadata?.full_name || 'there'}
+            Welcome back, {profile?.full_name || 'there'}
           </h1>
           <p className='text-lg text-gray-400'>
             Your Constitutional Medicine Dashboard

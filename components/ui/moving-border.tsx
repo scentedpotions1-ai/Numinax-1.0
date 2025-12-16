@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useRef } from "react";
 import {
   motion,
   useAnimationFrame,
@@ -7,7 +7,6 @@ import {
   useMotionValue,
   useTransform,
 } from "framer-motion";
-import { useRef } from "react";
 import { cn } from "@/lib/utils";
 
 export function Button({
@@ -19,7 +18,7 @@ export function Button({
   duration,
   className,
   ...otherProps
-}: {
+}: Readonly<{
   borderRadius?: string;
   children: React.ReactNode;
   as?: any;
@@ -28,7 +27,7 @@ export function Button({
   duration?: number;
   className?: string;
   [key: string]: any;
-}) {
+}>) {
   return (
     <Component
       className={cn(
@@ -75,13 +74,13 @@ export const MovingBorder = ({
   rx,
   ry,
   ...otherProps
-}: {
+}: Readonly<{
   children: React.ReactNode;
   duration?: number;
   rx?: string;
   ry?: string;
   [key: string]: any;
-}) => {
+}>) => {
   const pathRef = useRef<any>(null);
   const progress = useMotionValue<number>(0);
 

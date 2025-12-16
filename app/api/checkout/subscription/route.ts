@@ -15,6 +15,63 @@ const stripe = stripeSecretKey
     })
   : null;
 
+async function validateFoundersAvailability(supabase: any, planId: string) {
+  if (planId !== 'founders') return null;
+  
+  // Use SQL function to get current status
+  const { data, error } = await supabase.rpc('get_founders_status');
+  
+  if (error) {
+    console.error('Error checking founders status:', error);
+    return { error: 'Failed to verify Founders Circle availability', status: 500 };
+  }
+
+  if (!data || data.length === 0) {
+    return { error: 'Founders Circle program not configured', status: 500 };
+  }
+
+  const status = data[0];
+
+  // Check if expired
+  if (status.is_expired) {
+    return { error: 'Founders Circle offer has expired', status: 400 };
+  }
+
+  // Check if sold out
+  if (status.is_sold_out) {
+    return { error: 'Founders Circle is now full', status: 400 };
+  }
+
+  // Check if inactive
+  if (!status.is_active) {
+    return { error: 'Founders Circle is not currently available', status: 400 };
+  }
+  
+  return null;
+}
+
+async function getOrCreateStripeCustomer(stripe: Stripe, supabase: any, user: any, profile: any) {
+  const { data: existingSubscription } = await supabase
+    .from('subscriptions')
+    .select('stripe_customer_id')
+    .eq('user_id', user.id)
+    .single();
+
+  if (existingSubscription?.stripe_customer_id) {
+    return existingSubscription.stripe_customer_id;
+  }
+  
+  const customer = await stripe.customers.create({
+    email: profile?.email || user.email!,
+    name: profile?.full_name || undefined,
+    metadata: {
+      user_id: user.id,
+    },
+  });
+  
+  return customer.id;
+}
+
 export async function POST(request: NextRequest) {
   try {
     if (!stripe) {
@@ -52,22 +109,9 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if trying to subscribe to founders and spots available
-    if (planId === 'founders') {
-      const { data: foundersConfig } = await supabase
-        .from('founders_config')
-        .select('total_spots, spots_claimed, is_active')
-        .eq('is_active', true)
-        .single();
-
-      if (
-        !foundersConfig ||
-        foundersConfig.spots_claimed >= foundersConfig.total_spots
-      ) {
-        return NextResponse.json(
-          { error: 'Founders Circle is now full' },
-          { status: 400 }
-        );
-      }
+    const foundersError = await validateFoundersAvailability(supabase, planId);
+    if (foundersError) {
+      return NextResponse.json({ error: foundersError.error }, { status: foundersError.status });
     }
 
     // Get user profile
@@ -88,25 +132,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Create or retrieve Stripe customer
-    let customerId: string | undefined;
-    const { data: existingSubscription } = await supabase
-      .from('subscriptions')
-      .select('stripe_customer_id')
-      .eq('user_id', user.id)
-      .single();
-
-    if (existingSubscription?.stripe_customer_id) {
-      customerId = existingSubscription.stripe_customer_id;
-    } else {
-      const customer = await stripe.customers.create({
-        email: profile?.email || user.email!,
-        name: profile?.full_name || undefined,
-        metadata: {
-          user_id: user.id,
-        },
-      });
-      customerId = customer.id;
-    }
+    const customerId = await getOrCreateStripeCustomer(stripe, supabase, user, profile);
 
     // Create Checkout Session for subscription
     const sessionParams: Stripe.Checkout.SessionCreateParams = {

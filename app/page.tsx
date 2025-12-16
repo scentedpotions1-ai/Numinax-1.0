@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Sparkles, Rocket, Apple, Dumbbell, Pill, Wind, TrendingUp, Zap } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
-import { StarField } from '@/components/StarField';
+
 
 export default async function Home() {
   const supabase = await createClient();
@@ -37,26 +37,16 @@ export default async function Home() {
 
           <div className="flex items-center justify-center gap-4 pt-4">
             {user ? (
-              <>
-                <Button 
-                  variant="ghost" 
-                  size="lg"
-                  className="border border-[#22d3ee]/30 hover:bg-[#22d3ee]/10 text-[#22d3ee]"
-                  asChild
-                >
-                  <Link href="/calculator">
-                    <Rocket className="mr-2 h-5 w-5" />
-                    Go to Calculator
-                  </Link>
-                </Button>
-                <Button 
-                  size="lg"
-                  className="bg-[#FCD34D] text-[#0B0E1A] hover:bg-[#FCD34D]/90"
-                  asChild
-                >
-                  <Link href="/dashboard">Dashboard</Link>
-                </Button>
-              </>
+              <Button 
+                size="lg"
+                className="bg-[#FCD34D] text-[#0B0E1A] hover:bg-[#FCD34D]/90"
+                asChild
+              >
+                <Link href="/dashboard">
+                  <Rocket className="mr-2 h-5 w-5" />
+                  Go to Dashboard
+                </Link>
+              </Button>
             ) : (
               <>
                 <Button 
@@ -64,9 +54,9 @@ export default async function Home() {
                   className="bg-[#FCD34D] text-[#0B0E1A] hover:bg-[#FCD34D]/90"
                   asChild
                 >
-                  <Link href="/signup">
+                  <Link href="/login">
                     <Rocket className="mr-2 h-5 w-5" />
-                    Discover My Constitution
+                    Go to Calculator
                   </Link>
                 </Button>
                 <Button 
@@ -151,8 +141,8 @@ export default async function Home() {
                 description: 'Aligned with the constitution you were born with',
                 color: 'text-pink-400'
               }
-            ].map((benefit, idx) => (
-              <Card key={idx} className="bg-card/40 backdrop-blur-md border-[#22d3ee]/20 hover:border-[#22d3ee]/50 transition-all duration-300 hover:scale-105">
+            ].map((benefit) => (
+              <Card key={benefit.title} className="bg-card/40 backdrop-blur-md border-[#22d3ee]/20 hover:border-[#22d3ee]/50 transition-all duration-300 hover:scale-105">
                 <CardContent className="p-6 space-y-3">
                   <benefit.icon className={`h-10 w-10 ${benefit.color}`} />
                   <h3 className="text-lg font-semibold text-foreground">{benefit.title}</h3>

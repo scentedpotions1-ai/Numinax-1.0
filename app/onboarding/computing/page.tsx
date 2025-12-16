@@ -32,18 +32,16 @@ export default function ComputingPage() {
         }
         console.log('✓ User authenticated:', user.email)
 
-        // Fetch birth data
-        const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('birth_date, birth_time, birth_location')
-          .eq('id', user.id)
-          .single()
-
-        if (profileError) {
-          console.error('❌ Profile fetch error:', profileError)
-          throw profileError
+        // Fetch birth data from sessionStorage (saved during onboarding)
+        const birthDataStr = sessionStorage.getItem('onboarding_birth_data')
+        if (!birthDataStr) {
+          console.log('❌ No birth data found in session, redirecting to birth-data page')
+          router.push('/onboarding/birth-data')
+          return
         }
-        console.log('✓ Birth data retrieved:', profile)
+
+        const birthData = JSON.parse(birthDataStr)
+        console.log('✓ Birth data retrieved from session:', birthData)
 
         // Animate through loading messages
         let currentIndex = 0
@@ -57,15 +55,15 @@ export default function ComputingPage() {
         }, 3500) // 3.5 seconds per message
 
         // Calculate BaZi and ECM
-        const birthDate = profile.birth_date // YYYY-MM-DD format
-        const birthTime = profile.birth_time || '12:00' // HH:MM format
-        console.log('🔮 Calculating BaZi with:', { birthDate, birthTime, location: profile.birth_location })
+        const birthDate = birthData.date // YYYY-MM-DD format
+        const birthTime = birthData.timeUnknown ? '12:00' : (birthData.time || '12:00') // HH:MM format
+        console.log('🔮 Calculating BaZi with:', { birthDate, birthTime, location: birthData.location })
         
         const baziResult = await calculateBazi(
           user.email || 'User',
           birthDate,
           birthTime,
-          profile.birth_location || 'New York, USA',
+          birthData.location || 'New York, USA',
           null
         )
         console.log('✓ BaZi calculation complete:', baziResult)
@@ -83,36 +81,84 @@ export default function ComputingPage() {
         
         console.log('✓ Constitution:', ecmResult.ecmType)
 
-        // Store results (ECM Lookup Table format)
+        // Store results in database per new schema
         console.log('💾 Storing results in database...')
-        const ecmResultForStorage = {
-          type: ecmResult.ecmType,
-          dominantElement: ecmResult.dominantElement,
-          dominanceMode: ecmResult.dominanceMode,
-          basePolarity: ecmResult.basePolarity,
-          finalPolarity: ecmResult.finalPolarity,
-          mainHiddenStem: ecmResult.mainHiddenStem,
-          mainHiddenElement: ecmResult.mainHiddenElement,
-          dayStemChar: ecmResult.dayStemChar,
-          dayBranchChar: ecmResult.dayBranchChar,
-          dayStemElement: ecmResult.dayStemElement,
-          dayBranchElement: ecmResult.dayBranchElement,
-        }
         
-        const { error: updateError } = await supabase
+        // Get user's profile for full name
+        const { data: profileData } = await supabase
           .from('profiles')
-          .update({
-            bazi_result: baziResult,
-            ecm_result: ecmResultForStorage,
-            onboarding_completed: true,
-          })
+          .select('full_name')
           .eq('id', user.id)
+          .single()
+        
+        const userName = profileData?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'User'
+        console.log('✓ User name:', userName)
+        
+        // 1. Create client record with birth data and link to user profile
+        const { data: clientData, error: clientError } = await supabase
+          .from('clients')
+          .insert({
+            profile_id: user.id,
+            created_by: user.id,
+            full_name: userName,
+            birth_date: birthDate,
+            birth_time: birthTime,
+            birth_place: birthData.location || 'New York, USA',
+            is_active: true,
+          })
+          .select()
+          .single()
 
-        if (updateError) {
-          console.error('❌ Database update error:', updateError)
-          throw updateError
+        if (clientError) {
+          console.error('❌ Client creation error:', clientError)
+          console.error('❌ Error code:', clientError.code)
+          console.error('❌ Error message:', clientError.message)
+          throw clientError
         }
-        console.log('✓ Results saved successfully')
+        console.log('✓ Client record created:', clientData.id)
+
+        // 2. Create constitutional chart with full analysis
+        const chartData = {
+          bazi: baziResult,
+          ecm: {
+            type: ecmResult.ecmType,
+            dominantElement: ecmResult.dominantElement,
+            dominanceMode: ecmResult.dominanceMode,
+            basePolarity: ecmResult.basePolarity,
+            finalPolarity: ecmResult.finalPolarity,
+            mainHiddenStem: ecmResult.mainHiddenStem,
+            mainHiddenElement: ecmResult.mainHiddenElement,
+            dayStemChar: ecmResult.dayStemChar,
+            dayBranchChar: ecmResult.dayBranchChar,
+            dayStemElement: ecmResult.dayStemElement,
+            dayBranchElement: ecmResult.dayBranchElement,
+          },
+        }
+
+        const { data: chartRecord, error: chartError } = await supabase
+          .from('constitutional_charts')
+          .insert({
+            client_id: clientData.id,
+            created_by: user.id,
+            genotype_id: ecmResult.ecmType,
+            chart_data: chartData,
+            version: '1.0',
+          })
+          .select()
+          .single()
+
+        if (chartError) {
+          console.error('❌ Chart creation error:', chartError)
+          console.error('❌ Error code:', chartError.code)
+          console.error('❌ Error message:', chartError.message)
+          throw chartError
+        }
+        console.log('✓ Constitutional chart created:', chartRecord.id)
+        console.log('✓ ECM type auto-updated in client record via trigger')
+
+        // Clear session storage
+        sessionStorage.removeItem('onboarding_birth_data')
+        console.log('✓ Session data cleared')
 
         // Wait for animation to complete
         console.log('⏳ Waiting for animation to complete...')
@@ -125,7 +171,19 @@ export default function ComputingPage() {
       } catch (error) {
         console.error('❌ ERROR PROCESSING CALCULATION:', error)
         console.error('Error details:', JSON.stringify(error, null, 2))
-        alert('Failed to calculate genotype. Please try again.')
+        
+        // Show specific error message
+        let errorMessage = 'Failed to calculate genotype. Please try again.';
+        if (error && typeof error === 'object') {
+          const err = error as any;
+          if (err.code === 'PGRST204') {
+            errorMessage = 'Database configuration error. Please contact support.';
+          } else if (err.message) {
+            errorMessage = `Error: ${err.message}`;
+          }
+        }
+        
+        alert(errorMessage)
         router.push('/onboarding/birth-data')
       }
     }
@@ -225,22 +283,25 @@ export default function ComputingPage() {
         
         {/* Progress dots */}
         <div className='flex justify-center space-x-2 mt-8'>
-          {loadingMessages.map((_, i) => (
-            <div
-              key={i}
-              className={`h-2 w-2 rounded-full transition-all duration-500 ${
-                i === messageIndex
-                  ? 'bg-cyan-400 w-8'
-                  : i < messageIndex
-                  ? 'bg-purple-500'
-                  : 'bg-gray-700'
-              }`}
-            />
-          ))}
+          {loadingMessages.map((message, i) => {
+            let dotClasses = 'bg-gray-700'
+            if (i === messageIndex) {
+              dotClasses = 'bg-cyan-400 w-8'
+            } else if (i < messageIndex) {
+              dotClasses = 'bg-purple-500'
+            }
+            
+            return (
+              <div
+                key={`dot-${message.substring(0, 10)}`}
+                className={`h-2 w-2 rounded-full transition-all duration-500 ${dotClasses}`}
+              />
+            )
+          })}
         </div>
       </div>
 
-      <style jsx global>{`
+      <style>{`
         .loader {
           --fill-color: #9F7AEA;
           --shine-color: #9F7AEA33;

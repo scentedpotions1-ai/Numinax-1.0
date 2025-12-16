@@ -46,29 +46,30 @@ export async function POST(request: Request) {
 
     // Handle the event
     switch (event.type) {
-      case 'checkout.session.completed':
-        const session = event.data.object as Stripe.Checkout.Session
+      case 'checkout.session.completed': {
+        const session = event.data.object
         if (session.mode === 'subscription') {
           await handleSubscriptionCheckout(session)
         } else {
           await handleCheckoutSessionCompleted(session)
         }
         break
+      }
 
       case 'checkout.session.async_payment_succeeded':
-        await handleCheckoutSessionCompleted(event.data.object as Stripe.Checkout.Session)
+        await handleCheckoutSessionCompleted(event.data.object)
         break
 
       case 'checkout.session.async_payment_failed':
-        await handleCheckoutSessionFailed(event.data.object as Stripe.Checkout.Session)
+        await handleCheckoutSessionFailed(event.data.object)
         break
 
       case 'customer.subscription.updated':
-        await handleSubscriptionUpdated(event.data.object as Stripe.Subscription)
+        await handleSubscriptionUpdated(event.data.object)
         break
 
       case 'customer.subscription.deleted':
-        await handleSubscriptionDeleted(event.data.object as Stripe.Subscription)
+        await handleSubscriptionDeleted(event.data.object)
         break
 
       default:
@@ -122,9 +123,12 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
     .eq('user_id', userId)
 
   if (!cartItems || cartItems.length === 0) {
-    console.error('No cart items found for user')
+    console.log('No cart items found for user:', userId)
     return
   }
+
+  // Use fullSession to create orders
+  console.log('Processing order for session:', fullSession.id)
 
   // Transform cart items for order
   const orderItems = cartItems.map((item: any) => {
@@ -247,13 +251,26 @@ async function handleSubscriptionCheckout(session: Stripe.Checkout.Session) {
 
   // Check if this is a founders subscription and claim spot
   if (planId === 'founders') {
-    const { data: result } = await supabase.rpc('claim_founder_spot')
+    const { data: result, error: claimError } = await supabase.rpc('claim_founder_spot', {
+      p_profile_id: userId,
+      p_subscription_id: subscriptionId
+    });
     
-    if (!result) {
-      console.error('Failed to claim founder spot - all spots taken')
+    if (claimError || !result || result.length === 0) {
+      console.error('Failed to claim founder spot:', claimError);
       // Could cancel the subscription here if needed
-      return
+      return;
     }
+
+    const claimResult = result[0];
+    
+    if (!claimResult.success) {
+      console.error('Failed to claim founder spot:', claimResult.message);
+      // Could cancel the subscription here if needed
+      return;
+    }
+
+    console.log(`Founder spot claimed: ${claimResult.message}`);
 
     // Mark user as founder with 40% practitioner discount
     await supabase
@@ -262,7 +279,7 @@ async function handleSubscriptionCheckout(session: Stripe.Checkout.Session) {
         is_founder: true,
         practitioner_discount: 40,
       })
-      .eq('id', userId)
+      .eq('id', userId);
   }
 
   // Create or update subscription record

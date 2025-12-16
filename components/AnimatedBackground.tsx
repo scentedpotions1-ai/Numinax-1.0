@@ -83,6 +83,12 @@ export function AnimatedBackground() {
   useEffect(() => {
     if (!isInitialized || backgrounds.length === 0 || !imagesLoaded) return;
 
+    const handleTransition = () => {
+      setCurrentBg((prev) => (prev + 1) % backgrounds.length);
+      setNextBg((prev) => (prev + 1) % backgrounds.length);
+      setIsTransitioning(false);
+    };
+
     const interval = setInterval(() => {
       // Preload next image before transitioning
       const upcomingIndex = (nextBg + 1) % backgrounds.length;
@@ -93,11 +99,7 @@ export function AnimatedBackground() {
 
       setIsTransitioning(true);
       
-      setTimeout(() => {
-        setCurrentBg((prev) => (prev + 1) % backgrounds.length);
-        setNextBg((prev) => (prev + 1) % backgrounds.length);
-        setIsTransitioning(false);
-      }, 4000); // Duration of fade transition (4 seconds)
+      setTimeout(handleTransition, 4000); // Duration of fade transition (4 seconds)
     }, 30000); // Change background every 30 seconds
 
     return () => clearInterval(interval);

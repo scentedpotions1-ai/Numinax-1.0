@@ -143,8 +143,8 @@ function CheckoutSuccessContent() {
             <div className='border-t pt-4'>
               <h3 className='font-semibold mb-3'>Items</h3>
               <div className='space-y-2'>
-                {order.items.map((item, index) => (
-                  <div key={index} className='flex justify-between text-sm'>
+                {order.items.map((item) => (
+                  <div key={`${item.name}-${item.quantity}`} className='flex justify-between text-sm'>
                     <span className='text-gray-600'>
                       {item.name} × {item.quantity}
                     </span>

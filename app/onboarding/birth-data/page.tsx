@@ -1,6 +1,18 @@
 'use client'
 
-import { useState } from 'react'
+/**
+ * Birth Data Collection Page
+ * 
+ * NOTE: Birth data is NOT stored in the profiles table.
+ * Instead, we:
+ * 1. Store temporarily in sessionStorage during onboarding
+ * 2. Save to the 'calculations' table when the BaZi computation runs
+ * 
+ * This approach avoids database schema issues with missing columns in profiles table
+ * and keeps birth data properly associated with calculations.
+ */
+
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
@@ -13,6 +25,7 @@ export default function BirthDataPage() {
   const router = useRouter()
   const supabase = createClient()
   const [loading, setLoading] = useState(false)
+  const [checking, setChecking] = useState(true)
   const [formData, setFormData] = useState({
     date: '',
     time: '',
@@ -20,8 +33,43 @@ export default function BirthDataPage() {
     location: '',
   })
 
+  // Check authentication on mount
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const { data: { user }, error } = await supabase.auth.getUser()
+        
+        if (error || !user) {
+          console.log('Not authenticated, redirecting to login')
+          router.push('/login')
+          return
+        }
+        
+        console.log('User authenticated:', user.email)
+      } catch (error) {
+        console.error('Auth check error:', error)
+        router.push('/login')
+      } finally {
+        setChecking(false)
+      }
+    }
+
+    checkAuth()
+  }, [router, supabase])
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    
+    if (!formData.date || !formData.location) {
+      alert('Please fill in all required fields')
+      return
+    }
+    
+    if (!formData.timeUnknown && !formData.time) {
+      alert('Please enter a birth time or check "Time unknown"')
+      return
+    }
+    
     setLoading(true)
 
     try {
@@ -32,26 +80,37 @@ export default function BirthDataPage() {
         return
       }
 
-      // Store birth data in user metadata or profiles table
-      const { error } = await supabase
-        .from('profiles')
-        .update({
-          birth_date: formData.date,
-          birth_time: formData.timeUnknown ? 'unknown' : formData.time,
-          birth_location: formData.location,
-        })
-        .eq('id', user.id)
+      // Store birth data in sessionStorage for the computing step
+      // This will be saved to the calculations table during computation
+      sessionStorage.setItem('onboarding_birth_data', JSON.stringify({
+        date: formData.date,
+        time: formData.timeUnknown ? 'unknown' : formData.time,
+        timeUnknown: formData.timeUnknown,
+        location: formData.location,
+      }))
 
-      if (error) throw error
+      console.log('Birth data saved to sessionStorage:', {
+        date: formData.date,
+        time: formData.timeUnknown ? 'unknown' : formData.time,
+        location: formData.location,
+      })
 
       // Navigate to computing screen
       router.push('/onboarding/computing')
     } catch (error) {
       console.error('Error saving birth data:', error)
-      alert('Failed to save birth data. Please try again.')
+      alert('Failed to process birth data. Please try again.')
     } finally {
       setLoading(false)
     }
+  }
+
+  if (checking) {
+    return (
+      <div className='min-h-screen flex items-center justify-center bg-gradient-to-br from-[#0A0118] via-[#1a0b2e] to-[#0A0118]'>
+        <Loader2 className='h-8 w-8 animate-spin text-purple-500' />
+      </div>
+    )
   }
 
   return (

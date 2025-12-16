@@ -6,7 +6,7 @@ interface ECMResultsProps {
   baziResult: BaziResult;
 }
 
-export function ECMResults({ baziResult }: ECMResultsProps) {
+export function ECMResults({ baziResult }: Readonly<ECMResultsProps>) {
   const [ecmResult, setEcmResult] = useState<ECMAnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,7 +40,7 @@ export function ECMResults({ baziResult }: ECMResultsProps) {
       <div className='mb-6 p-4 bg-yellow-900/20 border-2 border-yellow-500/50 rounded-lg'>
         <h3 className='text-sm font-bold text-yellow-400 mb-2'>🔬 DEBUG INFO</h3>
         <div className='text-xs text-yellow-200 space-y-1 font-mono'>
-          <div>Day Pillar: {ecmResult.dayStemChar}{ecmResult.dayBranchChar} ({ecmResult.dayStemChar.charCodeAt(0)}, {ecmResult.dayBranchChar.charCodeAt(0)})</div>
+          <div>Day Pillar: {ecmResult.dayStemChar}{ecmResult.dayBranchChar} ({ecmResult.dayStemChar.codePointAt(0)}, {ecmResult.dayBranchChar.codePointAt(0)})</div>
           <div>Stem Element: {ecmResult.dayStemElement}</div>
           <div>Branch Element: {ecmResult.dayBranchElement}</div>
           <div>ECM Type Result: <span className='text-yellow-400 font-bold'>{ecmResult.ecmType}</span></div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkle } from "@phosphor-icons/react";
+import { Sparkles } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 interface Star {
@@ -82,7 +82,7 @@ export function StarField() {
         // Apply mouse interaction
         const dx = star.baseX - mousePos.current.x;
         const dy = star.baseY - mousePos.current.y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
+        const distance = Math.hypot(dx, dy);
         const maxDistance = 25;
 
         let finalX = star.baseX;
@@ -120,17 +120,17 @@ export function StarField() {
       };
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
+    globalThis.addEventListener('mousemove', handleMouseMove);
 
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
+      globalThis.removeEventListener('mousemove', handleMouseMove);
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
       }
       // Clean up star elements
       starsRef.current.forEach(star => {
-        if (star.element && star.element.parentNode) {
-          star.element.parentNode.removeChild(star.element);
+        if (star.element?.parentNode) {
+          star.element.remove();
         }
       });
       starsRef.current = [];
@@ -143,21 +143,21 @@ export function StarField() {
       <div className="absolute top-[20%] right-[15%] animate-pulse-glow">
         <div className="relative">
           <div className="absolute inset-0 bg-[#22d3ee]/20 rounded-full blur-xl" />
-          <Sparkle size={24} weight="fill" className="relative text-[#22d3ee]/40" />
+          <Sparkles size={24} className="relative text-[#22d3ee]/40" />
         </div>
       </div>
       
       <div className="absolute top-[60%] left-[25%] animate-pulse-glow" style={{ animationDelay: '1s' }}>
         <div className="relative">
           <div className="absolute inset-0 bg-[#9F7AEA]/20 rounded-full blur-xl" />
-          <Sparkle size={20} weight="fill" className="relative text-[#9F7AEA]/40" />
+          <Sparkles size={20} className="relative text-[#9F7AEA]/40" />
         </div>
       </div>
       
       <div className="absolute top-[40%] right-[35%] animate-pulse-glow" style={{ animationDelay: '0.5s' }}>
         <div className="relative">
           <div className="absolute inset-0 bg-[#FCD34D]/15 rounded-full blur-lg" />
-          <Sparkle size={18} weight="fill" className="relative text-[#FCD34D]/35" />
+          <Sparkles size={18} className="relative text-[#FCD34D]/35" />
         </div>
       </div>
     </div>

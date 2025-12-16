@@ -15,8 +15,8 @@
  * 3. New lib/ecmLookupTable.ts will be generated automatically
  */
 
-import * as fs from 'fs';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 
 interface CSVRow {
   Stem_Polarity: string;
@@ -272,11 +272,11 @@ function validateRows(rows: CSVRow[]): boolean {
   }
   
   // Check required fields
-  const validECMTypes = ['Gastrotonia', 'Pancreotonia', 'Cholecystonia', 'Hepatonia', 
-                         'Colonotonia', 'Pulmonotonia', 'Vesicotonia', 'Renotonia'];
+  const validECMTypes = new Set(['Gastrotonia', 'Pancreotonia', 'Cholecystonia', 'Hepatonia', 
+                         'Colonotonia', 'Pulmonotonia', 'Vesicotonia', 'Renotonia']);
   
   for (const row of rows) {
-    if (!validECMTypes.includes(row.ECM_Type)) {
+    if (!validECMTypes.has(row.ECM_Type)) {
       console.error(`❌ Invalid ECM_Type: ${row.ECM_Type} for ${row.Stem_Char}${row.Branch_Char}`);
       return false;
     }

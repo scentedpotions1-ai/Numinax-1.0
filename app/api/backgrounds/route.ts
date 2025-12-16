@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 
 export async function GET() {
   try {
@@ -15,11 +15,11 @@ export async function GET() {
     const files = fs.readdirSync(bgsDirectory);
     
     // Filter only image files (jpg, jpeg, png, webp, gif)
-    const imageExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+    const imageExtensions = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
     const backgrounds = files
       .filter(file => {
         const ext = path.extname(file).toLowerCase();
-        return imageExtensions.includes(ext);
+        return imageExtensions.has(ext);
       })
       .map(file => `/bgs/${file}`);
 
