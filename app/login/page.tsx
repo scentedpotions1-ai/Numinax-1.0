@@ -126,7 +126,15 @@ export default function LoginPage() {
 
               {!useMagicLink && (
                 <div className='space-y-2'>
-                  <Label htmlFor='password'>Password</Label>
+                  <div className='flex items-center justify-between'>
+                    <Label htmlFor='password'>Password</Label>
+                    <Link
+                      href='/forgot-password'
+                      className='text-xs text-purple-600 hover:text-purple-500 hover:underline'
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
                   <Input
                     id='password'
                     name='password'
