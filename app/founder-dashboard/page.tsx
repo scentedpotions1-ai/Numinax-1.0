@@ -44,7 +44,7 @@ export default function FounderDashboardPage() {
         .select('*', { count: 'exact', head: true })
 
       const { count: clientsCount } = await supabase
-        .from('clients')
+        .from('subjects')
         .select('*', { count: 'exact', head: true })
 
       const { count: reportsCount } = await supabase

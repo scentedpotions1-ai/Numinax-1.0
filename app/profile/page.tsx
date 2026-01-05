@@ -46,8 +46,16 @@ export default function ProfilePage() {
       if (user) {
         setUser(user)
         
-        // Load profile
-        let profileData = await getCurrentProfile(supabase)
+        // Load profile directly from database first
+        const { data: dbProfile, error: dbError } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .single()
+        
+        console.log('Loaded profile from database:', { profile: dbProfile, error: dbError })
+        
+        let profileData = dbProfile
         
         // If profile doesn't exist, create it
         if (!profileData) {
@@ -75,6 +83,8 @@ export default function ProfilePage() {
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
         })
+
+        console.log('Profile state set with avatar_url:', profileData?.avatar_url)
 
         // Load contact info
         const [emailData, phoneData, addressData] = await Promise.all([
@@ -179,40 +189,37 @@ export default function ProfilePage() {
 
       console.log('Public URL:', publicUrl)
 
-      // Use RPC function to update avatar bypassing RLS policies
-      console.log('Calling update_user_avatar RPC with:', { p_user_id: profile.id, p_avatar_url: publicUrl })
+      // Update avatar_url in profiles table directly
+      console.log('Updating profile avatar_url with:', { id: profile.id, avatar_url: publicUrl })
       
-      const { data: rpcData, error: updateError } = await supabase.rpc('update_user_avatar', {
-        p_user_id: profile.id,
-        p_avatar_url: publicUrl
-      })
+      const { data: updateData, error: updateError } = await supabase
+        .from('profiles')
+        .update({ 
+          avatar_url: publicUrl,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', profile.id)
+        .select()
+        .single()
 
-      console.log('RPC response:', { data: rpcData, error: updateError })
+      console.log('Update response:', { data: updateData, error: updateError })
 
       if (updateError) {
         console.error('Avatar update error:', updateError)
         console.error('Error code:', updateError.code)
         console.error('Error message:', updateError.message)
+        console.error('Error details:', updateError.details)
+        console.error('Error hint:', updateError.hint)
         
         setMessage({ 
           type: 'error', 
-          text: `Failed to update avatar: ${updateError.message || 'Please contact support'}` 
+          text: `Failed to update avatar: ${updateError.message || 'Please check database permissions'}` 
         })
         setUploading(false)
         return
       }
 
-      // Verify the update by fetching the profile
-      console.log('Verifying profile update...')
-      const { data: verifyProfile, error: verifyError } = await supabase
-        .from('profiles')
-        .select('avatar_url')
-        .eq('id', profile.id)
-        .single()
-      
-      console.log('Profile verification:', { avatar_url: verifyProfile?.avatar_url, error: verifyError })
-
-      console.log('Profile avatar updated successfully via RPC')
+      console.log('Profile avatar updated successfully in database')
       
       // Update local state
       setProfile({ ...profile, avatar_url: publicUrl })

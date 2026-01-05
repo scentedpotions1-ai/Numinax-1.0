@@ -25,37 +25,12 @@ export default function BirthDataPage() {
   const router = useRouter()
   const supabase = createClient()
   const [loading, setLoading] = useState(false)
-  const [checking, setChecking] = useState(true)
   const [formData, setFormData] = useState({
     date: '',
     time: '',
     timeUnknown: false,
     location: '',
   })
-
-  // Check authentication on mount
-  useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const { data: { user }, error } = await supabase.auth.getUser()
-        
-        if (error || !user) {
-          console.log('Not authenticated, redirecting to login')
-          router.push('/login')
-          return
-        }
-        
-        console.log('User authenticated:', user.email)
-      } catch (error) {
-        console.error('Auth check error:', error)
-        router.push('/login')
-      } finally {
-        setChecking(false)
-      }
-    }
-
-    checkAuth()
-  }, [router, supabase])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -73,13 +48,6 @@ export default function BirthDataPage() {
     setLoading(true)
 
     try {
-      const { data: { user } } = await supabase.auth.getUser()
-      
-      if (!user) {
-        router.push('/login')
-        return
-      }
-
       // Store birth data in sessionStorage for the computing step
       // This will be saved to the calculations table during computation
       sessionStorage.setItem('onboarding_birth_data', JSON.stringify({
@@ -103,14 +71,6 @@ export default function BirthDataPage() {
     } finally {
       setLoading(false)
     }
-  }
-
-  if (checking) {
-    return (
-      <div className='min-h-screen flex items-center justify-center bg-gradient-to-br from-[#0A0118] via-[#1a0b2e] to-[#0A0118]'>
-        <Loader2 className='h-8 w-8 animate-spin text-purple-500' />
-      </div>
-    )
   }
 
   return (
@@ -181,7 +141,7 @@ export default function BirthDataPage() {
 
             <div className='space-y-2'>
               <Label htmlFor='location' className='text-gray-300'>
-                City, Country
+                Place of Birth
               </Label>
               <Input
                 id='location'
@@ -194,6 +154,12 @@ export default function BirthDataPage() {
               />
             </div>
 
+            {/* Microcopy under inputs */}
+            <p className='text-sm text-gray-400 text-center pt-2'>
+              Used only to map your constitutional imprint.<br />
+              No predictions. No diagnoses.
+            </p>
+
             <Button
               type='submit'
               disabled={loading}
@@ -205,9 +171,14 @@ export default function BirthDataPage() {
                   Processing...
                 </>
               ) : (
-                'Calculate My Genotype'
+                'Reveal My Blueprint'
               )}
             </Button>
+
+            {/* Microcopy below CTA */}
+            <p className='text-xs text-gray-500 text-center'>
+              You can stop or return at any time.
+            </p>
           </form>
         </div>
       </Card>

@@ -39,19 +39,21 @@ export interface ClinicMember {
   joined_at: string
 }
 
-export interface Client {
+export interface Subject {
   id: string
-  profile_id: string | null
+  owner_profile_id: string | null
   clinic_id: string | null
   created_by: string
   full_name: string
   birth_date: string
   birth_time: string | null
   birth_place: string
-  shared_with: string[]
   created_at: string
   is_active: boolean
 }
+
+// Legacy type alias for backwards compatibility
+export type Client = Subject
 
 export interface ConstitutionRule {
   id: string
@@ -66,7 +68,7 @@ export interface ConstitutionRule {
 
 export interface ConstitutionalChart {
   id: string
-  client_id: string
+  subject_id: string
   created_by: string
   clinic_id: string | null
   genotype_id: string
@@ -268,21 +270,29 @@ export async function getMyClients(supabase?: SupabaseClient) {
 
   const myClinic = await getUserClinic(client)
 
-  // Build query to get clients created by me, in my clinic, or shared with me
-  const { data: clients } = await client
-    .from('clients')
-    .select('*, constitutional_charts(*)')
-    .or(`created_by.eq.${user.id},clinic_id.eq.${myClinic?.id || 'null'},shared_with.cs.{${user.id}}`)
+  // Build query to get subjects created by me, in my clinic, or I have access to
+  const { data: subjects } = await client
+    .from('subjects')
+    .select(`
+      *,
+      constitutional_charts(*),
+      subject_access!subject_access_subject_id_fkey(
+        manager_profile_id,
+        relationship_type,
+        is_active
+      )
+    `)
+    .or(`created_by.eq.${user.id},clinic_id.eq.${myClinic?.id || 'null'},owner_profile_id.eq.${user.id}`)
     .order('created_at', { ascending: false })
 
-  return clients || []
+  return subjects || []
 }
 
 export async function getClient(clientId: string, supabase?: SupabaseClient) {
   const client = supabase || createBrowserClient()
 
   const { data, error } = await client
-    .from('clients')
+    .from('subjects')
     .select('*, constitutional_charts(*)')
     .eq('id', clientId)
     .single()
@@ -296,7 +306,7 @@ export async function createNewClient(clientData: {
   birth_date: string
   birth_time?: string
   birth_place: string
-  profile_id?: string
+  owner_profile_id?: string
   clinic_id?: string
 }, supabase?: SupabaseClient) {
   const client = supabase || createBrowserClient()
@@ -306,7 +316,7 @@ export async function createNewClient(clientData: {
   const myClinic = await getUserClinic(client)
 
   const { data, error } = await client
-    .from('clients')
+    .from('subjects')
     .insert({
       ...clientData,
       created_by: user.id,
@@ -316,36 +326,40 @@ export async function createNewClient(clientData: {
     .single()
 
   if (error) throw error
-  return data as Client
+  return data as Subject
 }
 
 export async function shareClientWithPractitioner(
-  clientId: string, 
+  subjectId: string, 
   practitionerId: string,
+  relationshipType: 'practitioner' | 'parent' | 'clinic_admin' = 'practitioner',
   supabase?: SupabaseClient
 ) {
   const client = supabase || createBrowserClient()
 
-  // Get current shared_with array
-  const { data: currentClient } = await client
-    .from('clients')
-    .select('shared_with')
-    .eq('id', clientId)
-    .single()
+  // Check if access already exists
+  const { data: existing } = await client
+    .from('subject_access')
+    .select('id')
+    .eq('subject_id', subjectId)
+    .eq('manager_profile_id', practitionerId)
+    .eq('relationship_type', relationshipType)
+    .maybeSingle()
 
-  if (!currentClient) throw new Error('Client not found')
-
-  const sharedWith = currentClient.shared_with || []
-  if (sharedWith.includes(practitionerId)) {
-    return // Already shared
+  if (existing) {
+    return existing // Already has access
   }
 
+  // Create new access grant
   const { data, error } = await client
-    .from('clients')
-    .update({
-      shared_with: [...sharedWith, practitionerId]
+    .from('subject_access')
+    .insert({
+      subject_id: subjectId,
+      manager_profile_id: practitionerId,
+      relationship_type: relationshipType,
+      access_scope: relationshipType === 'parent' ? 'dependent_dashboard' : 'practitioner_dashboard',
+      consent: 'granted'
     })
-    .eq('id', clientId)
     .select()
     .single()
 
@@ -382,7 +396,7 @@ export async function getAllConstitutionRules(supabase?: SupabaseClient) {
 }
 
 export async function createConstitutionalChart(chartData: {
-  client_id: string
+  subject_id: string
   genotype_id: string
   chart_data: any
   clinic_id?: string
@@ -413,7 +427,7 @@ export async function getClientCharts(clientId: string, supabase?: SupabaseClien
   const { data: charts } = await client
     .from('constitutional_charts')
     .select('*')
-    .eq('client_id', clientId)
+    .eq('subject_id', clientId)
     .order('created_at', { ascending: false })
 
   return charts || []

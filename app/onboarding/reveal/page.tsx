@@ -13,6 +13,7 @@ export default function RevealPage() {
   const supabase = createClient()
   const [loading, setLoading] = useState(true)
   const [ecmResult, setEcmResult] = useState<any>(null)
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
 
   useEffect(() => {
     const fetchGenotype = async () => {
@@ -20,51 +21,61 @@ export default function RevealPage() {
         console.log('=== REVEAL PAGE: Fetching ECM Result ===')
         const { data: { user } } = await supabase.auth.getUser()
         
-        if (!user) {
-          console.log('❌ No user found')
-          router.push('/login')
-          return
-        }
-        console.log('✓ User:', user.email)
+        if (user) {
+          // Authenticated user - fetch from database
+          console.log('✓ User:', user.email)
+          setIsAuthenticated(true)
 
-        // Fetch client record and latest chart for this user
-        const { data: client, error: clientError } = await supabase
-          .from('clients')
-          .select(`
-            id,
-            ecm_type,
-            ecm_nuances,
-            constitutional_charts (
+          const { data: client, error: clientError } = await supabase
+            .from('subjects')
+            .select(`
               id,
-              genotype_id,
-              chart_data,
-              created_at
-            )
-          `)
-          .eq('profile_id', user.id)
-          .eq('is_active', true)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .single()
+              ecm_type,
+              ecm_nuances,
+              constitutional_charts (
+                id,
+                genotype_id,
+                chart_data,
+                created_at
+              )
+            `)
+            .eq('owner_profile_id', user.id)
+            .eq('is_active', true)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .single()
 
-        if (clientError) {
-          console.error('❌ Database error:', clientError)
-          throw clientError
-        }
+          if (clientError) {
+            console.error('❌ Database error:', clientError)
+            throw clientError
+          }
 
-        console.log('✓ Client data retrieved:', client)
-        
-        // Get ECM result from latest chart
-        const latestChart = client.constitutional_charts?.[0]
-        const ecmData = latestChart?.chart_data?.ecm || {
-          type: client.ecm_type,
-          nuances: client.ecm_nuances,
+          console.log('✓ Client data retrieved:', client)
+          
+          const latestChart = client.constitutional_charts?.[0]
+          const ecmData = latestChart?.chart_data?.ecm || {
+            type: client.ecm_type,
+            nuances: client.ecm_nuances,
+          }
+          
+          console.log('✓ ECM Result from database:', ecmData)
+          setEcmResult(ecmData)
+        } else {
+          // Free/anonymous user - fetch from sessionStorage
+          console.log('⚠️ No user found, checking sessionStorage')
+          setIsAuthenticated(false)
+          
+          const freeResultStr = sessionStorage.getItem('free_ecm_result')
+          if (!freeResultStr) {
+            console.log('❌ No free result found, redirecting')
+            router.push('/onboarding/birth-data')
+            return
+          }
+
+          const freeResult = JSON.parse(freeResultStr)
+          console.log('✓ Free ECM Result from session:', freeResult)
+          setEcmResult({ type: freeResult.ecmType, dominantElement: freeResult.dominantElement })
         }
-        
-        console.log('✓ ECM Result from database:', ecmData)
-        console.log('✓ ECM Type:', ecmData.type)
-        
-        setEcmResult(ecmData)
       } catch (error) {
         console.error('❌ Error fetching genotype:', error)
         router.push('/onboarding/birth-data')
@@ -84,8 +95,8 @@ export default function RevealPage() {
     )
   }
 
-  const selectedType = ecmResult?.type || 'Unknown'
-  const summary = `Your constitutional analysis shows ${ecmResult?.type || 'an Unknown'} constitution with ${ecmResult?.baseElement || 'balanced'} elemental dominance.`
+  const constitutionType = ecmResult?.type || 'Unknown'
+  const dominantElement = ecmResult?.dominantElement || 'balanced'
 
   return (
     <div className='relative min-h-screen flex items-center justify-center px-4 overflow-hidden'>
@@ -98,53 +109,88 @@ export default function RevealPage() {
           {/* Header */}
           <div className='text-center space-y-4'>
             <h1 className='text-2xl font-["Playfair_Display"] font-bold text-[#FAFAFA]'>
-              Your Fixed Constitutional Genotype
+              Your Constitution
             </h1>
 
-            {/* Large Badge */}
+            {/* Constitution Badge */}
             <div className='inline-block'>
-              <Badge className='px-6 py-3 text-lg font-semibold border-2 border-[#FCD34D] bg-gradient-to-r from-purple-900/50 to-cyan-900/50 text-[#FCD34D]'>
-                {selectedType.toUpperCase()}
+              <Badge className='px-6 py-3 text-xl font-semibold border-2 border-[#FCD34D] bg-gradient-to-r from-purple-900/50 to-cyan-900/50 text-[#FCD34D]'>
+                {constitutionType.toUpperCase()}
               </Badge>
             </div>
-          </div>
 
-          {/* Disclaimer */}
-          <div className='bg-cyan-950/20 border border-cyan-500/30 rounded-lg p-4'>
-            <p className='text-cyan-300 font-semibold text-center text-sm'>
-              This is not astrology.
+            <p className='text-gray-300 leading-relaxed max-w-xl mx-auto'>
+              A {dominantElement}-centered constitutional pattern that influences how your body processes food, stress, and energy.
             </p>
           </div>
 
-          {/* Clinical Explanation */}
-          <div className='bg-purple-950/30 border border-purple-500/20 rounded-lg p-6 space-y-4'>
-            <p className='text-gray-300 leading-relaxed text-center'>
-              This is the original blueprint of your physiology — the same patterns that Tibetan, Ayurvedic, and Korean Eight-Constitution physicians spent decades learning to feel in the pulse.
-            </p>
-            <p className='text-gray-400 text-sm text-center italic'>
-              We simply bypass the 20-year apprenticeship.
-            </p>
-          </div>
-
-          {/* Clinical Summary */}
-          <div className='bg-gradient-to-br from-purple-900/30 to-cyan-900/30 border border-purple-500/20 rounded-lg p-6'>
-            <p className='text-gray-200 leading-relaxed text-center'>
-              {summary}
+          {/* Subtype Section */}
+          <div className='bg-purple-950/30 border border-purple-500/20 rounded-lg p-6'>
+            <h2 className='text-lg font-semibold text-[#FCD34D] mb-2'>Your Subtype</h2>
+            <p className='text-gray-200 text-base'>{constitutionType}</p>
+            <p className='text-gray-400 text-sm mt-2 italic'>
+              This adds nuance—not labels.
             </p>
           </div>
 
-          {/* Enter Dashboard Button */}
-          <Button
-            onClick={() => router.push('/dashboard')}
-            className='w-full h-14 bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white font-semibold text-lg'
-          >
-            Enter My Dashboard
-          </Button>
+          {/* Reflective Insight */}
+          <div className='bg-gradient-to-br from-purple-900/20 to-cyan-900/20 border border-purple-500/20 rounded-lg p-6'>
+            <p className='text-gray-200 leading-relaxed'>
+              People with this configuration often notice patterns around energy, digestion, or stress that don't match general advice.
+            </p>
+            <p className='text-gray-200 leading-relaxed mt-3'>
+              These tendencies aren't flaws—they're signals.
+            </p>
+          </div>
 
-          {/* Info */}
-          <p className='text-center text-sm text-gray-500'>
-            Your personalized health protocol is ready
-          </p>
+          {/* CTAs */}
+          <div className='space-y-4'>
+            {!isAuthenticated && (
+              <>
+                <Button
+                  onClick={() => router.push('/pricing')}
+                  className='w-full h-14 bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white font-semibold text-lg'
+                >
+                  Unlock Deeper Insight
+                </Button>
+
+                <Button
+                  onClick={() => {
+                    // Store that user has seen free results
+                    sessionStorage.setItem('has_viewed_free_results', 'true')
+                    router.push('/signup')
+                  }}
+                  variant='outline'
+                  className='w-full h-14 border-2 border-purple-500/30 hover:bg-purple-500/10 text-gray-200 font-medium text-lg'
+                >
+                  Continue for Now
+                </Button>
+
+                <p className='text-center text-sm text-gray-500 pt-2'>
+                  No pressure. Many people sit with this first.
+                </p>
+              </>
+            )}
+
+            {isAuthenticated && (
+              <>
+                <Button
+                  onClick={() => router.push('/pricing')}
+                  className='w-full h-14 bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white font-semibold text-lg'
+                >
+                  Unlock Full Blueprint
+                </Button>
+
+                <Button
+                  onClick={() => router.push('/dashboard')}
+                  variant='outline'
+                  className='w-full h-14 border-2 border-purple-500/30 hover:bg-purple-500/10 text-gray-200 font-medium text-lg'
+                >
+                  Go to Dashboard
+                </Button>
+              </>
+            )}
+          </div>
         </div>
       </Card>
     </div>

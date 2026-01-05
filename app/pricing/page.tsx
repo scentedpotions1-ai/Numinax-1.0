@@ -74,60 +74,40 @@ export default function PricingPage() {
     <div className='relative min-h-screen py-12 px-6 overflow-hidden'>
       <div className='max-w-7xl mx-auto relative z-10'>
         {/* Hero Section */}
-        <div className='text-center mb-16'>
-          <Badge 
-            variant="outline" 
-            className='mb-6 px-4 py-2 text-sm border-[#22d3ee]/30 bg-[#22d3ee]/5 text-[#22d3ee] hover:bg-[#22d3ee]/10 transition-colors'
-          >
-            <Crown className='mr-2 h-4 w-4' />
-            Two Clear Paths
-          </Badge>
-          <h1 className='text-5xl md:text-7xl font-["Playfair_Display"] font-bold mb-6 bg-gradient-to-r from-[#FCD34D] via-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent'>
-            Choose Your Path
+        <div className='text-center mb-16 space-y-6'>
+          <h1 className='text-4xl md:text-6xl font-["Playfair_Display"] font-bold mb-6 bg-gradient-to-r from-[#FCD34D] via-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent'>
+            Go deeper—at your own pace
           </h1>
-          <p className='text-xl md:text-2xl text-foreground/70 max-w-3xl mx-auto'>
-            Numinax launches with two ways to join — for individuals and for practitioners.
-          </p>
-        </div>
-
-        {/* Billing Toggle */}
-        <div className='flex justify-center mb-12'>
-          <div className='bg-card/40 backdrop-blur-md border border-[#22d3ee]/30 rounded-full p-1 inline-flex'>
-            <button
-              onClick={() => setBillingInterval('monthly')}
-              className={`px-6 py-2 rounded-full transition-all ${
-                billingInterval === 'monthly'
-                  ? 'bg-[#22d3ee] text-[#0B0E1A] font-semibold'
-                  : 'text-foreground/70 hover:text-foreground'
-              }`}
-            >
-              Monthly
-            </button>
-            <button
-              onClick={() => setBillingInterval('yearly')}
-              className={`px-6 py-2 rounded-full transition-all ${
-                billingInterval === 'yearly'
-                  ? 'bg-[#22d3ee] text-[#0B0E1A] font-semibold'
-                  : 'text-foreground/70 hover:text-foreground'
-              }`}
-            >
-              Yearly <span className='ml-1 text-[#FCD34D]'>Save 17%</span>
-            </button>
+          
+          <div className='max-w-2xl mx-auto space-y-6'>
+            <p className='text-lg text-foreground/80'>
+              Your constitution influences:
+            </p>
+            <ul className='text-base text-foreground/70 space-y-2 text-left max-w-lg mx-auto'>
+              <li>• how food affects your mood</li>
+              <li>• how stress accumulates</li>
+              <li>• how you recover</li>
+              <li>• how you relate and rest</li>
+            </ul>
+            
+            <div className='pt-4 space-y-3'>
+              <p className='text-lg font-semibold text-foreground/90'>Membership gives you:</p>
+              <ul className='text-base text-foreground/70 space-y-2 text-left max-w-lg mx-auto'>
+                <li>• your full constitutional blueprint</li>
+                <li>• monthly personalized insights</li>
+                <li>• practical guidance across food, movement, and lifestyle</li>
+                <li>• access to constitution-based insight pools</li>
+                <li>• ongoing refinement as the system evolves</li>
+              </ul>
+            </div>
           </div>
         </div>
 
         {/* Personal Membership Section */}
         <div className='mb-20'>
-          <div className='text-center mb-10'>
-            <h2 className='text-4xl font-bold mb-4 bg-gradient-to-r from-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent'>
-              Personal Membership
-            </h2>
-            <p className='text-lg text-foreground/70'>For individuals seeking personal transformation</p>
-          </div>
-
-          <div className='grid md:grid-cols-3 gap-8'>
-            {PERSONAL_PLANS.map((plan) => {
-              const displayPrice = billingInterval === 'yearly' ? plan.priceYearly : plan.price;
+          <div className='grid md:grid-cols-2 gap-8 max-w-4xl mx-auto'>
+            {PERSONAL_PLANS.slice(0, 2).map((plan) => {
+              const displayPrice = plan.priceYearly || plan.price;
               const isFounders = plan.id === 'founders';
               
               return (
@@ -175,14 +155,7 @@ export default function PricingPage() {
                     )}
                     <div className='mt-4'>
                       <span className='text-5xl font-bold text-foreground'>${displayPrice}</span>
-                      <span className='text-muted-foreground text-lg'>
-                        /{billingInterval === 'yearly' ? 'year' : 'month'}
-                      </span>
-                      {billingInterval === 'yearly' && (
-                        <div className='text-sm text-[#22d3ee] mt-1'>
-                          ${Math.round((plan.priceYearly! / 12) * 100) / 100}/mo billed annually
-                        </div>
-                      )}
+                      <span className='text-muted-foreground text-lg'> / year</span>
                     </div>
                   </CardHeader>
                   <CardContent>
@@ -202,9 +175,12 @@ export default function PricingPage() {
                           Loading...
                         </>
                       ) : (
-                        <>{isFounders ? 'Claim Your Founder Spot →' : 'Get Started →'}</>
+                        <>{isFounders ? 'Become a Member' : 'Become a Member'}</>
                       )}
                     </Button>
+                    <p className='text-xs text-center text-muted-foreground mb-4'>
+                      You can cancel anytime. No lock-in.
+                    </p>
                     <ul className='space-y-3'>
                       {plan.features.map((feature) => (
                         <li key={feature} className='flex items-start gap-2'>

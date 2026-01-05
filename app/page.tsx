@@ -28,18 +28,26 @@ export default async function Home() {
           </h1>
 
           <p className="text-3xl md:text-4xl font-light text-foreground/90 tracking-wide mt-6">
-            Your natal chart is your true genome
+            Your body has a blueprint.
           </p>
 
-          <p className="text-lg md:text-xl text-foreground/70 max-w-3xl mx-auto leading-relaxed mt-4">
-            Numinax decodes the fixed elemental blueprint you were born with — then delivers the exact foods, movement, supplements, meditations, and daily rituals that amplify your vitality and extend your healthy lifespan.
+          <p className="text-xl md:text-2xl text-foreground/80 max-w-3xl mx-auto leading-relaxed mt-4">
+            Numinax helps you understand it.
           </p>
 
-          <div className="flex items-center justify-center gap-4 pt-4">
+          <p className="text-lg md:text-xl text-foreground/70 max-w-3xl mx-auto leading-relaxed mt-6">
+            A personalized system that reveals how your biology, mind, and energy are wired—so you can make better choices without guesswork.
+          </p>
+
+          <p className="text-base text-foreground/60 max-w-2xl mx-auto mt-4 italic">
+            Not a diet. Not a diagnosis.
+          </p>
+
+          <div className="flex flex-col items-center justify-center gap-4 pt-6">
             {user ? (
               <Button 
                 size="lg"
-                className="bg-[#FCD34D] text-[#0B0E1A] hover:bg-[#FCD34D]/90"
+                className="bg-[#FCD34D] text-[#0B0E1A] hover:bg-[#FCD34D]/90 text-lg px-8 py-6"
                 asChild
               >
                 <Link href="/dashboard">
@@ -51,22 +59,16 @@ export default async function Home() {
               <>
                 <Button 
                   size="lg"
-                  className="bg-[#FCD34D] text-[#0B0E1A] hover:bg-[#FCD34D]/90"
+                  className="bg-[#FCD34D] text-[#0B0E1A] hover:bg-[#FCD34D]/90 text-lg px-8 py-6"
                   asChild
                 >
-                  <Link href="/login">
-                    <Rocket className="mr-2 h-5 w-5" />
-                    Go to Calculator
+                  <Link href="/onboarding/birth-data">
+                    Discover Your Blueprint
                   </Link>
                 </Button>
-                <Button 
-                  variant="ghost" 
-                  size="lg"
-                  className="border border-[#22d3ee]/30 hover:bg-[#22d3ee]/10 text-[#22d3ee]"
-                  asChild
-                >
-                  <Link href="/pricing">View Pricing</Link>
-                </Button>
+                <p className="text-sm text-foreground/60 max-w-md text-center">
+                  You can explore this without creating an account.
+                </p>
               </>
             )}
           </div>

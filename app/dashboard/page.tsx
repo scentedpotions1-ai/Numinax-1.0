@@ -182,9 +182,9 @@ export default async function DashboardPage() {
     .eq('id', user.id)
     .single()
 
-  // Check if user has completed onboarding by looking for their client record with ECM type
+  // Check if user has completed onboarding by looking for their subject record with ECM type
   const { data: clientData } = await supabase
-    .from('clients')
+    .from('subjects')
     .select(`
       id,
       ecm_type,
@@ -193,7 +193,7 @@ export default async function DashboardPage() {
         genotype_id
       )
     `)
-    .eq('profile_id', user.id)
+    .eq('owner_profile_id', user.id)
     .eq('is_active', true)
     .order('created_at', { ascending: false })
     .limit(1)
@@ -221,22 +221,39 @@ export default async function DashboardPage() {
         {genotype === 'Not yet calculated' ? (
           <OnboardingPrompt />
         ) : (
-          <div className='mb-6 flex items-center justify-between bg-gradient-to-r from-purple-900/30 to-cyan-900/30 border border-purple-500/20 rounded-lg p-4'>
-            <div className='flex items-center space-x-4'>
-              <Badge className='px-4 py-2 border-2 border-[#FCD34D] bg-gradient-to-r from-purple-900/50 to-cyan-900/50 text-[#FCD34D] text-base font-medium'>
-                {genotype.toUpperCase()}
-              </Badge>
-              <div>
-                <p className='text-sm text-gray-400'>Your Constitutional Genotype</p>
-                <p className='text-xs text-gray-500'>Calculated from your birth data</p>
+          <>
+            {/* First-time paid user welcome - can be controlled by a profile flag */}
+            {profile?.full_name && (
+              <Card className='mb-6 bg-gradient-to-r from-purple-900/40 to-cyan-900/40 border-purple-500/30'>
+                <CardHeader>
+                  <CardTitle className='text-xl text-[#FAFAFA]'>
+                    Your blueprint is now fully available.
+                  </CardTitle>
+                  <CardDescription className='text-gray-300 text-base leading-relaxed'>
+                    You don't need to apply everything at once.<br />
+                    This system works best when you return to it slowly.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            )}
+
+            <div className='mb-6 flex items-center justify-between bg-gradient-to-r from-purple-900/30 to-cyan-900/30 border border-purple-500/20 rounded-lg p-4'>
+              <div className='flex items-center space-x-4'>
+                <Badge className='px-4 py-2 border-2 border-[#FCD34D] bg-gradient-to-r from-purple-900/50 to-cyan-900/50 text-[#FCD34D] text-base font-medium'>
+                  {genotype.toUpperCase()}
+                </Badge>
+                <div>
+                  <p className='text-sm text-gray-400'>Your Constitutional Genotype</p>
+                  <p className='text-xs text-gray-500'>Calculated from your birth data</p>
+                </div>
               </div>
+              <Button asChild variant='outline' size='sm' className='border-purple-500/30 hover:border-purple-500/50'>
+                <Link href='/onboarding/birth-data'>
+                  Recalculate
+                </Link>
+              </Button>
             </div>
-            <Button asChild variant='outline' size='sm' className='border-purple-500/30 hover:border-purple-500/50'>
-              <Link href='/onboarding/birth-data'>
-                Recalculate
-              </Link>
-            </Button>
-          </div>
+          </>
         )}
 
         {/* 14 Dashboard Cards */}

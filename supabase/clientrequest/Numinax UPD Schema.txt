@@ -1,0 +1,307 @@
+Absolutely. Below is an **updated, Supabase-ready schema spec** that **salvages your existing schema** and upgrades it to the cleaner model we designed: **User (profiles) ↔ Subject (report target) ↔ Access Relationship (manager permissions)**—while keeping **clinics**, **roles**, **logs**, and your **rules engine** intact. 
+
+I’m giving this as an **incremental migration** you can apply safely (no big-bang rewrite).
+
+---
+
+## What changes (high level)
+
+### Keep (no structural change)
+
+* `profiles`, `profile_roles`, `role_permissions`
+* `clinics`, `clinic_members`
+* `constitution_rules`
+* `ai_query_log`, `audit_log`
+* contact tables
+
+### Refactor
+
+* `clients` → becomes **subjects** (the “person a report is generated for”)
+* remove `shared_with uuid[]` and replace with a proper join table
+
+### Add
+
+* `subject_access` (relationship table for parent/practitioner/clinic-admin access)
+* optional enums to prevent string drift
+
+### Update
+
+* `constitutional_charts.client_id` → `subject_id` and FK points to subjects
+
+---
+
+# 1) Enums (recommended for integrity)
+
+```sql
+do $$ begin
+  create type public.subject_relationship_type as enum (
+    'parent',
+    'practitioner',
+    'clinic_admin',
+    'assistant',
+    'caregiver',
+    'other'
+  );
+exception when duplicate_object then null;
+end $$;
+
+do $$ begin
+  create type public.subject_access_scope as enum (
+    'dependent_dashboard',
+    'practitioner_dashboard',
+    'read_only'
+  );
+exception when duplicate_object then null;
+end $$;
+
+do $$ begin
+  create type public.consent_status as enum (
+    'not_required',
+    'pending',
+    'granted',
+    'revoked'
+  );
+exception when duplicate_object then null;
+end $$;
+```
+
+---
+
+# 2) Convert `clients` into `subjects`
+
+### 2.1 Rename table
+
+```sql
+alter table public.clients rename to subjects;
+```
+
+### 2.2 Rename `profile_id` → `owner_profile_id`
+
+This becomes the “self-user owns this subject/profile” link (nullable).
+
+```sql
+alter table public.subjects
+  rename column profile_id to owner_profile_id;
+```
+
+### 2.3 Drop `shared_with` (we’ll migrate its data first)
+
+**Don’t drop yet** until after we copy data into `subject_access` (next section).
+
+---
+
+# 3) Create `subject_access` (the manager relationship table)
+
+This is the core upgrade. It supports:
+
+* parents managing dependents
+* practitioners managing client subjects without login
+* clinics later (delegation)
+* revocation/expiry
+* multiple managers (co-parents, handoffs, etc.)
+
+```sql
+create table if not exists public.subject_access (
+  id uuid primary key default gen_random_uuid(),
+
+  subject_id uuid not null references public.subjects(id) on delete cascade,
+  manager_profile_id uuid not null references public.profiles(id) on delete cascade,
+
+  relationship_type public.subject_relationship_type not null,
+  access_scope public.subject_access_scope not null,
+
+  consent public.consent_status not null default 'not_required',
+  granted_by_profile_id uuid references public.profiles(id),
+  granted_at timestamptz default now(),
+
+  expires_at timestamptz,
+  revoked_at timestamptz,
+  revoked_by_profile_id uuid references public.profiles(id),
+
+  is_active boolean generated always as (
+    revoked_at is null and (expires_at is null or expires_at > now())
+  ) stored,
+
+  created_at timestamptz default now(),
+
+  -- prevent duplicate “same manager + same subject + same scope”
+  constraint subject_access_unique unique (subject_id, manager_profile_id, relationship_type, access_scope)
+);
+
+create index if not exists idx_subject_access_manager on public.subject_access(manager_profile_id);
+create index if not exists idx_subject_access_subject on public.subject_access(subject_id);
+create index if not exists idx_subject_access_active on public.subject_access(is_active);
+```
+
+---
+
+# 4) Migrate existing `shared_with` data into `subject_access`
+
+Your old model was `subjects.shared_with uuid[]`. We migrate each UUID into a relationship row.
+
+Since `shared_with` did not encode “parent vs practitioner”, we must pick a default. I recommend:
+
+* default to **`practitioner` + `practitioner_dashboard`**
+* consent default **`pending`** (safer)
+
+```sql
+insert into public.subject_access (
+  subject_id,
+  manager_profile_id,
+  relationship_type,
+  access_scope,
+  consent,
+  granted_by_profile_id,
+  granted_at
+)
+select
+  s.id as subject_id,
+  unnest(s.shared_with) as manager_profile_id,
+  'practitioner'::public.subject_relationship_type,
+  'practitioner_dashboard'::public.subject_access_scope,
+  'pending'::public.consent_status,
+  s.created_by as granted_by_profile_id,
+  s.created_at as granted_at
+from public.subjects s
+where s.shared_with is not null
+  and array_length(s.shared_with, 1) > 0
+on conflict do nothing;
+```
+
+Now you can safely drop the column.
+
+```sql
+alter table public.subjects drop column shared_with;
+```
+
+---
+
+# 5) Update `constitutional_charts` to reference `subjects`
+
+### 5.1 Rename column + FK
+
+```sql
+alter table public.constitutional_charts
+  rename column client_id to subject_id;
+
+-- drop old FK if it exists (name may vary)
+alter table public.constitutional_charts
+  drop constraint if exists constitutional_charts_client_id_fkey;
+
+alter table public.constitutional_charts
+  add constraint constitutional_charts_subject_id_fkey
+  foreign key (subject_id) references public.subjects(id) on delete cascade;
+
+create index if not exists idx_constitutional_charts_subject on public.constitutional_charts(subject_id);
+```
+
+---
+
+# 6) Tighten `subjects` semantics (optional but recommended)
+
+### 6.1 Add: subject “kind” (optional)
+
+You can keep kind implicit via `subject_access`, but adding a derived/maintained column can help analytics.
+
+If you want it explicit later, don’t do it now. The relationship table is enough.
+
+### 6.2 Make “self user” rule explicit
+
+A subject is a “self dashboard subject” if:
+
+* `owner_profile_id` is not null
+
+A subject appears in parent dashboard if:
+
+* there exists an active `subject_access` row with `relationship_type='parent'`
+
+A subject appears in practitioner dashboard if:
+
+* there exists an active `subject_access` row with `relationship_type='practitioner'`
+
+This logic is clean and stable.
+
+---
+
+# 7) RLS (Row Level Security) – high-level policies
+
+You’ll implement these in Supabase to keep access safe.
+
+## 7.1 Enable RLS
+
+```sql
+alter table public.subjects enable row level security;
+alter table public.subject_access enable row level security;
+alter table public.constitutional_charts enable row level security;
+```
+
+## 7.2 Subjects: who can SELECT?
+
+Allow a user to read a subject if:
+
+* they own it (`owner_profile_id = auth.uid()`)
+* OR they have an active access grant via `subject_access`
+
+Conceptual policy:
+
+```sql
+-- SUBJECTS: select
+create policy "subjects_select_owner_or_manager"
+on public.subjects
+for select
+using (
+  owner_profile_id = auth.uid()
+  or exists (
+    select 1 from public.subject_access sa
+    where sa.subject_id = subjects.id
+      and sa.manager_profile_id = auth.uid()
+      and sa.is_active = true
+      and sa.consent in ('granted','not_required')
+  )
+);
+```
+
+## 7.3 Subject access: manager can see their grants, owner can see grants on their subject
+
+```sql
+create policy "subject_access_select_manager_or_owner"
+on public.subject_access
+for select
+using (
+  manager_profile_id = auth.uid()
+  or exists (
+    select 1 from public.subjects s
+    where s.id = subject_access.subject_id
+      and s.owner_profile_id = auth.uid()
+  )
+);
+```
+
+(We’ll tighten INSERT/UPDATE later with role checks—especially for practitioners.)
+
+---
+
+# 8) How this preserves your original schema (salvage checklist)
+
+✅ Keeps your `profiles` user identity model intact. 
+✅ Keeps clinics + clinic_members intact for later multi-practitioner org layers. 
+✅ Keeps logs and rules tables untouched. 
+✅ Upgrades sharing from an array into a real relationship model (necessary for parents + practitioners + clinics). 
+✅ Makes “client without login” possible without fake auth users (subject exists; owner_profile_id nullable). 
+
+---
+
+## Next step (when you’re ready)
+
+You asked to do schema first, and we did. The next piece is the **Supabase-ready “business rules” layer**:
+
+* role checks for who can create which access grants (`profile_roles`)
+* household dependent age rules (under 21) enforcement
+* practitioner client caps (active client counting)
+* clinic delegation rules (optional)
+
+When you say “go,” I’ll produce:
+
+1. the full **RLS policy suite** (insert/update/delete)
+2. cap enforcement approach (DB-side + app-side)
+3. recommended indexes and query patterns for the dashboards

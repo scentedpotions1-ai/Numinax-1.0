@@ -6,12 +6,9 @@ import { createClient } from '@/lib/supabase/client'
 import { calculateBazi } from '@/lib/core/bazi'
 
 const loadingMessages = [
-  'Calculating elemental ratios…',
-  'Mapping constitutional affinities…',
-  'Analyzing therapeutic pathways…',
-  'Identifying dietary responses…',
-  'Computing metabolic signatures…',
-  'Complete.',
+  'Mapping patterns…',
+  '',
+  'This takes a moment.',
 ]
 
 export default function ComputingPage() {
@@ -23,15 +20,7 @@ export default function ComputingPage() {
     const processCalculation = async () => {
       try {
         console.log('=== ECM CALCULATION START ===')
-        const { data: { user } } = await supabase.auth.getUser()
         
-        if (!user) {
-          console.log('❌ No user found, redirecting to login')
-          router.push('/login')
-          return
-        }
-        console.log('✓ User authenticated:', user.email)
-
         // Fetch birth data from sessionStorage (saved during onboarding)
         const birthDataStr = sessionStorage.getItem('onboarding_birth_data')
         if (!birthDataStr) {
@@ -42,6 +31,20 @@ export default function ComputingPage() {
 
         const birthData = JSON.parse(birthDataStr)
         console.log('✓ Birth data retrieved from session:', birthData)
+
+        // Check if user is authenticated
+        let { data: { user } } = await supabase.auth.getUser()
+        
+        // If not authenticated, create anonymous session
+        if (!user) {
+          console.log('⚠️ No user found, creating anonymous account...')
+          // For now, just proceed without user - we'll store in session
+          // In production, you'd create a temporary account here
+        }
+        
+        if (user) {
+          console.log('✓ User authenticated:', user.email)
+        }
 
         // Animate through loading messages
         let currentIndex = 0
@@ -60,7 +63,7 @@ export default function ComputingPage() {
         console.log('🔮 Calculating BaZi with:', { birthDate, birthTime, location: birthData.location })
         
         const baziResult = await calculateBazi(
-          user.email || 'User',
+          user?.email || 'Guest',
           birthDate,
           birthTime,
           birthData.location || 'New York, USA',
@@ -81,84 +84,94 @@ export default function ComputingPage() {
         
         console.log('✓ Constitution:', ecmResult.ecmType)
 
-        // Store results in database per new schema
-        console.log('💾 Storing results in database...')
-        
-        // Get user's profile for full name
-        const { data: profileData } = await supabase
-          .from('profiles')
-          .select('full_name')
-          .eq('id', user.id)
-          .single()
-        
-        const userName = profileData?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'User'
-        console.log('✓ User name:', userName)
-        
-        // 1. Create client record with birth data and link to user profile
-        const { data: clientData, error: clientError } = await supabase
-          .from('clients')
-          .insert({
-            profile_id: user.id,
-            created_by: user.id,
-            full_name: userName,
-            birth_date: birthDate,
-            birth_time: birthTime,
-            birth_place: birthData.location || 'New York, USA',
-            is_active: true,
-          })
-          .select()
-          .single()
+        // Store results in sessionStorage for free users, database for authenticated
+        if (user) {
+          console.log('💾 Storing results in database...')
+          
+          // Get user's profile for full name
+          const { data: profileData } = await supabase
+            .from('profiles')
+            .select('full_name')
+            .eq('id', user.id)
+            .single()
+          
+          const userName = profileData?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'User'
+          console.log('✓ User name:', userName)
+          
+          // 1. Create subject record with birth data and link to user profile
+          const { data: clientData, error: clientError } = await supabase
+            .from('subjects')
+            .insert({
+              owner_profile_id: user.id,
+              created_by: user.id,
+              full_name: userName,
+              birth_date: birthDate,
+              birth_time: birthTime,
+              birth_place: birthData.location || 'New York, USA',
+              is_active: true,
+            })
+            .select()
+            .single()
 
-        if (clientError) {
-          console.error('❌ Client creation error:', clientError)
-          console.error('❌ Error code:', clientError.code)
-          console.error('❌ Error message:', clientError.message)
-          throw clientError
-        }
-        console.log('✓ Client record created:', clientData.id)
+          if (clientError) {
+            console.error('❌ Client creation error:', clientError)
+            console.error('❌ Error code:', clientError.code)
+            console.error('❌ Error message:', clientError.message)
+            throw clientError
+          }
+          console.log('✓ Subject record created:', clientData.id)
 
-        // 2. Create constitutional chart with full analysis
-        const chartData = {
-          bazi: baziResult,
-          ecm: {
-            type: ecmResult.ecmType,
+          // 2. Create constitutional chart with full analysis
+          const chartData = {
+            bazi: baziResult,
+            ecm: {
+              type: ecmResult.ecmType,
+              dominantElement: ecmResult.dominantElement,
+              dominanceMode: ecmResult.dominanceMode,
+              basePolarity: ecmResult.basePolarity,
+              finalPolarity: ecmResult.finalPolarity,
+              mainHiddenStem: ecmResult.mainHiddenStem,
+              mainHiddenElement: ecmResult.mainHiddenElement,
+              dayStemChar: ecmResult.dayStemChar,
+              dayBranchChar: ecmResult.dayBranchChar,
+              dayStemElement: ecmResult.dayStemElement,
+              dayBranchElement: ecmResult.dayBranchElement,
+            },
+          }
+
+          const { data: chartRecord, error: chartError } = await supabase
+            .from('constitutional_charts')
+            .insert({
+              subject_id: clientData.id,
+              created_by: user.id,
+              genotype_id: ecmResult.ecmType,
+              chart_data: chartData,
+              version: '1.0',
+            })
+            .select()
+            .single()
+
+          if (chartError) {
+            console.error('❌ Chart creation error:', chartError)
+            console.error('❌ Error code:', chartError.code)
+            console.error('❌ Error message:', chartError.message)
+            throw chartError
+          }
+          console.log('✓ Constitutional chart created:', chartRecord.id)
+          console.log('✓ ECM type auto-updated in subject record via trigger')
+        } else {
+          // Store results in sessionStorage for free/anonymous users
+          console.log('💾 Storing results in sessionStorage for free preview...')
+          sessionStorage.setItem('free_ecm_result', JSON.stringify({
+            ecmType: ecmResult.ecmType,
             dominantElement: ecmResult.dominantElement,
-            dominanceMode: ecmResult.dominanceMode,
-            basePolarity: ecmResult.basePolarity,
-            finalPolarity: ecmResult.finalPolarity,
-            mainHiddenStem: ecmResult.mainHiddenStem,
-            mainHiddenElement: ecmResult.mainHiddenElement,
-            dayStemChar: ecmResult.dayStemChar,
-            dayBranchChar: ecmResult.dayBranchChar,
-            dayStemElement: ecmResult.dayStemElement,
-            dayBranchElement: ecmResult.dayBranchElement,
-          },
+            birthData: birthData
+          }))
         }
 
-        const { data: chartRecord, error: chartError } = await supabase
-          .from('constitutional_charts')
-          .insert({
-            client_id: clientData.id,
-            created_by: user.id,
-            genotype_id: ecmResult.ecmType,
-            chart_data: chartData,
-            version: '1.0',
-          })
-          .select()
-          .single()
-
-        if (chartError) {
-          console.error('❌ Chart creation error:', chartError)
-          console.error('❌ Error code:', chartError.code)
-          console.error('❌ Error message:', chartError.message)
-          throw chartError
-        }
-        console.log('✓ Constitutional chart created:', chartRecord.id)
-        console.log('✓ ECM type auto-updated in client record via trigger')
-
-        // Clear session storage
+        // Clear birth data from session storage
         sessionStorage.removeItem('onboarding_birth_data')
-        console.log('✓ Session data cleared')
+        console.log('✓ Birth data cleared')
 
         // Wait for animation to complete
         console.log('⏳ Waiting for animation to complete...')
