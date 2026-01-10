@@ -189,11 +189,11 @@ function ElementTotals({
         {/* Visible */}
         <div>
           <div className='text-sm font-medium text-foreground mb-2'>Visible</div>
-          <div className='flex justify-start gap-6'>
+          <div className='flex justify-start gap-2 md:gap-6'>
             {order.map((el) => (
-              <div key={`vis-${el}`} className='text-center min-w-[60px]'>
-                <div className='text-3xl font-bold text-[#9F7AEA]'>{visible[el]}</div>
-                <div className='text-sm text-foreground/80'>{el}</div>
+              <div key={`vis-${el}`} className='text-center flex-1 min-w-0'>
+                <div className='text-2xl md:text-3xl font-bold text-[#9F7AEA]'>{visible[el]}</div>
+                <div className='text-xs md:text-sm text-foreground/80 truncate'>{el}</div>
               </div>
             ))}
           </div>
@@ -203,11 +203,11 @@ function ElementTotals({
         {mode === 'practitioner' && (
           <div>
             <div className='text-sm font-medium text-foreground mb-2'>Hidden</div>
-            <div className='flex justify-start gap-6'>
+            <div className='flex justify-start gap-2 md:gap-6'>
               {order.map((el) => (
-                <div key={`hid-${el}`} className='text-center min-w-[60px]'>
-                  <div className='text-3xl font-bold text-[#22d3ee]'>{hidden[el]}</div>
-                  <div className='text-sm text-foreground/80'>{el}</div>
+                <div key={`hid-${el}`} className='text-center flex-1 min-w-0'>
+                  <div className='text-2xl md:text-3xl font-bold text-[#22d3ee]'>{hidden[el]}</div>
+                  <div className='text-xs md:text-sm text-foreground/80 truncate'>{el}</div>
                 </div>
               ))}
             </div>
@@ -218,11 +218,11 @@ function ElementTotals({
         {mode === 'practitioner' && (
           <div>
             <div className='text-sm font-medium text-foreground mb-2'>Total</div>
-            <div className='flex justify-start gap-6'>
+            <div className='flex justify-start gap-2 md:gap-6'>
               {order.map((el) => (
-                <div key={`tot-${el}`} className='text-center min-w-[60px]'>
-                  <div className='text-3xl font-bold text-[#FCD34D]'>{total[el]}</div>
-                  <div className='text-sm text-foreground/80'>{el}</div>
+                <div key={`tot-${el}`} className='text-center flex-1 min-w-0'>
+                  <div className='text-2xl md:text-3xl font-bold text-[#FCD34D]'>{total[el]}</div>
+                  <div className='text-xs md:text-sm text-foreground/80 truncate'>{el}</div>
                 </div>
               ))}
             </div>
