@@ -158,7 +158,7 @@ function HiddenStemsBlock({ chart }: Readonly<{ chart: BaziResult['chart'] }>) {
 }
 
 // ───────────────────────────────────────────────────────────────────────────────
-// Element Totals — client shows Visible only; practitioner shows Visible + Total
+// Element Totals — client shows Visible only; practitioner shows Visible + Hidden + Total
 // ───────────────────────────────────────────────────────────────────────────────
 function ElementTotals({
   analysis,
@@ -168,6 +168,12 @@ function ElementTotals({
   const total = analysis.elementCountsTotal
   const order = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'] as const
 
+  // Calculate hidden counts (Total - Visible)
+  const hidden = order.reduce((acc, el) => {
+    acc[el] = total[el] - visible[el]
+    return acc
+  }, {} as Record<typeof order[number], number>)
+
   return (
     <Card className='bg-card/40 backdrop-blur-md border-border'>
       <CardHeader>
@@ -175,17 +181,17 @@ function ElementTotals({
         <CardDescription className='text-muted-foreground'>
           {mode === 'client'
             ? 'Visible balance (stems + branches)'
-            : 'Visible (stems + branches) vs Total (including hidden stems)'}
+            : 'Visible (stems + branches) + Hidden (藏干) = Total'}
         </CardDescription>
       </CardHeader>
 
-      <CardContent className={mode === 'client' ? '' : 'grid md:grid-cols-2 gap-6'}>
+      <CardContent className='space-y-3'>
         {/* Visible */}
         <div>
-          <div className='text-sm font-medium text-foreground mb-3'>Visible</div>
-          <div className='grid grid-cols-5 gap-4'>
+          <div className='text-sm font-medium text-foreground mb-2'>Visible</div>
+          <div className='flex justify-start gap-6'>
             {order.map((el) => (
-              <div key={`vis-${el}`} className='text-center'>
+              <div key={`vis-${el}`} className='text-center min-w-[60px]'>
                 <div className='text-3xl font-bold text-[#9F7AEA]'>{visible[el]}</div>
                 <div className='text-sm text-foreground/80'>{el}</div>
               </div>
@@ -193,14 +199,29 @@ function ElementTotals({
           </div>
         </div>
 
+        {/* Hidden (practitioner only) */}
+        {mode === 'practitioner' && (
+          <div>
+            <div className='text-sm font-medium text-foreground mb-2'>Hidden</div>
+            <div className='flex justify-start gap-6'>
+              {order.map((el) => (
+                <div key={`hid-${el}`} className='text-center min-w-[60px]'>
+                  <div className='text-3xl font-bold text-[#22d3ee]'>{hidden[el]}</div>
+                  <div className='text-sm text-foreground/80'>{el}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Total (practitioner only) */}
         {mode === 'practitioner' && (
           <div>
-            <div className='text-sm font-medium text-foreground mb-3'>Total (with hidden)</div>
-            <div className='grid grid-cols-5 gap-4'>
+            <div className='text-sm font-medium text-foreground mb-2'>Total</div>
+            <div className='flex justify-start gap-6'>
               {order.map((el) => (
-                <div key={`tot-${el}`} className='text-center'>
-                  <div className='text-3xl font-bold text-[#9F7AEA]'>{total[el]}</div>
+                <div key={`tot-${el}`} className='text-center min-w-[60px]'>
+                  <div className='text-3xl font-bold text-[#FCD34D]'>{total[el]}</div>
                   <div className='text-sm text-foreground/80'>{el}</div>
                 </div>
               ))}
