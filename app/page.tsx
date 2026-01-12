@@ -1,4 +1,5 @@
 ﻿import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -23,9 +24,18 @@ export default async function Home() {
             Constitutional Medicine, Reimagined
           </Badge>
 
-          <h1 className="font-['Playfair_Display'] text-[clamp(3rem,10vw,7rem)] font-bold tracking-tight leading-none bg-gradient-to-r from-[#FCD34D] to-[#D4AF37] bg-clip-text text-transparent">
-            NUMINAX
-          </h1>
+          <div className="flex flex-col items-center gap-6">
+            <Image 
+              src='/LOGO.png' 
+              alt='Numinax Logo' 
+              width={280} 
+              height={280} 
+              className='object-contain'
+            />
+            <h1 className="font-['Playfair_Display'] text-[clamp(3rem,10vw,7rem)] font-bold tracking-tight leading-none bg-gradient-to-r from-[#FCD34D] to-[#D4AF37] bg-clip-text text-transparent">
+              NUMINAX
+            </h1>
+          </div>
 
           <p className="text-3xl md:text-4xl font-light text-foreground/90 tracking-wide mt-6">
             Your body has a blueprint.

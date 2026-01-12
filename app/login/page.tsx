@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -108,8 +109,8 @@ export default function LoginPage() {
   return (
     <div className='relative min-h-screen flex flex-col justify-center py-8 px-6 overflow-hidden'>
       <div className='sm:mx-auto sm:w-full sm:max-w-md relative z-10'>
-        <div className='flex justify-center items-center gap-2 mb-8'>
-          <Sparkles className='h-8 w-8 text-[#22d3ee]' />
+        <div className='flex justify-center items-center gap-3 mb-8'>
+          <Image src='/LOGO.png' alt='Numinax' width={48} height={48} className='object-contain' />
           <h1 className='text-3xl font-bold font-[\"Playfair_Display\"] bg-gradient-to-r from-[#FCD34D] via-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent'>
             Numinax
           </h1>

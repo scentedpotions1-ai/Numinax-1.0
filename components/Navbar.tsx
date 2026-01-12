@@ -53,7 +53,7 @@ export function Navbar() {
         <div className='flex justify-between items-center py-6'>
           <div className='flex items-center gap-8'>
             <Link href='/' className='flex items-center gap-2'>
-              <Sparkles className='h-8 w-8 text-[#22d3ee] fill-current' />
+              <Image src='/LOGO.png' alt='Numinax' width={40} height={40} className='object-contain' />
             </Link>
             <div className='hidden md:flex items-center gap-8'>
               <Link href='/about' className='text-sm font-medium text-foreground/80 hover:text-foreground transition-colors'>

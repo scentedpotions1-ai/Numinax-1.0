@@ -60,22 +60,22 @@ export function ECMResults({ baziResult }: Readonly<ECMResultsProps>) {
         <div className='text-4xl font-bold text-[#FCD34D] mb-4'>
           {ecmResult.ecmType}
         </div>
-        <div className='grid grid-cols-2 gap-4 text-sm'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm'>
           <div>
-            <span className='text-muted-foreground'>Dominant Element:</span>
-            <span className='ml-2 font-semibold text-foreground capitalize'>{ecmResult.dominantElement}</span>
+            <div className='text-muted-foreground mb-1'>Dominant Element:</div>
+            <div className='font-semibold text-foreground capitalize'>{ecmResult.dominantElement}</div>
           </div>
           <div>
-            <span className='text-muted-foreground'>Dominance Mode:</span>
-            <span className='ml-2 font-semibold text-foreground'>{ecmResult.dominanceMode}</span>
+            <div className='text-muted-foreground mb-1'>Dominance Mode:</div>
+            <div className='font-semibold text-foreground break-words'>{ecmResult.dominanceMode}</div>
           </div>
           <div>
-            <span className='text-muted-foreground'>Base Polarity:</span>
-            <span className='ml-2 font-semibold text-foreground'>{ecmResult.basePolarity}</span>
+            <div className='text-muted-foreground mb-1'>Base Polarity:</div>
+            <div className='font-semibold text-foreground break-words'>{ecmResult.basePolarity}</div>
           </div>
           <div>
-            <span className='text-muted-foreground'>Final Polarity:</span>
-            <span className='ml-2 font-semibold text-foreground'>{ecmResult.finalPolarity}</span>
+            <div className='text-muted-foreground mb-1'>Final Polarity:</div>
+            <div className='font-semibold text-foreground break-words'>{ecmResult.finalPolarity}</div>
           </div>
         </div>
       </div>
@@ -100,14 +100,14 @@ export function ECMResults({ baziResult }: Readonly<ECMResultsProps>) {
           </div>
         </div>
 
-        <div className='grid grid-cols-2 gap-4 text-sm'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm'>
           <div>
-            <span className='text-muted-foreground'>Main Hidden Stem:</span>
-            <span className='ml-2 font-semibold text-foreground'>{ecmResult.mainHiddenStem}</span>
+            <div className='text-muted-foreground mb-1'>Main Hidden Stem:</div>
+            <div className='font-semibold text-foreground'>{ecmResult.mainHiddenStem}</div>
           </div>
           <div>
-            <span className='text-muted-foreground'>Hidden Element:</span>
-            <span className='ml-2 font-semibold text-foreground capitalize'>{ecmResult.mainHiddenElement}</span>
+            <div className='text-muted-foreground mb-1'>Hidden Element:</div>
+            <div className='font-semibold text-foreground capitalize'>{ecmResult.mainHiddenElement}</div>
           </div>
         </div>
         
@@ -128,24 +128,24 @@ export function ECMResults({ baziResult }: Readonly<ECMResultsProps>) {
         <h3 className='text-lg font-semibold text-[#22d3ee] mb-4'>
           Four Pillars Chart
         </h3>
-        <div className='grid grid-cols-4 gap-3'>
+        <div className='grid grid-cols-2 sm:grid-cols-4 gap-3'>
           {(['hour', 'day', 'month', 'year'] as const).map((pillarKey) => {
             const pillar = pillarKey.charAt(0).toUpperCase() + pillarKey.slice(1);
             const stemData = baziResult.chart[pillarKey].stem;
             const branchData = baziResult.chart[pillarKey].branch;
             
             return (
-              <div key={pillar} className='border border-[#22d3ee]/30 rounded-lg p-4 bg-card/30 backdrop-blur-sm'>
-                <div className='font-bold text-center mb-3 text-[#22d3ee] text-sm'>
+              <div key={pillar} className='border border-[#22d3ee]/30 rounded-lg p-3 sm:p-4 bg-card/30 backdrop-blur-sm'>
+                <div className='font-bold text-center mb-2 sm:mb-3 text-[#22d3ee] text-xs sm:text-sm'>
                   {pillar}
                 </div>
-                <div className='text-center text-3xl mb-1'>
+                <div className='text-center text-2xl sm:text-3xl mb-1'>
                   {stemData.chinese}
                 </div>
-                <div className='text-center text-xs text-muted-foreground mb-3'>
+                <div className='text-center text-xs text-muted-foreground mb-2 sm:mb-3'>
                   {stemData.element}
                 </div>
-                <div className='text-center text-3xl mb-1'>
+                <div className='text-center text-2xl sm:text-3xl mb-1'>
                   {branchData.chinese}
                 </div>
                 <div className='text-center text-xs text-muted-foreground'>
@@ -158,27 +158,27 @@ export function ECMResults({ baziResult }: Readonly<ECMResultsProps>) {
       </div>
 
       {/* Personal Info Summary */}
-      <div className='p-6 bg-gradient-to-br from-[#9F7AEA]/10 to-[#22d3ee]/10 backdrop-blur-sm rounded-lg border border-[#9F7AEA]/30'>
-        <div className='grid grid-cols-2 gap-4 text-sm'>
+      <div className='p-4 sm:p-6 bg-gradient-to-br from-[#9F7AEA]/10 to-[#22d3ee]/10 backdrop-blur-sm rounded-lg border border-[#9F7AEA]/30'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm'>
           <div>
-            <span className='text-muted-foreground'>Name:</span>
-            <span className='ml-2 font-semibold text-foreground'>{baziResult.personalInfo.name}</span>
+            <div className='text-muted-foreground mb-1'>Name:</div>
+            <div className='font-semibold text-foreground'>{baziResult.personalInfo.name}</div>
           </div>
           <div>
-            <span className='text-muted-foreground'>Birth Date:</span>
-            <span className='ml-2 font-semibold text-foreground'>{baziResult.personalInfo.dateOfBirth}</span>
+            <div className='text-muted-foreground mb-1'>Birth Date:</div>
+            <div className='font-semibold text-foreground'>{baziResult.personalInfo.dateOfBirth}</div>
           </div>
           <div>
-            <span className='text-muted-foreground'>Birth Time:</span>
-            <span className='ml-2 font-semibold text-foreground'>{baziResult.personalInfo.timeOfBirth} (Solar: {baziResult.personalInfo.solarTime})</span>
+            <div className='text-muted-foreground mb-1'>Birth Time:</div>
+            <div className='font-semibold text-foreground break-words'>{baziResult.personalInfo.timeOfBirth} (Solar: {baziResult.personalInfo.solarTime})</div>
           </div>
           <div>
-            <span className='text-muted-foreground'>Location:</span>
-            <span className='ml-2 font-semibold text-foreground'>{baziResult.personalInfo.locationDisplayName}</span>
+            <div className='text-muted-foreground mb-1'>Location:</div>
+            <div className='font-semibold text-foreground break-words'>{baziResult.personalInfo.locationDisplayName}</div>
           </div>
-          <div className='col-span-2'>
-            <span className='text-muted-foreground'>Timezone:</span>
-            <span className='ml-2 font-semibold text-foreground'>{baziResult.personalInfo.timezone} {baziResult.personalInfo.isDST ? '(DST)' : ''}</span>
+          <div className='sm:col-span-2'>
+            <div className='text-muted-foreground mb-1'>Timezone:</div>
+            <div className='font-semibold text-foreground'>{baziResult.personalInfo.timezone} {baziResult.personalInfo.isDST ? '(DST)' : ''}</div>
           </div>
         </div>
       </div>

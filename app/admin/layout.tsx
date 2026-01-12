@@ -2,6 +2,7 @@ import { ReactNode } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { 
   LayoutDashboard, 
   Users, 
@@ -55,7 +56,10 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
       <aside className="fixed left-0 top-0 h-full w-64 bg-white border-r border-gray-200 shadow-sm">
         {/* Header */}
         <div className="p-6 border-b border-gray-200">
-          <h1 className="text-2xl font-bold text-gray-900">Admin Panel</h1>
+          <div className="flex items-center gap-3 mb-2">
+            <Image src='/LOGO.png' alt='Numinax' width={32} height={32} className='object-contain' />
+            <h1 className="text-2xl font-bold text-gray-900">Admin Panel</h1>
+          </div>
           <p className="text-sm text-gray-500 mt-1">Management Console</p>
         </div>
 
