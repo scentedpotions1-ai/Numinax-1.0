@@ -21,6 +21,10 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: 'Numinax - Unlocking the Mysteries of the Universe',
   description: 'Where Stars Become Biology. Discover your cosmic blueprint through BaZi and Eight Constitution Medicine.',
+  icons: {
+    icon: '/favicon.ico',
+    apple: '/LOGO.png',
+  },
 }
 
 export default function RootLayout({
