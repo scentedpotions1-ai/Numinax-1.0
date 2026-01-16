@@ -29,6 +29,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
+    // Get billing address from request body
+    const body = await request.json()
+    const { billingAddress } = body
+
     // Get cart items with product details
     const { data: cartItems, error: cartError } = await supabase
       .from('cart_items')
@@ -84,8 +88,8 @@ export async function POST(request: Request) {
       .eq('id', user.id)
       .single()
 
-    // Create Checkout Session
-    const session = await stripe.checkout.sessions.create({
+    // Prepare checkout session options
+    const sessionOptions: any = {
       customer_email: profile?.email || user.email,
       line_items: lineItems,
       mode: 'payment',
@@ -94,7 +98,26 @@ export async function POST(request: Request) {
       metadata: {
         user_id: user.id,
       },
-    })
+      billing_address_collection: 'required',
+    }
+
+    // Add prefilled customer details if billing address is provided
+    if (billingAddress) {
+      sessionOptions.customer_details = {
+        name: billingAddress.fullName,
+        email: billingAddress.email,
+        address: {
+          line1: billingAddress.address,
+          city: billingAddress.city,
+          state: billingAddress.state,
+          postal_code: billingAddress.zipCode,
+          country: billingAddress.country === 'United States' ? 'US' : billingAddress.country,
+        },
+      }
+    }
+
+    // Create Checkout Session
+    const session = await stripe.checkout.sessions.create(sessionOptions)
 
     return NextResponse.json({ sessionId: session.id, url: session.url })
   } catch (error: any) {

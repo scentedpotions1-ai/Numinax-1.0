@@ -160,12 +160,14 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
       status: 'paid',
       stripe_payment_intent_id: session.payment_intent as string,
       stripe_checkout_session_id: session.id,
+      stripe_customer_id: session.customer as string,
       billing_details: {
         name: session.customer_details?.name,
         email: session.customer_details?.email,
         address: session.customer_details?.address,
       },
       items: orderItems,
+      paid_at: new Date().toISOString(),
     })
     .select()
     .single()

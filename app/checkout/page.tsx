@@ -114,6 +114,9 @@ export default function CheckoutPage() {
         headers: {
           'Content-Type': 'application/json',
         },
+        body: JSON.stringify({
+          billingAddress: formData,
+        }),
       })
 
       const data = await response.json()
