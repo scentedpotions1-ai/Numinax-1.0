@@ -30,8 +30,7 @@ export const PERSONAL_PLANS: PricingPlan[] = [
     category: 'personal',
     badge: '500 SPOTS ONLY',
     maxSpots: 500,
-    stripePriceIdMonthly: 'price_1SWKODIoLIk69obU7rKkONjf',
-    stripePriceIdYearly: 'price_1SWKYjIoLIk69obUX6DPLTyj',
+    // Stripe prices will be created dynamically during checkout
     features: [
       'Founding access to Numinax during its formative cycle',
       'Full constitutional blueprint',
@@ -51,8 +50,7 @@ export const PERSONAL_PLANS: PricingPlan[] = [
     currency: 'USD',
     interval: 'year',
     category: 'personal',
-    stripePriceIdMonthly: 'price_1SWKPrIoLIk69obUsQqooO0s',
-    stripePriceIdYearly: 'price_1SWKPrIoLIk69obUtyz8kOzp',
+    // Stripe prices will be created dynamically during checkout
     features: [
       'Full constitutional blueprint',
       'Monthly personalized insights',
@@ -71,8 +69,7 @@ export const PERSONAL_PLANS: PricingPlan[] = [
     currency: 'USD',
     interval: 'month',
     category: 'personal',
-    stripePriceIdMonthly: 'price_1SWKQiIoLIk69obUzvCBCLGx',
-    stripePriceIdYearly: 'price_1SWKQiIoLIk69obUCeQiJu0S',
+    // Stripe prices will be created dynamically during checkout
     features: [
       'Everything in Standard',
       'Monthly 1-on-1 calls with the founder',
@@ -95,8 +92,7 @@ export const PRACTITIONER_PLANS: PricingPlan[] = [
     currency: 'USD',
     interval: 'month',
     category: 'practitioner',
-    stripePriceIdMonthly: 'price_1SWKRaIoLIk69obUmsKNUGyK',
-    stripePriceIdYearly: 'price_1SWKRaIoLIk69obU4NQGn4qt',
+    // Stripe prices will be created dynamically during checkout
     features: [
       'Unlimited client constitutions',
       'White-label reports',
@@ -116,8 +112,7 @@ export const PRACTITIONER_PLANS: PricingPlan[] = [
     interval: 'month',
     popular: true,
     category: 'practitioner',
-    stripePriceIdMonthly: 'price_1SWKSJIoLIk69obUFhU0bLmi',
-    stripePriceIdYearly: 'price_1SWKSJIoLIk69obUcu9T3psr',
+    // Stripe prices will be created dynamically during checkout
     features: [
       'Everything in Level 1',
       'Up to 15 team accounts',
@@ -171,7 +166,7 @@ export const MARKETPLACE_ITEMS: MarketplaceItem[] = [
     price: 49.99,
     currency: 'USD',
     category: 'report',
-    stripePriceId: 'price_detailed_report',
+    // stripePriceId will be created dynamically
     requiredPlan: ['pro', 'expert', 'lifetime'],
   },
   {
@@ -181,7 +176,7 @@ export const MARKETPLACE_ITEMS: MarketplaceItem[] = [
     price: 39.99,
     currency: 'USD',
     category: 'report',
-    stripePriceId: 'price_compatibility',
+    // stripePriceId will be created dynamically
     requiredPlan: ['pro', 'expert', 'lifetime'],
   },
   {
@@ -191,7 +186,7 @@ export const MARKETPLACE_ITEMS: MarketplaceItem[] = [
     price: 59.99,
     currency: 'USD',
     category: 'report',
-    stripePriceId: 'price_business_timing',
+    // stripePriceId will be created dynamically
     requiredPlan: ['expert', 'lifetime'],
   },
   {
@@ -201,7 +196,7 @@ export const MARKETPLACE_ITEMS: MarketplaceItem[] = [
     price: 199,
     currency: 'USD',
     category: 'course',
-    stripePriceId: 'price_course',
+    // stripePriceId will be created dynamically
   },
   {
     id: 'ecm-diet-guide',
@@ -210,7 +205,7 @@ export const MARKETPLACE_ITEMS: MarketplaceItem[] = [
     price: 29.99,
     currency: 'USD',
     category: 'guide',
-    stripePriceId: 'price_diet_guide',
+    // stripePriceId will be created dynamically
     requiredPlan: ['pro', 'expert', 'lifetime'],
   },
 ];
