@@ -90,7 +90,7 @@ export async function POST(request: Request) {
 
     // Prepare checkout session options
     const sessionOptions: any = {
-      customer_email: profile?.email || user.email,
+      customer_email: billingAddress?.email || profile?.email || user.email,
       line_items: lineItems,
       mode: 'payment',
       success_url: `${process.env.NEXT_PUBLIC_APP_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
@@ -99,21 +99,6 @@ export async function POST(request: Request) {
         user_id: user.id,
       },
       billing_address_collection: 'required',
-    }
-
-    // Add prefilled customer details if billing address is provided
-    if (billingAddress) {
-      sessionOptions.customer_details = {
-        name: billingAddress.fullName,
-        email: billingAddress.email,
-        address: {
-          line1: billingAddress.address,
-          city: billingAddress.city,
-          state: billingAddress.state,
-          postal_code: billingAddress.zipCode,
-          country: billingAddress.country === 'United States' ? 'US' : billingAddress.country,
-        },
-      }
     }
 
     // Create Checkout Session
