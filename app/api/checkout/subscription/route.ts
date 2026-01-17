@@ -81,6 +81,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Get base URL from request headers or environment
+    const origin = request.headers.get('origin') || request.headers.get('referer')?.split('/').slice(0, 3).join('/') || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+
     const supabase = await createClient();
 
     // Get authenticated user
@@ -160,8 +163,8 @@ export async function POST(request: NextRequest) {
               quantity: 1,
             },
       ],
-      success_url: `${process.env.NEXT_PUBLIC_APP_URL}/subscription/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/pricing`,
+      success_url: `${origin}/subscription/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/pricing`,
       metadata: {
         user_id: user.id,
         plan_id: planId,

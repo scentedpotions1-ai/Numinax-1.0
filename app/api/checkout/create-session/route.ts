@@ -21,6 +21,9 @@ export async function POST(request: Request) {
       )
     }
 
+    // Get base URL from request headers or environment
+    const origin = request.headers.get('origin') || request.headers.get('referer')?.split('/').slice(0, 3).join('/') || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+
     const supabase = await createClient()
     
     // Get authenticated user
@@ -93,8 +96,8 @@ export async function POST(request: Request) {
       customer_email: billingAddress?.email || profile?.email || user.email,
       line_items: lineItems,
       mode: 'payment',
-      success_url: `${process.env.NEXT_PUBLIC_APP_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/cart`,
+      success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/cart`,
       metadata: {
         user_id: user.id,
       },
