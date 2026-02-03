@@ -1,429 +1,350 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { 
   Search, 
-  UserPlus, 
-  MoreVertical,
-  Lock,
-  Unlock,
-  Shield
+  Users,
+  Shield,
+  Stethoscope,
+  AlertCircle,
+  Mail,
+  Calendar
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
-interface UserData {
+interface ProfileData {
   id: string
-  user_id: string
-  username: string | null
-  email_verified: boolean
-  subscription_tier: string
-  calculations_used: number
-  calculations_limit: number
-  is_active: boolean
-  is_locked: boolean
-  locked_reason: string | null
-  last_login: string | null
+  email: string
+  full_name: string | null
   created_at: string
-  person_profile: {
-    full_name: string
-  } | null
-  user_roles: Array<{
-    roles: {
-      name: string
-    }
-  }>
+  updated_at: string
+  roles: string[]
 }
 
 export default function AdminUsersPage() {
-  const [users, setUsers] = useState<UserData[]>([])
-  const [filteredUsers, setFilteredUsers] = useState<UserData[]>([])
+  const [profiles, setProfiles] = useState<ProfileData[]>([])
+  const [filteredProfiles, setFilteredProfiles] = useState<ProfileData[]>([])
   const [searchTerm, setSearchTerm] = useState('')
-  const [filterTier, setFilterTier] = useState<string>('all')
-  const [filterStatus, setFilterStatus] = useState<string>('all')
+  const [roleFilter, setRoleFilter] = useState<string>('all')
   const [isLoading, setIsLoading] = useState(true)
-  const [selectedUser, setSelectedUser] = useState<string | null>(null)
-  const supabase = createClient()
+  const [error, setError] = useState<string | null>(null)
+  const supabase = useMemo(() => createClient(), [])
 
   useEffect(() => {
-    loadUsers()
+    loadProfiles()
   }, [])
 
   useEffect(() => {
-    filterUsers()
-  }, [searchTerm, filterTier, filterStatus, users])
+    filterProfiles()
+  }, [searchTerm, roleFilter, profiles])
 
-  const loadUsers = async () => {
+  const loadProfiles = async () => {
     setIsLoading(true)
+    setError(null)
     
-    console.log('🔍 Loading users...')
-    
-    // Get user_profile data
-    const { data: userProfiles, error: userError } = await supabase
-      .from('user_profile')
-      .select('*')
-      .order('created_at', { ascending: false })
+    try {
+      // Get all profiles
+      const { data: profilesData, error: profilesError } = await supabase
+        .from('profiles')
+        .select('id, email, full_name, created_at, updated_at')
+        .order('created_at', { ascending: false })
 
-    console.log('📊 User profiles:', { count: userProfiles?.length, error: userError })
-    
-    if (userError) {
-      console.error('❌ Error loading user profiles:', userError)
+      if (profilesError) throw profilesError
+
+      // Fetch roles for each profile
+      const profilesWithRoles = await Promise.all(
+        (profilesData || []).map(async (profile) => {
+          const { data: roles } = await supabase
+            .from('profile_roles')
+            .select('role')
+            .eq('profile_id', profile.id)
+          
+          return {
+            ...profile,
+            roles: (roles || []).map(r => r.role)
+          }
+        })
+      )
+
+      setProfiles(profilesWithRoles)
+      setFilteredProfiles(profilesWithRoles)
+    } catch (err: any) {
+      console.error('Error loading profiles:', err)
+      setError(err.message || 'Failed to load users')
+    } finally {
       setIsLoading(false)
-      return
     }
-
-    if (!userProfiles || userProfiles.length === 0) {
-      console.warn('⚠️ No user profiles found')
-      setIsLoading(false)
-      return
-    }
-
-    // Manually fetch related data for each user
-    const usersWithData = await Promise.all(
-      userProfiles.map(async (userProfile) => {
-        // Get person profile
-        const { data: personProfile } = await supabase
-          .from('person_profile')
-          .select('full_name')
-          .eq('user_id', userProfile.user_id)
-          .single()
-        
-        // Get user roles
-        const { data: userRoles } = await supabase
-          .from('user_roles')
-          .select(`
-            role_id,
-            roles (
-              name
-            )
-          `)
-          .eq('user_id', userProfile.user_id)
-        
-        return {
-          ...userProfile,
-          person_profile: personProfile,
-          user_roles: userRoles || []
-        }
-      })
-    )
-
-    console.log('✅ Users loaded successfully:', usersWithData)
-    setUsers(usersWithData as unknown as UserData[])
-    
-    setIsLoading(false)
   }
 
-  const filterUsers = () => {
-    let filtered = users
+  const filterProfiles = () => {
+    let filtered = profiles
 
     // Search filter
     if (searchTerm) {
-      filtered = filtered.filter(user => 
-        user.person_profile?.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.username?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.user_id.toLowerCase().includes(searchTerm.toLowerCase())
+      filtered = filtered.filter(p => 
+        p.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        p.full_name?.toLowerCase().includes(searchTerm.toLowerCase())
       )
     }
 
-    // Tier filter
-    if (filterTier !== 'all') {
-      filtered = filtered.filter(user => user.subscription_tier === filterTier)
+    // Role filter
+    if (roleFilter !== 'all') {
+      filtered = filtered.filter(p => p.roles.includes(roleFilter))
     }
 
-    // Status filter
-    if (filterStatus === 'active') {
-      filtered = filtered.filter(user => user.is_active && !user.is_locked)
-    } else if (filterStatus === 'locked') {
-      filtered = filtered.filter(user => user.is_locked)
-    } else if (filterStatus === 'inactive') {
-      filtered = filtered.filter(user => !user.is_active)
-    }
-
-    setFilteredUsers(filtered)
+    setFilteredProfiles(filtered)
   }
 
-  const toggleUserLock = async (userId: string, currentlyLocked: boolean) => {
-    const { error } = await supabase
-      .from('user_profile')
-      .update({ 
-        is_locked: !currentlyLocked,
-        locked_reason: currentlyLocked ? null : 'Locked by admin',
-        locked_until: null
-      })
-      .eq('id', userId)
-
-    if (!error) {
-      loadUsers()
-    }
-  }
-
-  const updateSubscription = async (userId: string, tier: string) => {
-    const limits = {
-      free: 3,
-      pro: 100,
-      expert: 500,
-      lifetime: 999999
-    }
-
-    const { error } = await supabase
-      .from('user_profile')
-      .update({ 
-        subscription_tier: tier,
-        calculations_limit: limits[tier as keyof typeof limits]
-      })
-      .eq('id', userId)
-
-    if (!error) {
-      loadUsers()
-    }
-  }
-
-  const assignRole = async (userId: string, roleName: string) => {
+  const addRole = async (profileId: string, role: string) => {
     try {
-      const response = await fetch('/api/admin/assign-role', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId, roleName })
-      })
+      const { error } = await supabase
+        .from('profile_roles')
+        .insert({ profile_id: profileId, role })
 
-      if (response.ok) {
-        loadUsers()
-      }
-    } catch (error) {
-      console.error('Error assigning role:', error)
+      if (error) throw error
+      loadProfiles()
+    } catch (err: any) {
+      alert(`Failed to add role: ${err.message}`)
     }
+  }
+
+  const removeRole = async (profileId: string, role: string) => {
+    if (!confirm(`Are you sure you want to remove the ${role} role?`)) return
+    
+    try {
+      const { error } = await supabase
+        .from('profile_roles')
+        .delete()
+        .eq('profile_id', profileId)
+        .eq('role', role)
+
+      if (error) throw error
+      loadProfiles()
+    } catch (err: any) {
+      alert(`Failed to remove role: ${err.message}`)
+    }
+  }
+
+  const getRoleBadgeColor = (role: string) => {
+    switch (role) {
+      case 'super_admin':
+        return 'bg-red-500/20 text-red-300 border-red-500/30'
+      case 'admin':
+        return 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+      case 'practitioner':
+        return 'bg-purple-500/20 text-purple-300 border-purple-500/30'
+      case 'founder':
+        return 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30'
+      default:
+        return 'bg-[var(--dashboard-bg-secondary)] text-[var(--dashboard-text-secondary)]'
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-400 mx-auto mb-4"></div>
+          <p className="text-[var(--dashboard-text-secondary)]">Loading users...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <AlertCircle className="h-12 w-12 text-red-400 mx-auto mb-4" />
+          <p className="text-red-400">{error}</p>
+          <Button onClick={loadProfiles} className="mt-4">Retry</Button>
+        </div>
+      </div>
+    )
   }
 
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-gray-200 pb-6">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">User Management</h1>
-          <p className="text-gray-600 mt-2">View and manage all platform users</p>
-        </div>
-        <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-          <UserPlus className="h-4 w-4 mr-2" />
-          Add User
-        </Button>
+      <div className="border-b border-[var(--dashboard-card-border)] pb-6">
+        <h1 className="text-3xl font-bold text-[var(--dashboard-text-primary)]">User Management</h1>
+        <p className="text-[var(--dashboard-text-secondary)] mt-2">View and manage all registered users</p>
       </div>
 
-      {/* Filters */}
-        <Card className="mb-6">
+      {/* Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Card className="bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]">
           <CardContent className="pt-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="relative md:col-span-2">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-600" />
-                <Input
-                  placeholder="Search by name, username, or ID..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 bg-white border-gray-200 text-gray-900 placeholder:text-gray-400"
-                />
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-2xl font-bold text-[var(--dashboard-text-primary)]">{profiles.length}</div>
+                <p className="text-xs text-[var(--dashboard-text-secondary)]">Total Users</p>
               </div>
-              
-              <select
-                value={filterTier}
-                onChange={(e) => setFilterTier(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900"
-              >
-                <option value="all">All Tiers</option>
-                <option value="free">Free</option>
-                <option value="pro">Pro</option>
-                <option value="expert">Expert</option>
-                <option value="lifetime">Lifetime</option>
-              </select>
-              
-              <select
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900"
-              >
-                <option value="all">All Status</option>
-                <option value="active">Active</option>
-                <option value="locked">Locked</option>
-                <option value="inactive">Inactive</option>
-              </select>
+              <Users className="h-8 w-8 text-cyan-400" />
             </div>
           </CardContent>
         </Card>
-
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          <Card>
-            <CardContent className="pt-6">
-              <div className="text-2xl font-bold text-gray-900">{users.length}</div>
-              <p className="text-xs text-gray-600">Total Users</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-6">
-              <div className="text-2xl font-bold text-gray-900">
-                {users.filter(u => u.is_active && !u.is_locked).length}
+        
+        <Card className="bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]">
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-2xl font-bold text-[var(--dashboard-text-primary)]">
+                  {profiles.filter(p => p.roles.includes('super_admin') || p.roles.includes('admin')).length}
+                </div>
+                <p className="text-xs text-[var(--dashboard-text-secondary)]">Admins</p>
               </div>
-              <p className="text-xs text-gray-600">Active Users</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-6">
-              <div className="text-2xl font-bold text-gray-900">
-                {users.filter(u => u.is_locked).length}
-              </div>
-              <p className="text-xs text-gray-600">Locked Accounts</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-6">
-              <div className="text-2xl font-bold text-gray-900">
-                {users.filter(u => u.subscription_tier !== 'free').length}
-              </div>
-              <p className="text-xs text-gray-600">Paid Users</p>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Users Table */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-gray-900">All Users ({filteredUsers.length})</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <div className="text-center py-8">Loading...</div>
-            ) : (
-              <div className="space-y-2">
-                {filteredUsers.map((user) => (
-                  <div 
-                    key={user.id} 
-                    className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors"
-                  >
-                    <div className="flex items-center gap-4 flex-1">
-                      <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-                        <span className="font-semibold text-gray-900">
-                          {user.person_profile?.full_name?.charAt(0) || '?'}
-                        </span>
-                      </div>
-                      
-                      <div className="flex-1">
-                        <div className="font-medium text-gray-900">
-                          {user.person_profile?.full_name || 'Unknown'}
-                        </div>
-                        <div className="text-sm text-gray-600">
-                          @{user.username || 'no-username'} • Joined {new Date(user.created_at).toLocaleDateString()}
-                        </div>
-                        <div className="flex items-center gap-2 mt-1">
-                          {user.user_roles?.map((ur) => (
-                            <Badge key={ur.roles.name} variant="outline" className="text-xs text-gray-700">
-                              {ur.roles.name}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                      
-                      <div className="hidden md:flex items-center gap-4">
-                        <div className="text-center">
-                          <div className="text-sm font-medium text-gray-900">{user.calculations_used}</div>
-                          <div className="text-xs text-gray-600">Used</div>
-                        </div>
-                        <div className="text-center">
-                          <div className="text-sm font-medium text-gray-900">{user.calculations_limit}</div>
-                          <div className="text-xs text-gray-600">Limit</div>
-                        </div>
-                      </div>
-                      
-                      {(() => {
-                        let badgeVariant: 'default' | 'secondary' | 'outline' = 'outline';
-                        if (user.subscription_tier === 'lifetime' || user.subscription_tier === 'expert') {
-                          badgeVariant = 'default';
-                        } else if (user.subscription_tier === 'pro') {
-                          badgeVariant = 'secondary';
-                        }
-                        return (
-                          <Badge variant={badgeVariant}>
-                            {user.subscription_tier.toUpperCase()}
-                          </Badge>
-                        );
-                      })()}
-                      
-                      {user.is_locked && (
-                        <Badge variant="destructive">
-                          <Lock className="h-3 w-3 mr-1" />
-                          Locked
-                        </Badge>
-                      )}
-                      
-                      {!user.is_active && (
-                        <Badge variant="secondary">Inactive</Badge>
-                      )}
-                    </div>
-                    
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setSelectedUser(selectedUser === user.id ? null : user.id)}
-                      >
-                        <MoreVertical className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    
-                    {selectedUser === user.id && (
-                      <div className="absolute right-12 mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-lg z-10">
-                        <div className="p-2 space-y-1">
-                          <Button
-                            variant="ghost"
-                            className="w-full justify-start text-sm text-gray-900 hover:text-gray-900"
-                            onClick={() => toggleUserLock(user.id, user.is_locked)}
-                          >
-                            {user.is_locked ? (
-                              <>
-                                <Unlock className="h-4 w-4 mr-2" />
-                                Unlock Account
-                              </>
-                            ) : (
-                              <>
-                                <Lock className="h-4 w-4 mr-2" />
-                                Lock Account
-                              </>
-                            )}
-                          </Button>
-                          
-                          <div className="px-2 py-1 text-xs font-semibold text-gray-600">
-                            Change Subscription
-                          </div>
-                          {['free', 'pro', 'expert', 'lifetime'].map((tier) => (
-                            <Button
-                              key={tier}
-                              variant="ghost"
-                              className="w-full justify-start text-sm text-gray-900 hover:text-gray-900"
-                              onClick={() => updateSubscription(user.id, tier)}
-                            >
-                              {tier.toUpperCase()}
-                            </Button>
-                          ))}
-                          
-                          <div className="border-t pt-1 mt-1">
-                            <Button
-                              variant="ghost"
-                              className="w-full justify-start text-sm text-gray-900 hover:text-gray-900"
-                              onClick={() => assignRole(user.user_id, 'practitioner')}
-                            >
-                              <Shield className="h-4 w-4 mr-2" />
-                              Make Practitioner
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
+              <Shield className="h-8 w-8 text-red-400" />
+            </div>
           </CardContent>
         </Card>
+        
+        <Card className="bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]">
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-2xl font-bold text-[var(--dashboard-text-primary)]">
+                  {profiles.filter(p => p.roles.includes('practitioner')).length}
+                </div>
+                <p className="text-xs text-[var(--dashboard-text-secondary)]">Practitioners</p>
+              </div>
+              <Stethoscope className="h-8 w-8 text-purple-400" />
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card className="bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]">
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-2xl font-bold text-[var(--dashboard-text-primary)]">
+                  {profiles.filter(p => p.roles.includes('founder')).length}
+                </div>
+                <p className="text-xs text-[var(--dashboard-text-secondary)]">Founders</p>
+              </div>
+              <Shield className="h-8 w-8 text-cyan-400" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Filters */}
+      <Card className="bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]">
+        <CardContent className="pt-6">
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-3 h-4 w-4 text-[var(--dashboard-text-secondary)]" />
+              <Input
+                placeholder="Search by name or email..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 bg-[var(--dashboard-input-bg)] border-[var(--dashboard-input-border)] text-[var(--dashboard-text-primary)] placeholder:text-[var(--dashboard-text-secondary)]"
+              />
+            </div>
+            <select
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+              className="px-4 py-2 bg-[var(--dashboard-input-bg)] border border-[var(--dashboard-input-border)] rounded-md text-[var(--dashboard-text-primary)]"
+            >
+              <option value="all">All Roles</option>
+              <option value="super_admin">Super Admin</option>
+              <option value="admin">Admin</option>
+              <option value="practitioner">Practitioner</option>
+              <option value="founder">Founder</option>
+            </select>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Users List */}
+      <Card className="bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]">
+        <CardHeader>
+          <CardTitle className="text-[var(--dashboard-text-primary)]">Users ({filteredProfiles.length})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {filteredProfiles.map((profile) => (
+              <div 
+                key={profile.id}
+                className="p-4 bg-[var(--dashboard-bg-secondary)] rounded-lg"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-full bg-[var(--dashboard-bg-secondary)] flex items-center justify-center">
+                      <Users className="h-6 w-6 text-[var(--dashboard-text-secondary)]" />
+                    </div>
+                    <div>
+                      <div className="font-medium text-[var(--dashboard-text-primary)]">
+                        {profile.full_name || 'No name set'}
+                      </div>
+                      <div className="text-sm text-[var(--dashboard-text-secondary)] flex items-center gap-1">
+                        <Mail className="h-3 w-3" />
+                        {profile.email}
+                      </div>
+                      <div className="text-xs text-[var(--dashboard-text-muted)] flex items-center gap-1 mt-1">
+                        <Calendar className="h-3 w-3" />
+                        Joined: {new Date(profile.created_at).toLocaleDateString()}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-2 flex-wrap justify-end">
+                    {profile.roles.map((role) => (
+                      <Badge 
+                        key={role}
+                        className={`${getRoleBadgeColor(role)} cursor-pointer hover:opacity-80`}
+                        onClick={() => removeRole(profile.id, role)}
+                        title="Click to remove role"
+                      >
+                        {role}
+                      </Badge>
+                    ))}
+                    {profile.roles.length === 0 && (
+                      <Badge className="bg-[var(--dashboard-bg-secondary)] text-[var(--dashboard-text-secondary)]">No roles</Badge>
+                    )}
+                    
+                    {/* Quick add role buttons */}
+                    <div className="flex gap-1 ml-2">
+                      {!profile.roles.includes('practitioner') && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => addRole(profile.id, 'practitioner')}
+                          className="text-purple-400 hover:text-purple-300 hover:bg-purple-500/20 text-xs"
+                          title="Add practitioner role"
+                        >
+                          +Prac
+                        </Button>
+                      )}
+                      {!profile.roles.includes('admin') && !profile.roles.includes('super_admin') && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => addRole(profile.id, 'admin')}
+                          className="text-amber-400 hover:text-amber-300 hover:bg-amber-500/20 text-xs"
+                          title="Add admin role"
+                        >
+                          +Admin
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+            
+            {filteredProfiles.length === 0 && (
+              <div className="text-center py-8 text-[var(--dashboard-text-muted)]">
+                {searchTerm || roleFilter !== 'all' ? 'No users found matching your filters' : 'No users yet'}
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }

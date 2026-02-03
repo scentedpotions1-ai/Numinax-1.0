@@ -12,7 +12,7 @@
  * and keeps birth data properly associated with calculations.
  */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
@@ -23,7 +23,7 @@ import { Loader2 } from 'lucide-react'
 
 export default function BirthDataPage() {
   const router = useRouter()
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
   const [loading, setLoading] = useState(false)
   const [formData, setFormData] = useState({
     date: '',

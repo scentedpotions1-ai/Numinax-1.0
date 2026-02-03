@@ -1,13 +1,14 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { User } from '@supabase/supabase-js'
 
 export function useUser() {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
-  const supabase = createClient()
+  // Memoize the supabase client to prevent creating new instances on every render
+  const supabase = useMemo(() => createClient(), [])
 
   useEffect(() => {
     // Get initial user
@@ -25,7 +26,7 @@ export function useUser() {
     return () => {
       listener.subscription.unsubscribe()
     }
-  }, [])
+  }, [supabase])
 
   return { user, loading }
 }

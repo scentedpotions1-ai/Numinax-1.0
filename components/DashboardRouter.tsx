@@ -40,7 +40,7 @@ export default function DashboardRouter() {
   }
 
   if (roles?.isPractitioner) {
-    return <div>Solo Practitioner Dashboard</div>
+    return <div>Practitioner Dashboard</div>
   }
 
   return <div>Personal Constitution Dashboard</div>

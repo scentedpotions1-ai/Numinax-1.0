@@ -9,7 +9,7 @@ if (!stripeSecretKey) {
 }
 
 const stripe = stripeSecretKey ? new Stripe(stripeSecretKey, {
-  apiVersion: '2025-11-17.clover',
+  apiVersion: '2026-01-28.clover',
 }) : null
 
 export async function POST(request: Request) {

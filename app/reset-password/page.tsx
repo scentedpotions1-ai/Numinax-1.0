@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense, useMemo } from 'react'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -10,23 +10,45 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Sparkles } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
-export default function ResetPasswordPage() {
+function ResetPasswordForm() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [email, setEmail] = useState('')
+  const [token, setToken] = useState('')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [loading, setLoading] = useState(false)
+  const [needsToken, setNeedsToken] = useState(false)
   const router = useRouter()
-  const supabase = createClient()
+  const searchParams = useSearchParams()
+  const supabase = useMemo(() => createClient(), [])
 
   useEffect(() => {
-    // Check if we have a valid session from the reset link
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!session) {
-        setError('Invalid or expired reset link. Please request a new one.')
-      }
-    })
-  }, [supabase])
+    // Check for token in URL (from email link)
+    const tokenFromUrl = searchParams.get('token') || searchParams.get('access_token')
+    
+    if (tokenFromUrl) {
+      // User clicked email link with token
+      setToken(tokenFromUrl)
+      setNeedsToken(false)
+      
+      // Verify session
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (!session) {
+          setNeedsToken(true)
+          setError('Session expired. Please enter your email and the code from the email.')
+        }
+      })
+    } else {
+      // No token in URL, need manual entry
+      setNeedsToken(true)
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (!session) {
+          setError('Please enter your email and the code from the password reset email.')
+        }
+      })
+    }
+  }, [supabase, searchParams])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -47,6 +69,24 @@ export default function ResetPasswordPage() {
     setLoading(true)
 
     try {
+      // If we need to verify with token and email (OTP flow)
+      if (needsToken && token && email) {
+        // Verify OTP and update password
+        const { error: verifyError } = await supabase.auth.verifyOtp({
+          email: email,
+          token: token,
+          type: 'recovery',
+        })
+
+        if (verifyError) {
+          console.error('Token verification error:', verifyError)
+          setError(verifyError.message)
+          setLoading(false)
+          return
+        }
+      }
+
+      // Update password
       const { error } = await supabase.auth.updateUser({
         password: password,
       })
@@ -99,6 +139,45 @@ export default function ResetPasswordPage() {
                 </div>
               )}
 
+              {needsToken && (
+                <>
+                  <div className='space-y-2'>
+                    <Label htmlFor='email'>Email Address</Label>
+                    <Input
+                      id='email'
+                      name='email'
+                      type='email'
+                      autoComplete='email'
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder='your@email.com'
+                      disabled={loading}
+                    />
+                    <p className='text-xs text-muted-foreground'>
+                      Enter the email address you requested the reset for
+                    </p>
+                  </div>
+
+                  <div className='space-y-2'>
+                    <Label htmlFor='token'>Reset Code</Label>
+                    <Input
+                      id='token'
+                      name='token'
+                      type='text'
+                      required
+                      value={token}
+                      onChange={(e) => setToken(e.target.value)}
+                      placeholder='Enter the code from your email'
+                      disabled={loading}
+                    />
+                    <p className='text-xs text-muted-foreground'>
+                      Enter the 6-digit code from the password reset email
+                    </p>
+                  </div>
+                </>
+              )}
+
               <div className='space-y-2'>
                 <Label htmlFor='password'>New Password</Label>
                 <Input
@@ -142,5 +221,13 @@ export default function ResetPasswordPage() {
         </Card>
       </div>
     </div>
+  )
+}
+
+export default function ResetPasswordPage() {
+  return (
+    <Suspense fallback={<div className='min-h-screen flex items-center justify-center'>Loading...</div>}>
+      <ResetPasswordForm />
+    </Suspense>
   )
 }

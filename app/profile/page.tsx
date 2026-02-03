@@ -1,6 +1,6 @@
 ﻿'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase/client'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -37,7 +37,7 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null)
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
   useEffect(() => {
     const loadUserData = async () => {
@@ -53,8 +53,7 @@ export default function ProfilePage() {
           .eq('id', user.id)
           .single()
         
-        console.log('Loaded profile from database:', { profile: dbProfile, error: dbError })
-        
+
         let profileData = dbProfile
         
         // If profile doesn't exist, create it
@@ -84,7 +83,6 @@ export default function ProfilePage() {
           updated_at: new Date().toISOString()
         })
 
-        console.log('Profile state set with avatar_url:', profileData?.avatar_url)
 
         // Load contact info
         const [emailData, phoneData, addressData] = await Promise.all([
@@ -163,8 +161,7 @@ export default function ProfilePage() {
     setMessage(null)
 
     try {
-      console.log('Uploading avatar:', { fileName, filePath, fileSize: file.size, fileType: file.type })
-      
+
       // Upload file to Supabase Storage
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from('avatars')
@@ -180,18 +177,15 @@ export default function ProfilePage() {
         return
       }
 
-      console.log('Upload successful:', uploadData)
 
       // Get public URL
       const { data: { publicUrl } } = supabase.storage
         .from('avatars')
         .getPublicUrl(filePath)
 
-      console.log('Public URL:', publicUrl)
 
       // Update avatar_url in profiles table directly
-      console.log('Updating profile avatar_url with:', { id: profile.id, avatar_url: publicUrl })
-      
+
       const { data: updateData, error: updateError } = await supabase
         .from('profiles')
         .update({ 
@@ -202,7 +196,6 @@ export default function ProfilePage() {
         .select()
         .single()
 
-      console.log('Update response:', { data: updateData, error: updateError })
 
       if (updateError) {
         console.error('Avatar update error:', updateError)
@@ -219,8 +212,7 @@ export default function ProfilePage() {
         return
       }
 
-      console.log('Profile avatar updated successfully in database')
-      
+
       // Update local state
       setProfile({ ...profile, avatar_url: publicUrl })
 
@@ -228,8 +220,7 @@ export default function ProfilePage() {
       await queryClient.invalidateQueries({ queryKey: ['profile', user?.id] })
       await queryClient.refetchQueries({ queryKey: ['profile', user?.id] })
       
-      console.log('Profile cache invalidated and refetched')
-      
+
       setMessage({ type: 'success', text: 'Avatar updated successfully!' })
       setTimeout(() => setMessage(null), 3000)
     } catch (error) {

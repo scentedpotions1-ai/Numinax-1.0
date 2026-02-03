@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactNode, useEffect, useState } from 'react'
+import { ReactNode, useEffect, useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Shield, Loader2 } from 'lucide-react'
@@ -13,7 +13,7 @@ export function AdminGuard({ children }: Readonly<AdminGuardProps>) {
   const [isAuthorized, setIsAuthorized] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const router = useRouter()
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
   useEffect(() => {
     checkAuthorization()
@@ -29,16 +29,12 @@ export function AdminGuard({ children }: Readonly<AdminGuardProps>) {
       }
 
       const { data: userRoles } = await supabase
-        .from('user_roles')
-        .select(`
-          roles (
-            name
-          )
-        `)
-        .eq('user_id', user.id)
+        .from('profile_roles')
+        .select('role')
+        .eq('profile_id', user.id)
 
       const hasAdminRole = userRoles?.some((ur: any) => 
-        ur.roles.name === 'admin' || ur.roles.name === 'super_admin'
+        ur.role === 'admin' || ur.role === 'super_admin'
       )
 
       if (!hasAdminRole) {

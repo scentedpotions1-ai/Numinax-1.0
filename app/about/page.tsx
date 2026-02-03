@@ -1,27 +1,37 @@
+'use client'
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles, Heart, Activity, Apple, Wind } from 'lucide-react';
+import { useTheme } from '@/providers/ThemeProvider';
+import { cn } from '@/lib/utils';
 
 export default function AboutPage() {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      <div className="relative z-10 container mx-auto px-6 py-12">
+    <div className="min-h-screen bg-[var(--dashboard-bg)]">
+      <div className="container mx-auto px-4 md:px-6 py-8 md:py-12">
         {/* Header */}
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-20 space-y-6">
             <Badge 
               variant="outline" 
-              className="px-4 py-2 text-sm border-[#22d3ee]/30 bg-[#22d3ee]/5 text-[#22d3ee] hover:bg-[#22d3ee]/10 transition-colors"
+              className={cn(
+                "px-4 py-2 text-sm border transition-colors",
+                isDark ? "border-[var(--dashboard-accent)]/30 bg-[var(--dashboard-accent)]/5 text-[var(--dashboard-accent)]" : "border-[var(--dashboard-accent)]/40 bg-[var(--dashboard-accent)]/10 text-[var(--dashboard-accent)]"
+              )}
             >
               <Sparkles className="mr-2 h-4 w-4" />
               About Numinax
             </Badge>
-            <h1 className="font-['Playfair_Display'] text-5xl md:text-7xl font-bold bg-gradient-to-r from-[#FCD34D] via-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent leading-tight">
+            <h1 className="font-['Playfair_Display'] text-4xl md:text-6xl font-bold text-[var(--dashboard-text-primary)] leading-tight">
               Your natal chart is your true genome
             </h1>
-            <p className="text-xl md:text-2xl text-foreground/80 leading-relaxed max-w-4xl mx-auto">
+            <p className="text-xl md:text-2xl text-[var(--dashboard-text-secondary)] leading-relaxed max-w-4xl mx-auto">
               Numinax is the world's first platform that translates the exact positions of the planets at your birth into a fixed constitutional genotype — revealing precisely what nourishes or depletes your body, mind, emotions, and spirit.
             </p>
           </div>
@@ -30,44 +40,38 @@ export default function AboutPage() {
         <div className="max-w-6xl mx-auto space-y-24">
           {/* Section 1: The Hidden Cause of Modern Suffering */}
           <section>
-            <div className="relative overflow-hidden rounded-3xl border border-[#22d3ee]/20 bg-gradient-to-br from-[#0B0E1A]/80 via-[#1a0b2e]/60 to-[#0B0E1A]/80 backdrop-blur-xl p-12 md:p-16">
-              {/* Decorative gradient orbs */}
-              <div className="absolute top-0 right-0 w-96 h-96 bg-[#9F7AEA]/10 rounded-full blur-3xl"></div>
-              <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#22d3ee]/10 rounded-full blur-3xl"></div>
-              
-              <div className="relative z-10">
-                <h2 className="text-4xl md:text-5xl font-['Playfair_Display'] font-bold mb-10 text-foreground text-center">
-                  The Hidden Cause of Modern Suffering
-                </h2>
-                <div className="max-w-4xl mx-auto space-y-6 text-lg md:text-xl text-foreground/80 leading-relaxed">
-                  <p className="text-2xl text-center text-foreground/90 font-light">You already know the feeling.</p>
-                  <div className="grid md:grid-cols-3 gap-6 my-10">
-                    <Card className="bg-red-500/10 border-red-500/20 backdrop-blur-sm">
-                      <CardContent className="p-6 text-center">
-                        <p className="text-foreground/80">You eat "clean," train "hard," meditate daily —</p>
-                        <p className="text-foreground font-semibold mt-2">yet something is still off.</p>
-                      </CardContent>
-                    </Card>
-                    <Card className="bg-orange-500/10 border-orange-500/20 backdrop-blur-sm">
-                      <CardContent className="p-6 text-center">
-                        <p className="text-foreground/80">Chronic inflammation that won't resolve.</p>
-                        <p className="text-foreground/80 mt-2">Energy crashes no amount of sleep fixes.</p>
-                      </CardContent>
-                    </Card>
-                    <Card className="bg-amber-500/10 border-amber-500/20 backdrop-blur-sm">
-                      <CardContent className="p-6 text-center">
-                        <p className="text-foreground/80">Emotions that swing without reason.</p>
-                        <p className="text-foreground/80 mt-2">Nothing makes sense anymore.</p>
-                      </CardContent>
-                    </Card>
-                  </div>
-                  <p className="text-foreground font-semibold text-2xl text-center py-6">
-                    The advice is never wrong… it's just wrong for your constitution.
-                  </p>
-                  <p className="text-foreground/70 italic text-center text-lg border-l-4 border-[#22d3ee]/30 pl-6 py-4">
-                    For millennia, master physicians in Tibet, India, and the Islamic-Greco tradition could feel these differences in the pulse — but that art is almost lost today.
-                  </p>
+            <div className="bg-[var(--dashboard-card)] border border-[var(--dashboard-card-border)] rounded-xl p-8 md:p-12">
+              <h2 className="text-3xl md:text-4xl font-['Playfair_Display'] font-bold mb-10 text-[var(--dashboard-text-primary)] text-center">
+                The Hidden Cause of Modern Suffering
+              </h2>
+              <div className="max-w-4xl mx-auto space-y-6 text-lg text-[var(--dashboard-text-secondary)] leading-relaxed">
+                <p className="text-2xl text-center text-[var(--dashboard-text-primary)] font-light">You already know the feeling.</p>
+                <div className="grid md:grid-cols-3 gap-6 my-10">
+                  <Card className={cn("border", isDark ? "bg-red-500/10 border-red-500/30" : "bg-red-50 border-red-200")}>
+                    <CardContent className="p-6 text-center">
+                      <p className="text-[var(--dashboard-text-secondary)]">You eat "clean," train "hard," meditate daily —</p>
+                      <p className="text-[var(--dashboard-text-primary)] font-semibold mt-2">yet something is still off.</p>
+                    </CardContent>
+                  </Card>
+                  <Card className={cn("border", isDark ? "bg-orange-500/10 border-orange-500/30" : "bg-orange-50 border-orange-200")}>
+                    <CardContent className="p-6 text-center">
+                      <p className="text-[var(--dashboard-text-secondary)]">Chronic inflammation that won't resolve.</p>
+                      <p className="text-[var(--dashboard-text-secondary)] mt-2">Energy crashes no amount of sleep fixes.</p>
+                    </CardContent>
+                  </Card>
+                  <Card className={cn("border", isDark ? "bg-amber-500/10 border-amber-500/30" : "bg-amber-50 border-amber-200")}>
+                    <CardContent className="p-6 text-center">
+                      <p className="text-[var(--dashboard-text-secondary)]">Emotions that swing without reason.</p>
+                      <p className="text-[var(--dashboard-text-secondary)] mt-2">Nothing makes sense anymore.</p>
+                    </CardContent>
+                  </Card>
                 </div>
+                <p className="text-[var(--dashboard-text-primary)] font-semibold text-2xl text-center py-6">
+                  The advice is never wrong… it's just wrong for your constitution.
+                </p>
+                <p className="text-[var(--dashboard-text-muted)] italic text-center text-lg border-l-4 border-[var(--dashboard-accent)]/30 pl-6 py-4">
+                  For millennia, master physicians in Tibet, India, and the Islamic-Greco tradition could feel these differences in the pulse — but that art is almost lost today.
+                </p>
               </div>
             </div>
           </section>

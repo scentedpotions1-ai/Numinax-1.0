@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { calculateBazi } from '@/lib/core/bazi'
@@ -13,37 +13,35 @@ const loadingMessages = [
 
 export default function ComputingPage() {
   const router = useRouter()
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
   const [messageIndex, setMessageIndex] = useState(0)
 
   useEffect(() => {
     const processCalculation = async () => {
       try {
-        console.log('=== ECM CALCULATION START ===')
-        
+
         // Fetch birth data from sessionStorage (saved during onboarding)
         const birthDataStr = sessionStorage.getItem('onboarding_birth_data')
         if (!birthDataStr) {
-          console.log('❌ No birth data found in session, redirecting to birth-data page')
+
           router.push('/onboarding/birth-data')
           return
         }
 
         const birthData = JSON.parse(birthDataStr)
-        console.log('✓ Birth data retrieved from session:', birthData)
 
         // Check if user is authenticated
         let { data: { user } } = await supabase.auth.getUser()
         
         // If not authenticated, create anonymous session
         if (!user) {
-          console.log('⚠️ No user found, creating anonymous account...')
+
           // For now, just proceed without user - we'll store in session
           // In production, you'd create a temporary account here
         }
         
         if (user) {
-          console.log('✓ User authenticated:', user.email)
+
         }
 
         // Animate through loading messages
@@ -60,8 +58,7 @@ export default function ComputingPage() {
         // Calculate BaZi and ECM
         const birthDate = birthData.date // YYYY-MM-DD format
         const birthTime = birthData.timeUnknown ? '12:00' : (birthData.time || '12:00') // HH:MM format
-        console.log('🔮 Calculating BaZi with:', { birthDate, birthTime, location: birthData.location })
-        
+
         const baziResult = await calculateBazi(
           user?.email || 'Guest',
           birthDate,
@@ -69,25 +66,21 @@ export default function ComputingPage() {
           birthData.location || 'New York, USA',
           null
         )
-        console.log('✓ BaZi calculation complete:', baziResult)
-        
+
         // ECM Lookup Table Analysis
-        console.log('🧬 Running ECM Lookup Table analysis...')
+
         const { analyzeWithECMLookup } = await import('@/lib/ecmLookupAdapter')
         const ecmResult = analyzeWithECMLookup(baziResult)
-        console.log('✓ ECM Lookup Result:', ecmResult)
-        
+
         if (!ecmResult) {
           console.error('❌ ECM lookup failed - no result returned')
           throw new Error('ECM lookup failed')
         }
         
-        console.log('✓ Constitution:', ecmResult.ecmType)
 
         // Store results in sessionStorage for free users, database for authenticated
         if (user) {
-          console.log('💾 Storing results in database...')
-          
+
           // Get user's profile for full name
           const { data: profileData } = await supabase
             .from('profiles')
@@ -96,8 +89,7 @@ export default function ComputingPage() {
             .single()
           
           const userName = profileData?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'User'
-          console.log('✓ User name:', userName)
-          
+
           // 1. Create subject record with birth data and link to user profile
           const { data: clientData, error: clientError } = await supabase
             .from('subjects')
@@ -119,7 +111,6 @@ export default function ComputingPage() {
             console.error('❌ Error message:', clientError.message)
             throw clientError
           }
-          console.log('✓ Subject record created:', clientData.id)
 
           // 2. Create constitutional chart with full analysis
           const chartData = {
@@ -157,11 +148,10 @@ export default function ComputingPage() {
             console.error('❌ Error message:', chartError.message)
             throw chartError
           }
-          console.log('✓ Constitutional chart created:', chartRecord.id)
-          console.log('✓ ECM type auto-updated in subject record via trigger')
+
         } else {
           // Store results in sessionStorage for free/anonymous users
-          console.log('💾 Storing results in sessionStorage for free preview...')
+
           sessionStorage.setItem('free_ecm_result', JSON.stringify({
             ecmType: ecmResult.ecmType,
             dominantElement: ecmResult.dominantElement,
@@ -171,13 +161,12 @@ export default function ComputingPage() {
 
         // Clear birth data from session storage
         sessionStorage.removeItem('onboarding_birth_data')
-        console.log('✓ Birth data cleared')
 
         // Wait for animation to complete
-        console.log('⏳ Waiting for animation to complete...')
+
         setTimeout(() => {
           clearInterval(messageInterval)
-          console.log('✓ Redirecting to reveal page')
+
           router.push('/onboarding/reveal')
         }, loadingMessages.length * 3500)
 

@@ -11,7 +11,7 @@ export default function GenotypePage() {
       <div className='max-w-5xl mx-auto'>
         {/* Back Button */}
         <Button variant='ghost' asChild className='mb-6'>
-          <Link href='/dashboard'>
+          <Link href='/subject'>
             <ArrowLeft className='h-4 w-4 mr-2' />
             Back to Dashboard
           </Link>

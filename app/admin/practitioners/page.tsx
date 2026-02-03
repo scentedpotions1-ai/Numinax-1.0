@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -8,45 +8,37 @@ import { Badge } from '@/components/ui/badge'
 import { 
   Stethoscope, 
   Search,
-  CheckCircle,
-  XCircle,
-  Clock,
   Users,
-  Mail
+  Edit,
+  Save,
+  X,
+  Trash2,
+  AlertCircle
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import Link from 'next/link'
 
 interface PractitionerData {
-  id: string
-  person_id: string
-  license_number: string | null
-  specialization: string | null
-  years_of_experience: number | null
-  bio: string | null
-  verification_status: string
-  verification_date: string | null
-  verified_by: string | null
-  is_accepting_clients: boolean
-  max_clients: number | null
-  hourly_rate: number | null
-  created_at: string
-  updated_at: string
-  person_profile: {
-    full_name: string
-    phone_number: string | null
-    user_id: string
+  profile_id: string
+  role: string
+  granted_at: string
+  profile: {
+    email: string
+    full_name: string | null
   } | null
-  client_count?: number
+  client_count: number
+  cap: number
 }
 
 export default function AdminPractitionersPage() {
   const [practitioners, setPractitioners] = useState<PractitionerData[]>([])
   const [filteredPractitioners, setFilteredPractitioners] = useState<PractitionerData[]>([])
   const [searchTerm, setSearchTerm] = useState('')
-  const [filterStatus, setFilterStatus] = useState<string>('all')
   const [isLoading, setIsLoading] = useState(true)
-  const [selectedPractitioner, setSelectedPractitioner] = useState<PractitionerData | null>(null)
-  const supabase = createClient()
+  const [editingCap, setEditingCap] = useState<string | null>(null)
+  const [newCapValue, setNewCapValue] = useState<number>(15)
+  const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null)
+  const supabase = useMemo(() => createClient(), [])
 
   useEffect(() => {
     loadPractitioners()
@@ -54,397 +46,345 @@ export default function AdminPractitionersPage() {
 
   useEffect(() => {
     filterPractitioners()
-  }, [searchTerm, filterStatus, practitioners])
+  }, [searchTerm, practitioners])
 
   const loadPractitioners = async () => {
     setIsLoading(true)
     
-    // Get practitioner_data
-    const { data: pracData, error } = await supabase
-      .from('practitioner_data')
-      .select('*')
-      .order('created_at', { ascending: false })
+    try {
+      // Get all practitioners from profile_roles
+      const { data: practitionerRoles, error } = await supabase
+        .from('profile_roles')
+        .select('profile_id, role, granted_at')
+        .eq('role', 'practitioner')
+        .order('granted_at', { ascending: false })
 
-    if (error) {
-      console.error('❌ Error loading practitioners:', error)
-      setIsLoading(false)
-      return
-    }
+      console.log('Practitioners query result:', { practitionerRoles, error })
 
-    if (pracData && pracData.length > 0) {
-      // Manually fetch person_profile and client counts for each practitioner
-      const practitionersWithCounts = await Promise.all(
-        pracData.map(async (prac) => {
-          // Get person profile
-          const { data: personProfile } = await supabase
-            .from('person_profile')
-            .select('full_name, phone_number, user_id')
-            .eq('person_id', prac.person_id)
+      if (error) {
+        console.error('Error loading practitioners:', error)
+        setMessage({ type: 'error', text: `Error loading: ${error.message}` })
+        setIsLoading(false)
+        return
+      }
+
+      if (!practitionerRoles || practitionerRoles.length === 0) {
+        console.log('No practitioners found in profile_roles')
+        setPractitioners([])
+        setFilteredPractitioners([])
+        setIsLoading(false)
+        return
+      }
+
+      // Fetch profile details, client counts, and caps for each practitioner
+      const practitionersWithData = await Promise.all(
+        (practitionerRoles || []).map(async (prac) => {
+          // Get profile
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('email, full_name')
+            .eq('id', prac.profile_id)
             .single()
           
-          // Get client count
-          const { count } = await supabase
-            .from('practitioner_clients')
+          // Get client count (subject_access where this user is manager)
+          const { count: clientCount } = await supabase
+            .from('subject_access')
             .select('*', { count: 'exact', head: true })
-            .eq('practitioner_id', prac.person_id)
-            .eq('status', 'active')
+            .eq('manager_profile_id', prac.profile_id)
+            .eq('relationship_type', 'practitioner')
+            .eq('is_active', true)
+          
+          // Get cap from practitioner_limits
+          const { data: limits } = await supabase
+            .from('practitioner_limits')
+            .select('active_client_cap')
+            .eq('profile_id', prac.profile_id)
+            .single()
           
           return {
             ...prac,
-            person_profile: personProfile,
-            client_count: count || 0
+            profile,
+            client_count: clientCount || 0,
+            cap: limits?.active_client_cap || 15
           }
         })
       )
       
-      setPractitioners(practitionersWithCounts as unknown as PractitionerData[])
+      setPractitioners(practitionersWithData)
+      setFilteredPractitioners(practitionersWithData)
+    } catch (err) {
+      console.error('Error:', err)
+    } finally {
+      setIsLoading(false)
     }
-    
-    setIsLoading(false)
   }
 
   const filterPractitioners = () => {
-    let filtered = practitioners
-
-    // Search filter
-    if (searchTerm) {
-      filtered = filtered.filter(prac => 
-        prac.person_profile?.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        prac.license_number?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        prac.specialization?.toLowerCase().includes(searchTerm.toLowerCase())
-      )
+    if (!searchTerm) {
+      setFilteredPractitioners(practitioners)
+      return
     }
 
-    // Status filter
-    if (filterStatus !== 'all') {
-      filtered = filtered.filter(prac => prac.verification_status === filterStatus)
-    }
-
+    const filtered = practitioners.filter(prac => 
+      prac.profile?.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      prac.profile?.email?.toLowerCase().includes(searchTerm.toLowerCase())
+    )
     setFilteredPractitioners(filtered)
   }
 
-  const updateVerificationStatus = async (practitionerId: string, status: string) => {
-    const { data: { user } } = await supabase.auth.getUser()
+  const updateClientCap = async (profileId: string) => {
+    setMessage(null)
     
-    const { error } = await supabase
-      .from('practitioner_data')
-      .update({ 
-        verification_status: status,
-        verification_date: status === 'verified' ? new Date().toISOString() : null,
-        verified_by: status === 'verified' ? user?.id : null
-      })
-      .eq('id', practitionerId)
+    try {
+      const { error } = await supabase
+        .from('practitioner_limits')
+        .upsert({
+          profile_id: profileId,
+          active_client_cap: newCapValue,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'profile_id' })
 
-    if (!error) {
+      if (error) throw error
+
+      setMessage({ type: 'success', text: 'Client cap updated successfully' })
+      setEditingCap(null)
       loadPractitioners()
-      setSelectedPractitioner(null)
+    } catch (err: any) {
+      console.error('Error updating cap:', err)
+      setMessage({ type: 'error', text: 'Failed to update client cap' })
     }
   }
 
-  const toggleAcceptingClients = async (practitionerId: string, currentStatus: boolean) => {
-    const { error } = await supabase
-      .from('practitioner_data')
-      .update({ is_accepting_clients: !currentStatus })
-      .eq('id', practitionerId)
+  const removePractitionerRole = async (profileId: string, email: string) => {
+    if (!confirm(`Are you sure you want to remove practitioner role from ${email}?`)) {
+      return
+    }
+    
+    setMessage(null)
+    
+    try {
+      const { error } = await supabase
+        .from('profile_roles')
+        .delete()
+        .eq('profile_id', profileId)
+        .eq('role', 'practitioner')
 
-    if (!error) {
+      if (error) throw error
+
+      setMessage({ type: 'success', text: 'Practitioner role removed' })
       loadPractitioners()
+    } catch (err: any) {
+      console.error('Error removing role:', err)
+      setMessage({ type: 'error', text: 'Failed to remove practitioner role' })
     }
   }
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'verified':
-        return <Badge className="bg-green-500"><CheckCircle className="h-3 w-3 mr-1" />Verified</Badge>
-      case 'pending':
-        return <Badge variant="secondary"><Clock className="h-3 w-3 mr-1" />Pending</Badge>
-      case 'rejected':
-        return <Badge variant="destructive"><XCircle className="h-3 w-3 mr-1" />Rejected</Badge>
-      default:
-        return <Badge variant="outline">{status}</Badge>
-    }
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-400 mx-auto mb-4"></div>
+          <p className="text-[var(--dashboard-text-secondary)]">Loading practitioners...</p>
+        </div>
+      </div>
+    )
   }
 
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="border-b border-gray-200 pb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Practitioner Management</h1>
-        <p className="text-gray-600 mt-2">Verify and manage practitioners</p>
+      <div className="border-b border-[var(--dashboard-card-border)] pb-6 flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-[var(--dashboard-text-primary)]">Practitioner Management</h1>
+          <p className="text-[var(--dashboard-text-secondary)] mt-2">Manage practitioner roles and client caps ({filteredPractitioners.length} total)</p>
+        </div>
+        <div className="flex gap-2">
+          <Button onClick={loadPractitioners} variant="outline" className="border-[var(--dashboard-input-border)] text-[var(--dashboard-text-secondary)] hover:bg-[var(--dashboard-input-bg)]">
+            <Search className="h-4 w-4 mr-2" />
+            Refresh
+          </Button>
+          <Link href="/admin/add-user">
+            <Button className="bg-purple-600 hover:bg-purple-700">
+              <Stethoscope className="h-4 w-4 mr-2" />
+              Add User
+            </Button>
+          </Link>
+        </div>
       </div>
 
-      {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-2xl font-bold text-gray-900">{practitioners.length}</div>
-                  <p className="text-xs text-gray-600">Total Practitioners</p>
-                </div>
-                <Stethoscope className="h-8 w-8 text-gray-600" />
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-2xl font-bold text-gray-900">
-                    {practitioners.filter(p => p.verification_status === 'verified').length}
-                  </div>
-                  <p className="text-xs text-gray-600">Verified</p>
-                </div>
-                <CheckCircle className="h-8 w-8 text-green-500" />
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-2xl font-bold text-gray-900">
-                    {practitioners.filter(p => p.verification_status === 'pending').length}
-                  </div>
-                  <p className="text-xs text-gray-600">Pending Review</p>
-                </div>
-                <Clock className="h-8 w-8 text-yellow-500" />
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-2xl font-bold text-gray-900">
-                    {practitioners.filter(p => p.is_accepting_clients).length}
-                  </div>
-                  <p className="text-xs text-gray-600">Accepting Clients</p>
-                </div>
-                <Users className="h-8 w-8 text-blue-500" />
-              </div>
-            </CardContent>
-          </Card>
+      {/* Message */}
+      {message && (
+        <div className={`p-4 rounded-lg flex items-center gap-2 ${
+          message.type === 'success' 
+            ? 'bg-green-500/20 text-green-400 border border-green-500/30' 
+            : 'bg-red-500/20 text-red-400 border border-red-500/30'
+        }`}>
+          <AlertCircle className="h-5 w-5" />
+          {message.text}
         </div>
+      )}
 
-        {/* Filters */}
-        <Card className="mb-6">
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card className="bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]">
           <CardContent className="pt-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="relative md:col-span-2">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-600" />
-                <Input
-                  placeholder="Search by name, license, or specialization..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 bg-white border-gray-200 text-gray-900 placeholder:text-gray-400"
-                />
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-2xl font-bold text-[var(--dashboard-text-primary)]">{practitioners.length}</div>
+                <p className="text-xs text-[var(--dashboard-text-secondary)]">Total Practitioners</p>
               </div>
-              
-              <select
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900"
-              >
-                <option value="all">All Status</option>
-                <option value="pending">Pending</option>
-                <option value="verified">Verified</option>
-                <option value="rejected">Rejected</option>
-              </select>
+              <Stethoscope className="h-8 w-8 text-purple-400" />
             </div>
           </CardContent>
         </Card>
+        
+        <Card className="bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]">
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-2xl font-bold text-[var(--dashboard-text-primary)]">
+                  {practitioners.reduce((sum, p) => sum + p.client_count, 0)}
+                </div>
+                <p className="text-xs text-[var(--dashboard-text-secondary)]">Total Clients</p>
+              </div>
+              <Users className="h-8 w-8 text-cyan-400" />
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card className="bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]">
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-2xl font-bold text-[var(--dashboard-text-primary)]">
+                  {practitioners.filter(p => p.client_count >= p.cap).length}
+                </div>
+                <p className="text-xs text-[var(--dashboard-text-secondary)]">At Cap Limit</p>
+              </div>
+              <AlertCircle className="h-8 w-8 text-amber-400" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
-        {/* Practitioners Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Practitioners List */}
-          <div className="lg:col-span-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-gray-900">All Practitioners ({filteredPractitioners.length})</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {isLoading ? (
-                  <div className="text-center py-8">Loading...</div>
-                ) : (
-                  <div className="space-y-3">
-                    {filteredPractitioners.map((prac) => (
-                      <div
-                        key={prac.id}
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => setSelectedPractitioner(prac)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            setSelectedPractitioner(prac);
-                          }
-                        }}
-                        className={`p-4 border rounded-lg cursor-pointer transition-colors ${
-                          selectedPractitioner?.id === prac.id 
-                            ? 'bg-blue-50 border-blue-500' 
-                            : 'hover:bg-accent/50'
-                        }`}
-                      >
-                        <div className="flex items-start justify-between">
-                          <div className="flex items-start gap-4 flex-1">
-                            <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-                              <Stethoscope className="h-6 w-6" />
-                            </div>
-                            
-                            <div className="flex-1">
-                              <div className="font-semibold text-lg text-gray-900">
-                                {prac.person_profile?.full_name || 'Unknown'}
-                              </div>
-                              {prac.specialization && (
-                                <div className="text-sm text-gray-600 mb-2">
-                                  {prac.specialization}
-                                </div>
-                              )}
-                              <div className="flex items-center gap-2 flex-wrap">
-                                {getStatusBadge(prac.verification_status)}
-                                {prac.is_accepting_clients && (
-                                  <Badge variant="outline" className="bg-blue-500/10 text-blue-500">
-                                    Accepting Clients
-                                  </Badge>
-                                )}
-                                {prac.years_of_experience && (
-                                  <Badge variant="outline">
-                                    {prac.years_of_experience} years exp
-                                  </Badge>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                          
-                          <div className="text-right">
-                            <div className="text-2xl font-bold text-gray-900">{prac.client_count}</div>
-                            <div className="text-xs text-gray-600">Clients</div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+      {/* Search */}
+      <Card className="bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]">
+        <CardContent className="pt-6">
+          <div className="relative">
+            <Search className="absolute left-3 top-3 h-4 w-4 text-[var(--dashboard-text-secondary)]" />
+            <Input
+              placeholder="Search by name or email..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10 bg-[var(--dashboard-input-bg)] border-[var(--dashboard-input-border)] text-[var(--dashboard-text-primary)] placeholder:text-[var(--dashboard-text-secondary)]"
+            />
           </div>
+        </CardContent>
+      </Card>
 
-          {/* Practitioner Details */}
-          <div className="lg:col-span-1">
-            {selectedPractitioner ? (
-              <Card className="sticky top-24">
-                <CardHeader>
-                  <CardTitle className="text-gray-900">Practitioner Details</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <div className="text-sm font-medium text-gray-600">Name</div>
-                    <div className="font-semibold text-gray-900">
-                      {selectedPractitioner.person_profile?.full_name || 'N/A'}
+      {/* Practitioners List */}
+      <Card className="bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]">
+        <CardHeader>
+          <CardTitle className="text-[var(--dashboard-text-primary)]">Practitioners ({filteredPractitioners.length})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {filteredPractitioners.map((prac) => (
+              <div 
+                key={prac.profile_id}
+                className="p-4 bg-[var(--dashboard-bg-secondary)] rounded-lg"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center">
+                      <Stethoscope className="h-6 w-6 text-purple-400" />
                     </div>
-                  </div>
-                  
-                  <div>
-                    <div className="text-sm font-medium text-gray-600">License Number</div>
-                    <div className="font-mono text-sm text-gray-700">
-                      {selectedPractitioner.license_number || 'Not provided'}
-                    </div>
-                  </div>
-                  
-                  <div>
-                    <div className="text-sm font-medium text-gray-600">Specialization</div>
-                    <div>{selectedPractitioner.specialization || 'Not specified'}</div>
-                  </div>
-                  
-                  <div>
-                    <div className="text-sm font-medium text-gray-600">Experience</div>
-                    <div>{selectedPractitioner.years_of_experience || 0} years</div>
-                  </div>
-                  
-                  <div>
-                    <div className="text-sm font-medium text-gray-600">Hourly Rate</div>
-                    <div>${selectedPractitioner.hourly_rate || 'Not set'}</div>
-                  </div>
-                  
-                  <div>
-                    <div className="text-sm font-medium text-gray-600">Max Clients</div>
-                    <div>{selectedPractitioner.max_clients || 'Unlimited'}</div>
-                  </div>
-                  
-                  <div>
-                    <div className="text-sm font-medium text-gray-600">Current Clients</div>
-                    <div className="font-bold text-gray-900">{selectedPractitioner.client_count}</div>
-                  </div>
-                  
-                  {selectedPractitioner.bio && (
                     <div>
-                      <div className="text-sm font-medium text-gray-600">Bio</div>
-                      <div className="text-sm text-gray-700">{selectedPractitioner.bio}</div>
+                      <div className="font-medium text-[var(--dashboard-text-primary)]">
+                        {prac.profile?.full_name || 'No name'}
+                      </div>
+                      <div className="text-sm text-[var(--dashboard-text-secondary)]">{prac.profile?.email}</div>
+                      <div className="text-xs text-[var(--dashboard-text-muted)] mt-1">
+                        Added: {new Date(prac.granted_at).toLocaleDateString()}
+                      </div>
                     </div>
-                  )}
-                  
-                  <div>
-                    <div className="text-sm font-medium text-gray-600">Status</div>
-                    <div className="mt-1">{getStatusBadge(selectedPractitioner.verification_status)}</div>
                   </div>
                   
-                  <div className="pt-4 space-y-2 border-t">
-                    {selectedPractitioner.verification_status === 'pending' && (
-                      <>
-                        <Button
-                          className="w-full"
-                          onClick={() => updateVerificationStatus(selectedPractitioner.id, 'verified')}
-                        >
-                          <CheckCircle className="h-4 w-4 mr-2" />
-                          Verify Practitioner
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          className="w-full"
-                          onClick={() => updateVerificationStatus(selectedPractitioner.id, 'rejected')}
-                        >
-                          <XCircle className="h-4 w-4 mr-2" />
-                          Reject Application
-                        </Button>
-                      </>
-                    )}
+                  <div className="flex items-center gap-6">
+                    {/* Client Count */}
+                    <div className="text-center">
+                      <div className={`text-lg font-bold ${
+                        prac.client_count >= prac.cap ? 'text-red-400' : 'text-[var(--dashboard-text-primary)]'
+                      }`}>
+                        {prac.client_count} / {prac.cap}
+                      </div>
+                      <div className="text-xs text-[var(--dashboard-text-secondary)]">Clients</div>
+                    </div>
                     
-                    {selectedPractitioner.verification_status === 'verified' && (
-                      <Button
-                        variant="outline"
-                        className="w-full"
-                        onClick={() => toggleAcceptingClients(
-                          selectedPractitioner.id, 
-                          selectedPractitioner.is_accepting_clients
-                        )}
+                    {/* Cap Editor */}
+                    {editingCap === prac.profile_id ? (
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="number"
+                          value={newCapValue}
+                          onChange={(e) => setNewCapValue(parseInt(e.target.value) || 15)}
+                          className="w-20 bg-[var(--dashboard-bg-secondary)] border-[var(--dashboard-input-border)] text-[var(--dashboard-text-primary)]"
+                          min={1}
+                          max={500}
+                        />
+                        <Button 
+                          size="sm" 
+                          onClick={() => updateClientCap(prac.profile_id)}
+                          className="bg-green-600 hover:bg-green-700"
+                        >
+                          <Save className="h-4 w-4" />
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="ghost"
+                          onClick={() => setEditingCap(null)}
+                          className="text-[var(--dashboard-text-secondary)] hover:text-[var(--dashboard-text-primary)]"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <Button 
+                        size="sm" 
+                        variant="ghost"
+                        onClick={() => {
+                          setEditingCap(prac.profile_id)
+                          setNewCapValue(prac.cap)
+                        }}
+                        className="text-[var(--dashboard-text-secondary)] hover:text-[var(--dashboard-text-primary)]"
                       >
-                        {selectedPractitioner.is_accepting_clients 
-                          ? 'Stop Accepting Clients' 
-                          : 'Start Accepting Clients'
-                        }
+                        <Edit className="h-4 w-4 mr-1" />
+                        Edit Cap
                       </Button>
                     )}
                     
-                    <Button variant="outline" className="w-full">
-                      <Mail className="h-4 w-4 mr-2" />
-                      Contact Practitioner
+                    {/* Remove Button */}
+                    <Button 
+                      size="sm" 
+                      variant="ghost"
+                      onClick={() => removePractitionerRole(prac.profile_id, prac.profile?.email || '')}
+                      className="text-red-400 hover:text-red-300 hover:bg-red-500/20"
+                    >
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
-                </CardContent>
-              </Card>
-            ) : (
-              <Card>
-                <CardContent className="py-12 text-center text-gray-600">
-                  Select a practitioner to view details
-                </CardContent>
-              </Card>
+                </div>
+              </div>
+            ))}
+            
+            {filteredPractitioners.length === 0 && (
+              <div className="text-center py-8 text-[var(--dashboard-text-muted)]">
+                {searchTerm ? 'No practitioners found matching your search' : 'No practitioners yet'}
+              </div>
             )}
           </div>
-        </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }

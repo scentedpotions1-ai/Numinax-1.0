@@ -41,6 +41,97 @@
   --ring: oklch(0.75 0.15 195);
   
   --radius: 0.75rem;
+
+  /* Dashboard theme variables - Dark mode (default) */
+  --dashboard-bg: #0f172a;
+  --dashboard-bg-secondary: #1e293b;
+  --dashboard-sidebar: #1e293b;
+  --dashboard-sidebar-border: #334155;
+  --dashboard-card: #1e293b;
+  --dashboard-card-hover: #334155;
+  --dashboard-card-border: #334155;
+  --dashboard-text-primary: #f8fafc;
+  --dashboard-text-secondary: #94a3b8;
+  --dashboard-text-muted: #64748b;
+  --dashboard-accent: #22d3ee;
+  --dashboard-accent-purple: #a855f7;
+  --dashboard-input-bg: #334155;
+  --dashboard-input-border: #475569;
+  --dashboard-table-header: #1e293b;
+  --dashboard-table-row-hover: #334155;
+  --dashboard-divider: #334155;
+}
+
+/* Light mode dashboard theme */
+.light {
+  /* Override shadcn base variables for light mode */
+  --background: 0 0% 98%;
+  --foreground: 222 47% 11%;
+  
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  
+  --primary: 262 83% 58%;
+  --primary-foreground: 0 0% 98%;
+  
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222 47% 11%;
+  
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 16% 47%;
+  
+  --accent: 210 40% 96%;
+  --accent-foreground: 222 47% 11%;
+  
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+  
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 262 83% 58%;
+
+  /* Dashboard specific variables */
+  --dashboard-bg: #f8fafc;
+  --dashboard-bg-secondary: #f1f5f9;
+  --dashboard-sidebar: #ffffff;
+  --dashboard-sidebar-border: #e2e8f0;
+  --dashboard-card: #ffffff;
+  --dashboard-card-hover: #f1f5f9;
+  --dashboard-card-border: #e2e8f0;
+  --dashboard-text-primary: #0f172a;
+  --dashboard-text-secondary: #475569;
+  --dashboard-text-muted: #64748b;
+  --dashboard-accent: #0891b2;
+  --dashboard-accent-purple: #9333ea;
+  --dashboard-input-bg: #ffffff;
+  --dashboard-input-border: #cbd5e1;
+  --dashboard-table-header: #f8fafc;
+  --dashboard-table-row-hover: #f1f5f9;
+  --dashboard-divider: #e2e8f0;
+}
+
+/* Dark mode explicit class */
+.dark {
+  --dashboard-bg: #0f172a;
+  --dashboard-bg-secondary: #1e293b;
+  --dashboard-sidebar: #1e293b;
+  --dashboard-sidebar-border: #334155;
+  --dashboard-card: #1e293b;
+  --dashboard-card-hover: #334155;
+  --dashboard-card-border: #334155;
+  --dashboard-text-primary: #f8fafc;
+  --dashboard-text-secondary: #94a3b8;
+  --dashboard-text-muted: #64748b;
+  --dashboard-accent: #22d3ee;
+  --dashboard-accent-purple: #a855f7;
+  --dashboard-input-bg: #334155;
+  --dashboard-input-border: #475569;
+  --dashboard-table-header: #1e293b;
+  --dashboard-table-row-hover: #334155;
+  --dashboard-divider: #334155;
 }
 
 @theme {

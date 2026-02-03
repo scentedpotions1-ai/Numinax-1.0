@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,8 @@ import { Label } from '@/components/ui/label'
 import { CreditCard, Lock, ArrowLeft, Check } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { useTheme } from '@/providers/ThemeProvider'
+import { cn } from '@/lib/utils'
 
 interface CartItem {
   id: string
@@ -37,7 +39,9 @@ export default function CheckoutPage() {
     country: 'United States',
   })
   const router = useRouter()
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
 
   useEffect(() => {
     loadCheckoutData()
@@ -149,7 +153,12 @@ export default function CheckoutPage() {
 
   return (
     <div className='min-h-screen py-12 px-4 sm:px-6 lg:px-8'>
-      <div className='max-w-5xl mx-auto'>
+      {/* Solid background overlay to hide animated background */}
+      <div className={cn(
+        "fixed inset-0 z-[1]",
+        isDark ? "bg-[#0B0E1A]" : "bg-white"
+      )} />
+      <div className='max-w-5xl mx-auto relative z-10'>
         <div className='mb-8'>
           <Link href='/cart' className='text-[#9F7AEA] hover:underline flex items-center gap-2 mb-4'>
             <ArrowLeft className='h-4 w-4' />

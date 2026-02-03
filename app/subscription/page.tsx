@@ -1,6 +1,6 @@
 ﻿'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -14,7 +14,7 @@ export default function SubscriptionPage() {
 
   useEffect(() => {
     const loadUser = async () => {
-      const supabase = createClient()
+      const supabase = useMemo(() => createClient(), [])
       const { data: { user } } = await supabase.auth.getUser()
       setUser(user)
       setLoading(false)
@@ -124,12 +124,8 @@ export default function SubscriptionPage() {
                     <span className='text-sm text-muted-foreground'>Next billing date</span>
                     <span className='font-medium text-foreground'>{subscription.nextBilling}</span>
                   </div>
-                  <div className='flex items-center justify-between'>
-                    <span className='text-sm text-muted-foreground'>Payment method</span>
-                    <span className='font-medium text-foreground'> 4242</span>
-                  </div>
                   <Button variant='outline' className='w-full mt-4'>
-                    Update Payment Method
+                    Manage Payment Method
                   </Button>
                 </div>
               </CardContent>

@@ -504,28 +504,84 @@ export async function getPrimaryAddress(profileId?: string, supabase?: SupabaseC
 // DASHBOARD ROUTING HELPER
 // =====================================================
 
+/**
+ * Check if user is a "Subject" (has made any transaction)
+ * A Subject is a user who has made a purchase or has an active subscription
+ */
+export async function isSubject(supabase?: SupabaseClient): Promise<boolean> {
+  const client = supabase || createBrowserClient()
+  
+  const { data: { user } } = await client.auth.getUser()
+  if (!user) return false
+
+  // Check for purchases
+  const { data: purchases, error: purchaseError } = await client
+    .from('purchases')
+    .select('id')
+    .eq('profile_id', user.id)
+    .limit(1)
+
+  if (!purchaseError && purchases && purchases.length > 0) {
+    return true
+  }
+
+  // Check for active subscription
+  const { data: subscription, error: subError } = await client
+    .from('subscriptions')
+    .select('id')
+    .eq('profile_id', user.id)
+    .eq('status', 'active')
+    .limit(1)
+
+  if (!subError && subscription && subscription.length > 0) {
+    return true
+  }
+
+  // Check if user has a subject record with ECM type (calculated constitution)
+  const { data: subject } = await client
+    .from('subjects')
+    .select('id, ecm_type')
+    .eq('owner_profile_id', user.id)
+    .eq('is_active', true)
+    .not('ecm_type', 'is', null)
+    .limit(1)
+
+  return subject !== null && subject.length > 0
+}
+
 export async function getDashboardRoute(supabase?: SupabaseClient): Promise<string> {
   const client = supabase || createBrowserClient()
   
   const roles = await getUserRoles(undefined, client)
   const myClinic = await getUserClinic(client)
 
+  // Super Admin dashboard
+  if (roles.includes('super_admin')) {
+    return '/admin'
+  }
+
   // Founder dashboard
   if (roles.includes('founder')) {
     return '/founder-dashboard'
   }
 
-  // Clinic dashboard
+  // Clinic dashboard (clinic admin or clinic practitioner)
   if (myClinic) {
     return `/praxis/clinic/${myClinic.id}`
   }
 
-  // Solo practitioner
+  // Practitioner dashboard (solo practitioners go to practitioner dashboard)
   if (roles.includes('practitioner')) {
-    return '/praxis/solo'
+    return '/practitioner/dashboard'
   }
 
-  // Personal constitution app
-  return '/app'
+  // Subject dashboard (paid users with calculated constitution)
+  const subjectStatus = await isSubject(client)
+  if (subjectStatus) {
+    return '/subject'
+  }
+
+  // Free user / Personal constitution app (default)
+  return '/dashboard'
 }
 

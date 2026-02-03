@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
@@ -10,7 +10,7 @@ import { Loader2 } from 'lucide-react'
 
 export default function RevealPage() {
   const router = useRouter()
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
   const [loading, setLoading] = useState(true)
   const [ecmResult, setEcmResult] = useState<any>(null)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -18,13 +18,24 @@ export default function RevealPage() {
   useEffect(() => {
     const fetchGenotype = async () => {
       try {
-        console.log('=== REVEAL PAGE: Fetching ECM Result ===')
+
         const { data: { user } } = await supabase.auth.getUser()
         
         if (user) {
           // Authenticated user - fetch from database
-          console.log('✓ User:', user.email)
+
           setIsAuthenticated(true)
+
+          // Check user roles - admins and practitioners should skip pricing
+          const { data: roles } = await supabase
+            .from('profile_roles')
+            .select('role')
+            .eq('profile_id', user.id)
+
+          const userRoles = roles?.map(r => r.role) || []
+          const isAdmin = userRoles.includes('super_admin') || userRoles.includes('admin')
+          const isPractitioner = userRoles.includes('practitioner')
+
 
           const { data: client, error: clientError } = await supabase
             .from('subjects')
@@ -50,30 +61,74 @@ export default function RevealPage() {
             throw clientError
           }
 
-          console.log('✓ Client data retrieved:', client)
-          
+
           const latestChart = client.constitutional_charts?.[0]
           const ecmData = latestChart?.chart_data?.ecm || {
             type: client.ecm_type,
             nuances: client.ecm_nuances,
           }
           
-          console.log('✓ ECM Result from database:', ecmData)
+
+          setEcmResult(ecmData)
+
+          // Auto-redirect admins and practitioners to subject dashboard
+          if (isAdmin || isPractitioner) {
+
+            setTimeout(() => {
+              router.push('/subject')
+            }, 2000) // Show constitution briefly then redirect
+            return
+          }
+
+          // Check if subject has license from practitioner/admin
+          const { data: hasLicense } = await supabase
+            .from('subject_access')
+            .select('id')
+            .eq('subject_id', client.id)
+            .eq('is_active', true)
+            .in('relationship_type', ['practitioner', 'clinic_admin'])
+            .limit(1)
+
+          if (hasLicense && hasLicense.length > 0) {
+
+            setTimeout(() => {
+              router.push('/subject')
+            }, 2000)
+            return
+          }
+
+          // Check if subject has active subscription
+          const { data: subscription } = await supabase
+            .from('subscriptions')
+            .select('id, status')
+            .eq('profile_id', user.id)
+            .eq('status', 'active')
+            .limit(1)
+
+          if (subscription && subscription.length > 0) {
+
+            setTimeout(() => {
+              router.push('/subject')
+            }, 2000)
+            return
+          }
+
+
           setEcmResult(ecmData)
         } else {
           // Free/anonymous user - fetch from sessionStorage
-          console.log('⚠️ No user found, checking sessionStorage')
+
           setIsAuthenticated(false)
           
           const freeResultStr = sessionStorage.getItem('free_ecm_result')
           if (!freeResultStr) {
-            console.log('❌ No free result found, redirecting')
+
             router.push('/onboarding/birth-data')
             return
           }
 
           const freeResult = JSON.parse(freeResultStr)
-          console.log('✓ Free ECM Result from session:', freeResult)
+
           setEcmResult({ type: freeResult.ecmType, dominantElement: freeResult.dominantElement })
         }
       } catch (error) {
@@ -175,18 +230,18 @@ export default function RevealPage() {
             {isAuthenticated && (
               <>
                 <Button
-                  onClick={() => router.push('/pricing')}
+                  onClick={() => router.push('/subject')}
                   className='w-full h-14 bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white font-semibold text-lg'
                 >
-                  Unlock Full Blueprint
+                  Go to Your Dashboard
                 </Button>
 
                 <Button
-                  onClick={() => router.push('/dashboard')}
+                  onClick={() => router.push('/pricing')}
                   variant='outline'
                   className='w-full h-14 border-2 border-purple-500/30 hover:bg-purple-500/10 text-gray-200 font-medium text-lg'
                 >
-                  Go to Dashboard
+                  Unlock Full Blueprint
                 </Button>
               </>
             )}

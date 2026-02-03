@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -8,7 +8,7 @@ import { Mail, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 
 export default function WelcomePage() {
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
   const [loading, setLoading] = useState<string | null>(null)
 
   const handleOAuthSignIn = async (provider: 'google' | 'apple') => {

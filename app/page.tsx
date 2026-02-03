@@ -5,6 +5,8 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Sparkles, Rocket, Apple, Dumbbell, Pill, Wind, TrendingUp, Zap } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
+import { StarField } from '@/components/StarField';
+import { AnimatedBackground } from '@/components/AnimatedBackground';
 
 
 export default async function Home() {
@@ -12,7 +14,15 @@ export default async function Home() {
   const { data: { user } } = await supabase.auth.getUser();
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen overflow-hidden text-[#FAFAFA]">
+      {/* Animated nebula backgrounds - layer 1 */}
+      <AnimatedBackground />
+      {/* Dark overlay for deeper contrast - layer 2 */}
+      <div className="fixed inset-0 z-[1] bg-gradient-to-br from-[#000000]/60 via-[#0B0E1A]/50 to-[#000000]/60" />
+      {/* StarField animation - layer 3 */}
+      <div className="fixed inset-0 z-[2]">
+        <StarField />
+      </div>
       <div className="relative z-10 container mx-auto px-6 py-8">
         {/* Hero Section */}
         <div className="max-w-4xl mx-auto text-center space-y-8">
@@ -37,19 +47,19 @@ export default async function Home() {
             </h1>
           </div>
 
-          <p className="text-3xl md:text-4xl font-light text-foreground/90 tracking-wide mt-6">
+          <p className="text-3xl md:text-4xl font-light text-[#CBD5E1] tracking-wide mt-6">
             Your body has a blueprint.
           </p>
 
-          <p className="text-xl md:text-2xl text-foreground/80 max-w-3xl mx-auto leading-relaxed mt-4">
+          <p className="text-xl md:text-2xl text-[#94A3B8] max-w-3xl mx-auto leading-relaxed mt-4">
             Numinax helps you understand it.
           </p>
 
-          <p className="text-lg md:text-xl text-foreground/70 max-w-3xl mx-auto leading-relaxed mt-6">
+          <p className="text-lg md:text-xl text-[#64748B] max-w-3xl mx-auto leading-relaxed mt-6">
             A personalized system that reveals how your biology, mind, and energy are wired—so you can make better choices without guesswork.
           </p>
 
-          <p className="text-base text-foreground/60 max-w-2xl mx-auto mt-4 italic">
+          <p className="text-base text-[#475569] max-w-2xl mx-auto mt-4 italic">
             Not a diet. Not a diagnosis.
           </p>
 
@@ -60,7 +70,7 @@ export default async function Home() {
                 className="bg-[#FCD34D] text-[#0B0E1A] hover:bg-[#FCD34D]/90 text-lg px-8 py-6"
                 asChild
               >
-                <Link href="/dashboard">
+                <Link href="/subject">
                   <Rocket className="mr-2 h-5 w-5" />
                   Go to Dashboard
                 </Link>
@@ -76,7 +86,7 @@ export default async function Home() {
                     Discover Your Blueprint
                   </Link>
                 </Button>
-                <p className="text-sm text-foreground/60 max-w-md text-center">
+                <p className="text-sm text-[#64748B] max-w-md text-center">
                   You can explore this without creating an account.
                 </p>
               </>
@@ -87,15 +97,15 @@ export default async function Home() {
         {/* Pain → Promise Section */}
         <div className="max-w-5xl mx-auto mt-32 space-y-12">
           <div className="text-center space-y-6">
-            <h2 className="text-3xl md:text-4xl font-['Playfair_Display'] font-bold text-foreground">
+            <h2 className="text-3xl md:text-4xl font-['Playfair_Display'] font-bold text-[#FAFAFA]">
               Most people are following "universal" health advice that is quietly destroying them.
             </h2>
-            <div className="max-w-3xl mx-auto space-y-4 text-lg text-foreground/70">
+            <div className="max-w-3xl mx-auto space-y-4 text-lg text-[#94A3B8]">
               <p>Kale smoothies that inflame one constitution.</p>
               <p>HIIT workouts that exhaust another.</p>
               <p>Meditations that agitate instead of calm.</p>
             </div>
-            <p className="text-xl text-foreground/80 max-w-3xl mx-auto leading-relaxed pt-4">
+            <p className="text-xl text-[#CBD5E1] max-w-3xl mx-auto leading-relaxed pt-4">
               One-size-fits-all science is leaving millions in chronic pain, fatigue, and early disease — not because the advice is wrong, but because it's wrong for <span className="text-[#FCD34D] font-semibold">them</span>.
             </p>
           </div>
@@ -104,7 +114,7 @@ export default async function Home() {
             <h3 className="text-2xl md:text-3xl font-bold text-center mb-6 bg-gradient-to-r from-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent">
               Numinax ends the guesswork.
             </h3>
-            <p className="text-lg text-foreground/80 text-center max-w-3xl mx-auto leading-relaxed">
+            <p className="text-lg text-[#CBD5E1] text-center max-w-3xl mx-auto leading-relaxed">
               We translate your exact birth moment into a precise constitutional genotype — fire-dominant, water-heavy, air-deficient, earth-excess — and show you, with clinical clarity, what truly nourishes or harms <span className="text-[#FCD34D] font-semibold">your</span> body, mind, and emotions.
             </p>
           </div>
@@ -112,7 +122,7 @@ export default async function Home() {
 
         {/* Key Gains Section */}
         <div className="max-w-6xl mx-auto mt-32">
-          <h2 className="text-3xl md:text-4xl font-['Playfair_Display'] font-bold text-center mb-12 text-foreground">
+          <h2 className="text-3xl md:text-4xl font-['Playfair_Display'] font-bold text-center mb-12 text-[#FAFAFA]">
             Your Constitution. Your Protocol.
           </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -157,8 +167,8 @@ export default async function Home() {
               <Card key={benefit.title} className="bg-card/40 backdrop-blur-md border-[#22d3ee]/20 hover:border-[#22d3ee]/50 transition-all duration-300 hover:scale-105">
                 <CardContent className="p-6 space-y-3">
                   <benefit.icon className={`h-10 w-10 ${benefit.color}`} />
-                  <h3 className="text-lg font-semibold text-foreground">{benefit.title}</h3>
-                  <p className="text-sm text-foreground/70">{benefit.description}</p>
+                  <h3 className="text-lg font-semibold text-[#FAFAFA]">{benefit.title}</h3>
+                  <p className="text-sm text-[#94A3B8]">{benefit.description}</p>
                 </CardContent>
               </Card>
             ))}
@@ -167,10 +177,10 @@ export default async function Home() {
 
         {/* Closing Promise Section */}
         <div className="max-w-4xl mx-auto mt-32 text-center space-y-8 pb-16">
-          <h2 className="text-3xl md:text-4xl font-['Playfair_Display'] font-bold text-foreground">
+          <h2 className="text-3xl md:text-4xl font-['Playfair_Display'] font-bold text-[#FAFAFA]">
             No more suffering in silence from "healthy" choices that were never meant for you.
           </h2>
-          <p className="text-xl text-foreground/80 leading-relaxed">
+          <p className="text-xl text-[#CBD5E1] leading-relaxed">
             Numinax is the operating system for the longest, most vibrant life your stars wrote into your biology.
           </p>
           <div className="bg-gradient-to-r from-[#FCD34D]/10 via-[#9F7AEA]/10 to-[#22d3ee]/10 border border-[#FCD34D]/30 rounded-2xl p-8 space-y-6">
