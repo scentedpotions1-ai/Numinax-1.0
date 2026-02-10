@@ -3,6 +3,7 @@
 import { ReactNode } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { usePathname } from 'next/navigation'
 import { 
   LayoutDashboard, 
   Users, 
@@ -32,6 +33,7 @@ const mainNavItems: NavItem[] = [
   { href: '/admin/users', icon: Users, label: 'Users' },
   { href: '/admin/practitioners', icon: UserCheck, label: 'Practitioners' },
   { href: '/admin/add-user', icon: UserPlus, label: 'Add User' },
+  { href: '/admin/add-practitioner', icon: UserPlus, label: 'Add Practitioner' },
   { href: '/admin/subjects', icon: UsersRound, label: 'Subjects' },
   { href: '/admin/charts', icon: FileBarChart, label: 'Charts Explorer' },
   { href: '/admin/reports', icon: Mail, label: 'Reports & Email' },
@@ -46,6 +48,7 @@ const systemNavItems: NavItem[] = [
 
 function AdminShellContent({ children }: Readonly<{ children: ReactNode }>) {
   const { theme } = useTheme()
+  const pathname = usePathname()
   const isDark = theme === 'dark'
 
   return (
@@ -85,24 +88,29 @@ function AdminShellContent({ children }: Readonly<{ children: ReactNode }>) {
             isDark ? "text-[var(--dashboard-text-muted)]" : "text-[var(--dashboard-text-muted)]"
           )}>Main</p>
           {mainNavItems.map((item) => (
+            (() => {
+              const isActive = pathname === item.href
+              return (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
                 "flex items-center gap-3 px-4 py-2.5 rounded-lg transition-colors group",
-                isDark 
-                  ? "text-[var(--dashboard-text-secondary)] hover:bg-[var(--dashboard-card-hover)] hover:text-[var(--dashboard-text-primary)]" 
+                isActive
+                  ? "bg-[var(--dashboard-card-hover)] text-[var(--dashboard-text-primary)]"
                   : "text-[var(--dashboard-text-secondary)] hover:bg-[var(--dashboard-card-hover)] hover:text-[var(--dashboard-text-primary)]"
               )}
             >
               <item.icon className={cn(
                 "h-5 w-5 transition-colors",
-                isDark 
-                  ? "text-[var(--dashboard-text-muted)] group-hover:text-[var(--dashboard-accent)]" 
+                isActive
+                  ? "text-[var(--dashboard-accent)]"
                   : "text-[var(--dashboard-text-muted)] group-hover:text-[var(--dashboard-accent)]"
               )} />
               <span className="font-medium text-sm">{item.label}</span>
             </Link>
+              )
+            })()
           ))}
         </nav>
 
@@ -113,24 +121,29 @@ function AdminShellContent({ children }: Readonly<{ children: ReactNode }>) {
             isDark ? "text-[var(--dashboard-text-muted)]" : "text-[var(--dashboard-text-muted)]"
           )}>System</p>
           {systemNavItems.map((item) => (
+            (() => {
+              const isActive = pathname === item.href
+              return (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
                 "flex items-center gap-3 px-4 py-2.5 rounded-lg transition-colors group",
-                isDark 
-                  ? "text-[var(--dashboard-text-secondary)] hover:bg-[var(--dashboard-card-hover)] hover:text-[var(--dashboard-text-primary)]" 
+                isActive
+                  ? "bg-[var(--dashboard-card-hover)] text-[var(--dashboard-text-primary)]"
                   : "text-[var(--dashboard-text-secondary)] hover:bg-[var(--dashboard-card-hover)] hover:text-[var(--dashboard-text-primary)]"
               )}
             >
               <item.icon className={cn(
                 "h-5 w-5 transition-colors",
-                isDark 
-                  ? "text-[var(--dashboard-text-muted)] group-hover:text-[var(--dashboard-accent)]" 
+                isActive
+                  ? "text-[var(--dashboard-accent)]"
                   : "text-[var(--dashboard-text-muted)] group-hover:text-[var(--dashboard-accent)]"
               )} />
               <span className="font-medium text-sm">{item.label}</span>
             </Link>
+              )
+            })()
           ))}
         </nav>
 

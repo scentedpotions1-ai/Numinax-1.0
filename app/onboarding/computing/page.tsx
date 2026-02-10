@@ -194,9 +194,9 @@ export default function ComputingPage() {
   }, [router, supabase])
 
   return (
-    <div className='relative min-h-screen flex flex-col items-center justify-center px-4 overflow-hidden'>
+    <div className='relative min-h-screen flex flex-col items-center justify-center px-4 overflow-hidden bg-[var(--dashboard-bg)]'>
       {/* Background */}
-      <div className='absolute inset-0 bg-gradient-to-br from-[#0A0118] via-[#1a0b2e] to-[#0A0118]' />
+      <div className='absolute inset-0 bg-gradient-to-br from-[var(--dashboard-bg)] via-[var(--dashboard-bg-secondary)] to-[var(--dashboard-bg)]' />
       
       {/* Animated Loader */}
       <div className='relative z-10 mb-12'>
@@ -279,7 +279,7 @@ export default function ComputingPage() {
 
       {/* Loading Message */}
       <div className='relative z-10 text-center space-y-4'>
-        <p className='text-2xl text-cyan-300 font-light tracking-wide animate-fade-in'>
+        <p className='text-3xl text-[var(--dashboard-accent)] font-light tracking-wide animate-fade-in'>
           {loadingMessages[messageIndex]}
         </p>
         

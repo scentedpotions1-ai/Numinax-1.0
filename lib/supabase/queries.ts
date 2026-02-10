@@ -518,7 +518,7 @@ export async function isSubject(supabase?: SupabaseClient): Promise<boolean> {
   const { data: purchases, error: purchaseError } = await client
     .from('purchases')
     .select('id')
-    .eq('profile_id', user.id)
+    .or(`user_id.eq.${user.id},profile_id.eq.${user.id}`)
     .limit(1)
 
   if (!purchaseError && purchases && purchases.length > 0) {
@@ -529,7 +529,7 @@ export async function isSubject(supabase?: SupabaseClient): Promise<boolean> {
   const { data: subscription, error: subError } = await client
     .from('subscriptions')
     .select('id')
-    .eq('profile_id', user.id)
+    .or(`user_id.eq.${user.id},profile_id.eq.${user.id}`)
     .eq('status', 'active')
     .limit(1)
 
@@ -537,16 +537,14 @@ export async function isSubject(supabase?: SupabaseClient): Promise<boolean> {
     return true
   }
 
-  // Check if user has a subject record with ECM type (calculated constitution)
-  const { data: subject } = await client
-    .from('subjects')
-    .select('id, ecm_type')
-    .eq('owner_profile_id', user.id)
-    .eq('is_active', true)
-    .not('ecm_type', 'is', null)
+  // Check for a constitutional chart tied to the user
+  const { data: charts } = await client
+    .from('constitutional_charts')
+    .select('id, subject_id, subjects!inner(owner_profile_id)')
+    .eq('subjects.owner_profile_id', user.id)
     .limit(1)
 
-  return subject !== null && subject.length > 0
+  return !!charts && charts.length > 0
 }
 
 export async function getDashboardRoute(supabase?: SupabaseClient): Promise<string> {

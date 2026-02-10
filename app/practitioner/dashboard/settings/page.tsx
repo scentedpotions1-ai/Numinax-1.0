@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { 
   ArrowLeft, 
@@ -26,6 +26,7 @@ import { useProfile } from '@/hooks/useProfile'
 import { useUser } from '@/hooks/useUser'
 import { updateProfile } from '@/lib/supabase/queries'
 import { useQueryClient } from '@tanstack/react-query'
+import { createClient } from '@/lib/supabase/client'
 
 type SettingsTab = 'profile' | 'practice' | 'notifications' | 'billing'
 
@@ -34,6 +35,7 @@ export default function SettingsPage() {
   const { data: stats } = usePractitionerStats()
   const { data: profile, isLoading: profileLoading } = useProfile(user?.id)
   const queryClient = useQueryClient()
+  const supabase = useMemo(() => createClient(), [])
   
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile')
   const [isSaving, setIsSaving] = useState(false)
@@ -69,6 +71,26 @@ export default function SettingsPage() {
         email: profile.email || user?.email || ''
       }))
     }
+    const storedProfile = user?.user_metadata?.practitioner_profile
+    if (storedProfile) {
+      setProfileForm(prev => ({
+        ...prev,
+        phone: storedProfile.phone || '',
+        bio: storedProfile.bio || ''
+      }))
+    }
+    const storedPractice = user?.user_metadata?.practitioner_practice
+    if (storedPractice) {
+      setPracticeForm({
+        clinic_name: storedPractice.clinic_name || '',
+        clinic_address: storedPractice.clinic_address || '',
+        specializations: storedPractice.specializations || '',
+        website: storedPractice.website || ''
+      })
+    }
+    if (user?.user_metadata?.notification_settings) {
+      setNotificationSettings(user.user_metadata.notification_settings)
+    }
   }, [profile, user])
 
   const tabs: { id: SettingsTab; label: string; icon: React.ReactNode }[] = [
@@ -81,10 +103,25 @@ export default function SettingsPage() {
   const handleSaveProfile = async () => {
     setIsSaving(true)
     try {
+      if (!user) {
+        throw new Error('Not authenticated')
+      }
       await updateProfile({
         full_name: profileForm.full_name,
         email: profileForm.email
       })
+      const { error } = await supabase.auth.updateUser({
+        data: {
+          ...user.user_metadata,
+          practitioner_profile: {
+            phone: profileForm.phone,
+            bio: profileForm.bio
+          }
+        }
+      })
+      if (error) {
+        throw error
+      }
       // Invalidate and refetch profile data
       queryClient.invalidateQueries({ queryKey: ['profile', user?.id] })
       setSuccessMessage('Profile updated successfully')
@@ -99,20 +136,60 @@ export default function SettingsPage() {
 
   const handleSavePractice = async () => {
     setIsSaving(true)
-    // TODO: Implement save practice settings
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    setIsSaving(false)
-    setSuccessMessage('Practice settings updated successfully')
-    setTimeout(() => setSuccessMessage(null), 3000)
+    try {
+      if (!user) {
+        throw new Error('Not authenticated')
+      }
+      const { error } = await supabase.auth.updateUser({
+        data: {
+          ...user.user_metadata,
+          practitioner_practice: {
+            clinic_name: practiceForm.clinic_name,
+            clinic_address: practiceForm.clinic_address,
+            specializations: practiceForm.specializations,
+            website: practiceForm.website
+          }
+        }
+      })
+      if (error) {
+        throw error
+      }
+      setSuccessMessage('Practice settings updated successfully')
+    } catch (error) {
+      console.error('Failed to save practice settings:', error)
+      setSuccessMessage('Failed to save practice settings')
+    } finally {
+      setIsSaving(false)
+      setTimeout(() => setSuccessMessage(null), 3000)
+    }
   }
 
   const handleSaveNotifications = async () => {
     setIsSaving(true)
-    // TODO: Implement save notification settings
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    setIsSaving(false)
-    setSuccessMessage('Notification preferences updated successfully')
-    setTimeout(() => setSuccessMessage(null), 3000)
+    try {
+      if (!user) {
+        throw new Error('Not authenticated')
+      }
+
+      const { error } = await supabase.auth.updateUser({
+        data: {
+          ...user.user_metadata,
+          notification_settings: notificationSettings,
+        }
+      })
+
+      if (error) {
+        throw error
+      }
+
+      setSuccessMessage('Notification preferences updated successfully')
+    } catch (error) {
+      console.error('Failed to save notifications:', error)
+      setSuccessMessage('Failed to update notification preferences')
+    } finally {
+      setIsSaving(false)
+      setTimeout(() => setSuccessMessage(null), 3000)
+    }
   }
 
   return (
@@ -384,8 +461,12 @@ export default function SettingsPage() {
                   )}
 
                   <div className="mt-6 flex gap-3">
-                    <Button variant="outline">View Plans</Button>
-                    <Button>Upgrade Plan</Button>
+                    <Button variant="outline" asChild>
+                      <Link href="/pricing">View Plans</Link>
+                    </Button>
+                    <Button asChild>
+                      <Link href="/subscription">Upgrade Plan</Link>
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
@@ -402,7 +483,9 @@ export default function SettingsPage() {
                     <p className="text-[var(--dashboard-text-secondary)] mb-4">
                       Payment methods are managed through our secure payment portal
                     </p>
-                    <Button variant="outline">Manage Payment Methods</Button>
+                    <Button variant="outline" asChild>
+                      <Link href="/subscription">Manage Payment Methods</Link>
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
@@ -419,7 +502,9 @@ export default function SettingsPage() {
                     <p className="text-[var(--dashboard-text-secondary)] mb-4">
                       View your billing history and download invoices
                     </p>
-                    <Button variant="outline">View Billing Portal</Button>
+                    <Button variant="outline" asChild>
+                      <Link href="/subscription">View Billing Portal</Link>
+                    </Button>
                   </div>
                 </CardContent>
               </Card>

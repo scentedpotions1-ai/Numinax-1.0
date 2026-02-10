@@ -29,6 +29,7 @@ export default function CheckoutPage() {
   const [cartItems, setCartItems] = useState<CartItem[]>([])
   const [loading, setLoading] = useState(true)
   const [processing, setProcessing] = useState(false)
+  const [nameParts, setNameParts] = useState({ first: '', middle: '', last: '' })
   const [formData, setFormData] = useState({
     email: '',
     fullName: '',
@@ -46,6 +47,11 @@ export default function CheckoutPage() {
   useEffect(() => {
     loadCheckoutData()
   }, [])
+
+  useEffect(() => {
+    const combinedName = [nameParts.first, nameParts.middle, nameParts.last].filter(Boolean).join(' ').trim()
+    setFormData(prev => ({ ...prev, fullName: combinedName }))
+  }, [nameParts])
 
   const loadCheckoutData = async () => {
     const { data: { user } } = await supabase.auth.getUser()
@@ -93,6 +99,13 @@ export default function CheckoutPage() {
       .single()
 
     if (profileData) {
+      if (profileData.full_name) {
+        const parts = profileData.full_name.trim().split(/\s+/)
+        const first = parts[0] || ''
+        const last = parts.length > 1 ? parts[parts.length - 1] : ''
+        const middle = parts.length > 2 ? parts.slice(1, -1).join(' ') : ''
+        setNameParts({ first, middle, last })
+      }
       setFormData(prev => ({
         ...prev,
         email: profileData.email || '',
@@ -190,16 +203,39 @@ export default function CheckoutPage() {
                       placeholder='you@example.com'
                     />
                   </div>
-                  <div className='space-y-2'>
-                    <Label htmlFor='fullName' className='text-foreground'>Full Name</Label>
-                    <Input
-                      id='fullName'
-                      type='text'
-                      required
-                      value={formData.fullName}
-                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      placeholder='John Doe'
-                    />
+                  <div className='grid md:grid-cols-3 gap-4'>
+                    <div className='space-y-2'>
+                      <Label htmlFor='firstName' className='text-foreground'>First Name</Label>
+                      <Input
+                        id='firstName'
+                        type='text'
+                        required
+                        value={nameParts.first}
+                        onChange={(e) => setNameParts(prev => ({ ...prev, first: e.target.value }))}
+                        placeholder='John'
+                      />
+                    </div>
+                    <div className='space-y-2'>
+                      <Label htmlFor='middleName' className='text-foreground'>Middle Name</Label>
+                      <Input
+                        id='middleName'
+                        type='text'
+                        value={nameParts.middle}
+                        onChange={(e) => setNameParts(prev => ({ ...prev, middle: e.target.value }))}
+                        placeholder='A.'
+                      />
+                    </div>
+                    <div className='space-y-2'>
+                      <Label htmlFor='lastName' className='text-foreground'>Last Name</Label>
+                      <Input
+                        id='lastName'
+                        type='text'
+                        required
+                        value={nameParts.last}
+                        onChange={(e) => setNameParts(prev => ({ ...prev, last: e.target.value }))}
+                        placeholder='Doe'
+                      />
+                    </div>
                   </div>
                 </CardContent>
               </Card>

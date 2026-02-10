@@ -1,163 +1,13 @@
 ﻿import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  Activity,
-  Apple,
-  ArrowRight,
-  Calendar,
-  Dna,
-  Droplet,
-  Dumbbell,
-  FileText,
-  Flame,
-  FlaskConical,
-  Heart,
-  LineChart,
-  Pill,
-  ShieldAlert,
-  Wind,
-} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { createClient } from '@/lib/supabase/server'
 import { OnboardingPrompt } from '@/components/OnboardingPrompt'
 import { getDashboardRoute } from '@/lib/supabase/queries'
-
-const dashboardCards = [
-  {
-    id: 1,
-    icon: Dna,
-    title: 'Constitutional Genotype Overview',
-    description: 'Explore your complete elemental composition and constitutional blueprint with interactive visualization.',
-    href: '/dashboard/genotype',
-    color: 'purple',
-  },
-  {
-    id: 2,
-    icon: Apple,
-    title: 'Therapeutic Foods & Dietary Protocol',
-    description: 'Personalized food recommendations based on your constitutional type to optimize metabolic function.',
-    href: '/dashboard/diet',
-    color: 'green',
-  },
-  {
-    id: 3,
-    icon: ShieldAlert,
-    title: 'Contra-Indicated Foods & Neutralisation',
-    description: 'Foods to avoid or neutralize based on your constitution to prevent inflammatory responses.',
-    href: '/dashboard/contraindications',
-    color: 'red',
-  },
-  {
-    id: 4,
-    icon: Pill,
-    title: 'Constitutional Supplement & Herbal Recommendations',
-    description: 'Evidence-based supplement and botanical protocols tailored to your elemental imbalances.',
-    href: '/dashboard/supplements',
-    color: 'amber',
-  },
-  {
-    id: 5,
-    icon: Wind,
-    title: 'Olfactory Rebalancing Protocol',
-    description: 'Aromatic compounds and essential oils calibrated to your constitutional vulnerabilities.',
-    href: '/dashboard/aromatherapy',
-    color: 'cyan',
-  },
-  {
-    id: 6,
-    icon: Activity,
-    title: 'Respiratory & Autonomic Regulation',
-    description: 'Breathwork and nervous system modulation techniques for your constitutional pattern.',
-    href: '/dashboard/breathwork',
-    color: 'blue',
-  },
-  {
-    id: 7,
-    icon: Dumbbell,
-    title: 'Constitutional Movement & Exercise',
-    description: 'Movement prescriptions that build resilience instead of depletion for your specific physiology.',
-    href: '/dashboard/exercise',
-    color: 'orange',
-  },
-  {
-    id: 8,
-    icon: Calendar,
-    title: 'Chronobiological & Seasonal Timing',
-    description: 'Optimal windows for eating, sleeping, and detoxification based on your constitutional rhythms.',
-    href: '/dashboard/chronobiology',
-    color: 'indigo',
-  },
-  {
-    id: 9,
-    icon: Flame,
-    title: 'Constitutional Allergy & Sensitivity Analysis',
-    description: 'Predicted sensitivities and allergen patterns based on your elemental constitution.',
-    href: '/dashboard/allergies',
-    color: 'rose',
-  },
-  {
-    id: 10,
-    icon: Heart,
-    title: 'Sexual & Relational Compatibility',
-    description: 'Constitutional compatibility analysis for romantic and professional relationships.',
-    href: '/dashboard/compatibility',
-    color: 'pink',
-  },
-  {
-    id: 11,
-    icon: LineChart,
-    title: 'Epigenetic Modulation Dashboard',
-    description: 'Track your constitutional optimization progress with biomarker-inspired metrics.',
-    href: '/dashboard/epigenetics',
-    color: 'emerald',
-  },
-  {
-    id: 12,
-    icon: FlaskConical,
-    title: 'Lifestyle Compliance & Habit Tracking',
-    description: 'Monitor adherence to your constitutional protocol with intelligent feedback loops.',
-    href: '/dashboard/habits',
-    color: 'violet',
-  },
-  {
-    id: 13,
-    icon: Droplet,
-    title: 'Counteraction Library',
-    description: 'Emergency protocols for acute constitutional imbalances and reactive states.',
-    href: '/dashboard/counteractions',
-    color: 'teal',
-  },
-  {
-    id: 14,
-    icon: FileText,
-    title: 'Report Generation & Export',
-    description: 'Generate comprehensive PDF reports of your constitutional analysis and protocols.',
-    href: '/dashboard/reports',
-    color: 'slate',
-  },
-]
-
-const getColorClasses = (color: string) => {
-  const colors: Record<string, { bg: string; text: string; border: string }> = {
-    purple: { bg: 'bg-purple-500/20', text: 'text-purple-400', border: 'border-purple-500/30' },
-    green: { bg: 'bg-green-500/20', text: 'text-green-400', border: 'border-green-500/30' },
-    red: { bg: 'bg-red-500/20', text: 'text-red-400', border: 'border-red-500/30' },
-    amber: { bg: 'bg-amber-500/20', text: 'text-amber-400', border: 'border-amber-500/30' },
-    cyan: { bg: 'bg-cyan-500/20', text: 'text-cyan-400', border: 'border-cyan-500/30' },
-    blue: { bg: 'bg-blue-500/20', text: 'text-blue-400', border: 'border-blue-500/30' },
-    orange: { bg: 'bg-orange-500/20', text: 'text-orange-400', border: 'border-orange-500/30' },
-    indigo: { bg: 'bg-indigo-500/20', text: 'text-indigo-400', border: 'border-indigo-500/30' },
-    rose: { bg: 'bg-rose-500/20', text: 'text-rose-400', border: 'border-rose-500/30' },
-    pink: { bg: 'bg-pink-500/20', text: 'text-pink-400', border: 'border-pink-500/30' },
-    emerald: { bg: 'bg-emerald-500/20', text: 'text-emerald-400', border: 'border-emerald-500/30' },
-    violet: { bg: 'bg-violet-500/20', text: 'text-violet-400', border: 'border-violet-500/30' },
-    teal: { bg: 'bg-teal-500/20', text: 'text-teal-400', border: 'border-teal-500/30' },
-    slate: { bg: 'bg-slate-500/20', text: 'text-slate-400', border: 'border-slate-500/30' },
-  }
-  return colors[color] || colors.purple
-}
+import { DASHBOARD_SECTIONS } from '@/lib/dashboardSections'
+import { SectionGrid } from '@/components/SectionGrid'
 
 export default async function DashboardPage() {
   const supabase = await createClient()
@@ -200,6 +50,25 @@ export default async function DashboardPage() {
     .maybeSingle()
 
   const genotype = clientData?.ecm_type || 'Not yet calculated'
+
+  const [{ data: subscription }, { data: purchases }] = await Promise.all([
+    supabase
+      .from('subscriptions')
+      .select('id')
+      .eq('user_id', user.id)
+      .eq('status', 'active')
+      .limit(1),
+    supabase
+      .from('purchases')
+      .select('id')
+      .or(`user_id.eq.${user.id},profile_id.eq.${user.id}`)
+      .limit(1),
+  ])
+
+  const hasPremiumAccess = (subscription?.length || 0) > 0 || (purchases?.length || 0) > 0
+  const lockedIds = hasPremiumAccess
+    ? []
+    : DASHBOARD_SECTIONS.filter((section) => section.id !== 'genotype').map((section) => section.id)
 
   return (
     <div className='relative min-h-screen py-8 px-4 md:px-6 overflow-hidden'>
@@ -257,40 +126,7 @@ export default async function DashboardPage() {
         )}
 
         {/* 14 Dashboard Cards */}
-        <div className='space-y-4'>
-          {dashboardCards.map((card) => {
-            const Icon = card.icon
-            const colors = getColorClasses(card.color)
-
-            return (
-              <Card
-                key={card.id}
-                className='bg-card/40 backdrop-blur-md border-border hover:border-purple-500/50 transition-all duration-300 group cursor-pointer'
-              >
-                <Link href={card.href}>
-                  <CardHeader>
-                    <div className='flex items-start justify-between'>
-                      <div className='flex items-start space-x-4'>
-                        <div className={`p-3 rounded-xl ${colors.bg} shrink-0`}>
-                          <Icon className={`h-6 w-6 ${colors.text}`} />
-                        </div>
-                        <div className='flex-1'>
-                          <CardTitle className='text-xl text-[#FAFAFA] mb-2 group-hover:text-purple-400 transition-colors'>
-                            {card.title}
-                          </CardTitle>
-                          <CardDescription className='text-base text-gray-400'>
-                            {card.description}
-                          </CardDescription>
-                        </div>
-                      </div>
-                      <ArrowRight className='h-5 w-5 text-muted-foreground group-hover:text-purple-400 group-hover:translate-x-1 transition-all shrink-0' />
-                    </div>
-                  </CardHeader>
-                </Link>
-              </Card>
-            )
-          })}
-        </div>
+        <SectionGrid lockedIds={lockedIds} />
       </div>
     </div>
   )

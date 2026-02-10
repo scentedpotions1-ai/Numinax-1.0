@@ -106,17 +106,23 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     }
     
     const body = await request.json()
-    const { full_name, birth_date, birth_time, birth_place } = body
+    const { full_name, birth_date, birth_time, birth_place, is_active } = body
+    
+    const updates: Record<string, unknown> = {}
+    if (typeof full_name === 'string') updates.full_name = full_name
+    if (typeof birth_date === 'string') updates.birth_date = birth_date
+    if (typeof birth_time === 'string' || birth_time === null) updates.birth_time = birth_time
+    if (typeof birth_place === 'string' || birth_place === null) updates.birth_place = birth_place
+    if (typeof is_active === 'boolean') updates.is_active = is_active
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json({ error: 'No valid fields to update' }, { status: 400 })
+    }
     
     // Update subject (RLS will enforce permissions)
     const { data: subject, error } = await supabase
       .from('subjects')
-      .update({
-        full_name,
-        birth_date,
-        birth_time,
-        birth_place
-      })
+      .update(updates)
       .eq('id', id)
       .select()
       .single()

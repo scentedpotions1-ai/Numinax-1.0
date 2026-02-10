@@ -30,10 +30,10 @@ export default function WelcomePage() {
   }
 
   return (
-    <div className='relative min-h-screen flex items-center justify-center px-4 overflow-hidden'>
-      {/* Cosmic background */}
-      <div className='absolute inset-0 bg-gradient-to-br from-[#0A0118] via-[#1a0b2e] to-[#0A0118]' />
-      <div className='absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent' />
+    <div className='relative min-h-screen flex items-center justify-center px-4 overflow-hidden bg-[var(--dashboard-bg)]'>
+      {/* Themed background */}
+      <div className='absolute inset-0 bg-gradient-to-br from-[var(--dashboard-bg)] via-[var(--dashboard-bg-secondary)] to-[var(--dashboard-bg)]' />
+      <div className='absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[var(--dashboard-accent)]/15 via-transparent to-transparent' />
       
       {/* Animated particles */}
       <div className='absolute inset-0 opacity-30'>
@@ -53,14 +53,14 @@ export default function WelcomePage() {
         ))}
       </div>
 
-      <Card className='relative z-10 w-full max-w-md bg-black/40 backdrop-blur-xl border-purple-500/20 shadow-2xl'>
+      <Card className='relative z-10 w-full max-w-md bg-[var(--dashboard-card)]/70 backdrop-blur-xl border-[var(--dashboard-card-border)] shadow-2xl'>
         <div className='p-8 space-y-8'>
           {/* Header */}
           <div className='text-center space-y-3'>
-            <h1 className='text-2xl md:text-3xl font-["Playfair_Display"] font-bold bg-gradient-to-r from-[#FCD34D] via-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent'>
+            <h1 className='text-3xl md:text-4xl font-["Playfair_Display"] font-bold bg-gradient-to-r from-[#FCD34D] via-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent'>
               Give us the exact time and place of your birth
             </h1>
-            <p className='text-gray-400 text-base md:text-lg'>
+            <p className='text-[var(--dashboard-text-secondary)] text-lg md:text-xl'>
               We use that single data point — the same way a master physician once used pulse diagnosis — to calculate your lifelong constitutional genotype.
             </p>
           </div>
@@ -121,14 +121,14 @@ export default function WelcomePage() {
                 <div className='w-full border-t border-gray-600' />
               </div>
               <div className='relative flex justify-center text-sm'>
-                <span className='px-2 bg-black/40 text-gray-400'>or</span>
+                <span className='px-2 bg-[var(--dashboard-card)]/70 text-[var(--dashboard-text-muted)]'>or</span>
               </div>
             </div>
 
             <Button
               asChild
               variant='outline'
-              className='w-full h-12 border-purple-500/30 hover:border-purple-500/50 hover:bg-purple-500/10'
+              className='w-full h-12 border-[var(--dashboard-accent-purple)]/30 hover:border-[var(--dashboard-accent-purple)]/50 hover:bg-[var(--dashboard-accent-purple)]/10'
             >
               <Link href='/signup'>
                 <Mail className='w-5 h-5 mr-2' />
@@ -138,9 +138,9 @@ export default function WelcomePage() {
           </div>
 
           {/* Footer */}
-          <div className='text-center text-sm text-gray-400'>
+          <div className='text-center text-sm text-[var(--dashboard-text-muted)]'>
             Already have an account?{' '}
-            <Link href='/login' className='text-cyan-400 hover:text-cyan-300 font-medium'>
+            <Link href='/login' className='text-[var(--dashboard-accent)] hover:opacity-90 font-medium'>
               Sign in
             </Link>
           </div>

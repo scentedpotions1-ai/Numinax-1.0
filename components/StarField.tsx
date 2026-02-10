@@ -40,8 +40,20 @@ export function StarField() {
       starDiv.style.animationDelay = `${Math.random() * 3}s`;
       starDiv.style.animationDuration = `${Math.random() * 2 + 2}s`;
       
-      const size = Math.random() * 8 + 6;
-      starDiv.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" fill="#C4B5FD" fill-opacity="0.3" viewBox="0 0 256 256"><path d="M240,128a15.79,15.79,0,0,1-10.5,15l-63.44,23.07L143,229.5a16,16,0,0,1-30,0L89.93,166.06,26.5,143a16,16,0,0,1,0-30L89.93,89.94,113,26.5a16,16,0,0,1,30,0l23.07,63.44L229.5,113A15.79,15.79,0,0,1,240,128Z"></path></svg>`;
+      const size = Math.random() * 10 + 8;
+      starDiv.style.width = `${size}px`;
+      starDiv.style.height = `${size}px`;
+      starDiv.style.opacity = `${Math.random() * 0.35 + 0.15}`;
+
+      const starImg = document.createElement('img');
+      starImg.src = '/LOGO.png';
+      starImg.alt = '';
+      starImg.decoding = 'async';
+      starImg.style.width = '100%';
+      starImg.style.height = '100%';
+      starImg.style.objectFit = 'contain';
+      starImg.style.filter = 'saturate(0.8)';
+      starDiv.appendChild(starImg);
       
       container.appendChild(starDiv);
 

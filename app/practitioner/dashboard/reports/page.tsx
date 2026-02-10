@@ -25,6 +25,8 @@ export default function ReportsPage() {
   const { data: subjects } = usePractitionerSubjects()
   const [searchQuery, setSearchQuery] = useState('')
   const [filterFormat, setFilterFormat] = useState<'all' | 'pdf' | 'json'>('all')
+  const [sendingReportId, setSendingReportId] = useState<string | null>(null)
+  const [sendMessage, setSendMessage] = useState<string | null>(null)
 
   // Flatten all reports from all subjects
   const allReports = subjects?.flatMap(subject => 
@@ -81,6 +83,46 @@ export default function ReportsPage() {
   const totalReports = allReports.length
   const pdfReports = allReports.filter(r => r.format === 'pdf').length
   const sentReports = allReports.filter(r => r.send_logs && r.send_logs.length > 0).length
+
+  const getDownloadHref = (report: Report) => {
+    if (!report.pdf_path) return null
+    return report.pdf_path
+  }
+
+  const handleSendReport = async (report: Report & { subject_id: string; subject_name: string }) => {
+    const recipientInput = globalThis.prompt('Enter recipient email(s), separated by commas:')
+    if (!recipientInput) return
+
+    const recipients = recipientInput
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean)
+
+    if (recipients.length === 0) return
+
+    setSendingReportId(report.id)
+    setSendMessage(null)
+
+    try {
+      const res = await fetch(`/api/practitioner/subjects/${report.subject_id}/reports/${report.id}/send`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ recipients, status: 'sent' })
+      })
+
+      if (!res.ok) {
+        const data = await res.json()
+        throw new Error(data.error || 'Failed to log report send')
+      }
+
+      setSendMessage(`Send logged for ${report.subject_name}`)
+    } catch (err: any) {
+      console.error('Failed to send report:', err)
+      setSendMessage(err.message || 'Failed to log report send')
+    } finally {
+      setSendingReportId(null)
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -179,10 +221,16 @@ export default function ReportsPage() {
       </div>
 
       {/* Reports List */}
+      {sendMessage && (
+        <div className="rounded-lg border border-[var(--dashboard-card-border)] bg-[var(--dashboard-card)] px-4 py-3 text-sm text-[var(--dashboard-text-secondary)]">
+          {sendMessage}
+        </div>
+      )}
       {sortedReports.length > 0 ? (
         <div className="space-y-3">
           {sortedReports.map((report) => {
             const latestSend = report.send_logs?.[0]
+            const downloadHref = getDownloadHref(report)
             return (
               <Card key={report.id}>
                 <CardContent className="p-4">
@@ -207,7 +255,7 @@ export default function ReportsPage() {
                           <div className="flex items-center gap-2 mt-2">
                             {getStatusIcon(latestSend.status)}
                             <span className="text-sm text-[var(--dashboard-text-secondary)]">
-                              Sent to {latestSend.recipient_email}
+                              Sent to {latestSend.recipients?.join(', ') || 'recipients'}
                             </span>
                             {getStatusBadge(latestSend.status)}
                           </div>
@@ -218,13 +266,26 @@ export default function ReportsPage() {
                       <Badge variant="outline" className="uppercase text-xs">
                         {report.format}
                       </Badge>
-                      <Button variant="outline" size="sm">
-                        <Download className="h-4 w-4 mr-2" />
-                        Download
-                      </Button>
-                      <Button size="sm">
+                      {downloadHref ? (
+                        <Button variant="outline" size="sm" asChild>
+                          <a href={downloadHref} target="_blank" rel="noreferrer">
+                            <Download className="h-4 w-4 mr-2" />
+                            Download
+                          </a>
+                        </Button>
+                      ) : (
+                        <Button variant="outline" size="sm" disabled title="No PDF available">
+                          <Download className="h-4 w-4 mr-2" />
+                          Download
+                        </Button>
+                      )}
+                      <Button
+                        size="sm"
+                        onClick={() => handleSendReport(report)}
+                        disabled={sendingReportId === report.id}
+                      >
                         <Send className="h-4 w-4 mr-2" />
-                        Send
+                        {sendingReportId === report.id ? 'Sending...' : 'Send'}
                       </Button>
                     </div>
                   </div>

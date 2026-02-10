@@ -1,14 +1,14 @@
-﻿'use client'
+'use client'
 
-import { useState, useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Sparkles, Mail } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { getDashboardRoute } from '@/lib/supabase/queries'
 
@@ -20,6 +20,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [useMagicLink, setUseMagicLink] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
 
@@ -37,12 +38,12 @@ export default function LoginPage() {
     if (error) {
       setError(error.message)
       setLoading(false)
-    } else {
-      // Get appropriate dashboard route based on user role
-      const dashboardRoute = await getDashboardRoute(supabase)
-      router.push(dashboardRoute)
-      router.refresh()
+      return
     }
+
+    const dashboardRoute = await getDashboardRoute(supabase)
+    router.push(dashboardRoute)
+    router.refresh()
   }
 
   const handleMagicLinkLogin = async (e: React.FormEvent) => {
@@ -60,26 +61,23 @@ export default function LoginPage() {
       })
 
       if (error) {
-        console.error('Magic link error:', error)
-        // Provide more helpful error message for common issues
         if (error.message.includes('Invalid API key') || error.message.includes('API key')) {
           setError('Email authentication is not properly configured. Please contact support.')
         } else {
           setError(error.message)
         }
         setLoading(false)
-      } else {
-        setSuccess('Check your email for the magic link!')
-        setLoading(false)
+        return
       }
+
+      setSuccess('Check your email for the magic link!')
+      setLoading(false)
     } catch (err: any) {
       console.error('Magic link exception:', err)
       setError('An unexpected error occurred. Please try again.')
       setLoading(false)
     }
   }
-
-  const handleSubmit = useMagicLink ? handleMagicLinkLogin : handlePasswordLogin
 
   const handleGoogleLogin = async () => {
     setError('')
@@ -98,7 +96,6 @@ export default function LoginPage() {
         setError(error.message)
         setGoogleLoading(false)
       }
-      // If successful, user will be redirected to Google
     } catch (err: any) {
       console.error('Google login exception:', err)
       setError('An unexpected error occurred. Please try again.')
@@ -106,49 +103,86 @@ export default function LoginPage() {
     }
   }
 
+  const handleSubmit = useMagicLink ? handleMagicLinkLogin : handlePasswordLogin
+
   return (
-    <div className='relative min-h-screen flex flex-col justify-center py-8 px-6 overflow-hidden'>
+    <div className='relative min-h-screen flex flex-col justify-center py-8 px-6 overflow-hidden bg-[var(--dashboard-bg)]'>
       <div className='sm:mx-auto sm:w-full sm:max-w-md relative z-10'>
         <div className='flex justify-center items-center gap-3 mb-8'>
           <Image src='/LOGO.png' alt='Numinax' width={48} height={48} className='object-contain' />
-          <h1 className='text-3xl font-bold font-[\"Playfair_Display\"] bg-gradient-to-r from-[#FCD34D] via-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent'>
+          <h1 className='text-3xl font-bold font-["Playfair_Display"] bg-gradient-to-r from-[#FCD34D] via-[#9F7AEA] to-[#22d3ee] bg-clip-text text-transparent'>
             Numinax
           </h1>
         </div>
 
-        <Card className='bg-card/40 backdrop-blur-md border-border'>
+        <Card className='bg-[var(--dashboard-card)]/70 backdrop-blur-md border-[var(--dashboard-card-border)]'>
           <CardHeader className='space-y-1'>
             <CardTitle className='text-2xl text-center text-foreground'>Welcome back</CardTitle>
-            <CardDescription className='text-center text-muted-foreground'>
+            <CardDescription className='text-center text-[var(--dashboard-text-secondary)]'>
               {useMagicLink ? 'Sign in with a magic link' : 'Sign in to your account to continue'}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form className='space-y-4' onSubmit={handleSubmit}>
               {error && (
-                <div className='bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-md text-sm backdrop-blur-md'>
+                <div
+                  role='alert'
+                  className='bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-md text-sm backdrop-blur-md'
+                >
                   {error}
                 </div>
               )}
 
               {success && (
-                <div className='bg-green-500/10 border border-green-500/30 text-green-600 px-4 py-3 rounded-md text-sm backdrop-blur-md'>
+                <div
+                  role='status'
+                  className='bg-green-500/10 border border-green-500/30 text-green-600 px-4 py-3 rounded-md text-sm backdrop-blur-md'
+                >
                   {success}
                 </div>
               )}
 
+              <div className='grid grid-cols-2 gap-2 p-1 rounded-lg bg-[var(--dashboard-bg-secondary)] border border-[var(--dashboard-card-border)]'>
+                <button
+                  type='button'
+                  onClick={() => setUseMagicLink(false)}
+                  className={`rounded-md py-2 text-sm font-medium transition-colors ${
+                    useMagicLink
+                      ? 'text-[var(--dashboard-text-secondary)] hover:text-[var(--dashboard-text-primary)]'
+                      : 'bg-[var(--dashboard-card)] text-[var(--dashboard-text-primary)] shadow'
+                  }`}
+                >
+                  Password
+                </button>
+                <button
+                  type='button'
+                  onClick={() => setUseMagicLink(true)}
+                  className={`rounded-md py-2 text-sm font-medium transition-colors ${
+                    useMagicLink
+                      ? 'bg-[var(--dashboard-card)] text-[var(--dashboard-text-primary)] shadow'
+                      : 'text-[var(--dashboard-text-secondary)] hover:text-[var(--dashboard-text-primary)]'
+                  }`}
+                >
+                  Magic link
+                </button>
+              </div>
+
               <div className='space-y-2'>
                 <Label htmlFor='email'>Email address</Label>
-                <Input
-                  id='email'
-                  name='email'
-                  type='email'
-                  autoComplete='email'
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder='you@example.com'
-                />
+                <div className='relative'>
+                  <Mail className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--dashboard-text-muted)]' />
+                  <Input
+                    id='email'
+                    name='email'
+                    type='email'
+                    autoComplete='email'
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder='you@example.com'
+                    className='pl-10 h-12 text-base'
+                  />
+                </div>
               </div>
 
               {!useMagicLink && (
@@ -157,38 +191,51 @@ export default function LoginPage() {
                     <Label htmlFor='password'>Password</Label>
                     <Link
                       href='/forgot-password'
-                      className='text-xs text-purple-600 hover:text-purple-500 hover:underline'
+                      className='text-xs text-[var(--dashboard-accent-purple)] hover:underline'
                     >
                       Forgot password?
                     </Link>
                   </div>
-                  <Input
-                    id='password'
-                    name='password'
-                    type='password'
-                    autoComplete='current-password'
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
+                  <div className='relative'>
+                    <Lock className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--dashboard-text-muted)]' />
+                    <Input
+                      id='password'
+                      name='password'
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete='current-password'
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className='pl-10 pr-12 h-12 text-base'
+                    />
+                    <button
+                      type='button'
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className='absolute right-3 top-1/2 -translate-y-1/2 text-[var(--dashboard-text-muted)] hover:text-[var(--dashboard-text-secondary)]'
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff className='h-4 w-4' /> : <Eye className='h-4 w-4' />}
+                    </button>
+                  </div>
                 </div>
               )}
 
+              {useMagicLink && (
+                <p className='text-sm text-[var(--dashboard-text-secondary)]'>
+                  We will email you a one-time sign-in link. No password needed.
+                </p>
+              )}
+
               <Button type='submit' className='w-full' disabled={loading}>
-                {(() => {
-                  if (loading) {
-                    return useMagicLink ? 'Sending magic link...' : 'Signing in...'
-                  }
-                  return useMagicLink ? 'Send magic link' : 'Sign in'
-                })()}
+                {loading ? (useMagicLink ? 'Sending magic link...' : 'Signing in...') : useMagicLink ? 'Send magic link' : 'Sign in'}
               </Button>
 
               <div className='relative'>
                 <div className='absolute inset-0 flex items-center'>
-                  <span className='w-full border-t border-gray-600' />
+                  <span className='w-full border-t border-[var(--dashboard-divider)]' />
                 </div>
                 <div className='relative flex justify-center text-xs uppercase'>
-                  <span className='bg-card px-2 text-gray-400'>Or continue with</span>
+                  <span className='bg-[var(--dashboard-card)] px-2 text-[var(--dashboard-text-muted)]'>Or continue with</span>
                 </div>
               </div>
 
@@ -220,19 +267,9 @@ export default function LoginPage() {
                 {googleLoading ? 'Connecting to Google...' : 'Continue with Google'}
               </Button>
 
-              <Button
-                type='button'
-                variant='outline'
-                className='w-full'
-                onClick={() => setUseMagicLink(!useMagicLink)}
-              >
-                <Mail className='h-4 w-4 mr-2' />
-                {useMagicLink ? 'Use password instead' : 'Use magic link'}
-              </Button>
-
-              <p className='text-center text-sm text-gray-600'>
+              <p className='text-center text-sm text-[var(--dashboard-text-secondary)]'>
                 Don't have an account?{' '}
-                <Link href='/signup' className='font-medium text-purple-600 hover:underline'>
+                <Link href='/signup' className='font-medium text-[var(--dashboard-accent-purple)] hover:underline'>
                   Sign up
                 </Link>
               </p>

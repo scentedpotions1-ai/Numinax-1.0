@@ -276,7 +276,7 @@ export default function AboutPage() {
               asChild
             >
               <Link href="/pricing">
-                Secure Your Founder Spot →
+                Secure your founder spot →
               </Link>
             </Button>
           </section>

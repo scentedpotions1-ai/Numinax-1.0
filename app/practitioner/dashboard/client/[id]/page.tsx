@@ -1,7 +1,8 @@
 'use client'
 
-import { useState, use } from 'react'
+import { useEffect, useState, use } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { 
   ArrowLeft, 
   FileText, 
@@ -22,6 +23,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useQueryClient } from '@tanstack/react-query'
 import { 
   usePractitionerSubject,
   useCreateChart,
@@ -47,18 +49,31 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
   const createAnnotation = useCreateAnnotation(subjectId)
   const createReport = useCreateReport(subjectId)
   const sendReport = useSendReport(subjectId)
+  const queryClient = useQueryClient()
+  const router = useRouter()
 
   const [activeTab, setActiveTab] = useState<TabType>('overview')
   const [showNewAnnotation, setShowNewAnnotation] = useState(false)
   const [showNewReport, setShowNewReport] = useState(false)
+  const [isEditing, setIsEditing] = useState(false)
+  const [isSavingEdit, setIsSavingEdit] = useState(false)
+  const [isArchiving, setIsArchiving] = useState(false)
+  const [sendingReportId, setSendingReportId] = useState<string | null>(null)
+  const [expandedChartId, setExpandedChartId] = useState<string | null>(null)
   const [annotationForm, setAnnotationForm] = useState({
     content: '',
     visibility: 'practitioner_only' as AnnotationVisibility
   })
   const [reportForm, setReportForm] = useState({
-    title: '',
-    content_snapshot: {} as Record<string, unknown>,
-    format: 'pdf' as const
+    chart_id: '',
+    template_version: 'v1',
+    includes_annotations: false
+  })
+  const [editForm, setEditForm] = useState({
+    full_name: '',
+    birth_date: '',
+    birth_time: '',
+    birth_place: ''
   })
 
   const tabs: { id: TabType; label: string; count?: number }[] = [
@@ -133,6 +148,113 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
     }
   }
 
+  useEffect(() => {
+    if (!client) return
+    setEditForm({
+      full_name: client.full_name || '',
+      birth_date: client.birth_date || '',
+      birth_time: client.birth_time || '',
+      birth_place: client.birth_place || ''
+    })
+
+    const latestChart = client.charts?.[0]
+    if (latestChart?.id) {
+      setReportForm(prev => ({ ...prev, chart_id: latestChart.id }))
+    }
+  }, [client])
+
+  const handleSaveEdit = async () => {
+    setIsSavingEdit(true)
+    try {
+      const res = await fetch(`/api/practitioner/subjects/${subjectId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          full_name: editForm.full_name,
+          birth_date: editForm.birth_date,
+          birth_time: editForm.birth_time || null,
+          birth_place: editForm.birth_place || null
+        })
+      })
+
+      if (!res.ok) {
+        const data = await res.json()
+        throw new Error(data.error || 'Failed to update client')
+      }
+
+      await queryClient.invalidateQueries({ queryKey: ['practitioner-subject', subjectId] })
+      setIsEditing(false)
+    } catch (err) {
+      console.error('Failed to update client:', err)
+    } finally {
+      setIsSavingEdit(false)
+    }
+  }
+
+  const handleArchive = async () => {
+    if (!globalThis.confirm('Archive this client? You can restore them later.')) return
+
+    setIsArchiving(true)
+    try {
+      const res = await fetch(`/api/practitioner/subjects/${subjectId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_active: false })
+      })
+
+      if (!res.ok) {
+        const data = await res.json()
+        throw new Error(data.error || 'Failed to archive client')
+      }
+
+      router.push('/practitioner/dashboard')
+    } catch (err) {
+      console.error('Failed to archive client:', err)
+    } finally {
+      setIsArchiving(false)
+    }
+  }
+
+  const handleCreateReport = async () => {
+    if (!reportForm.chart_id) return
+    try {
+      await createReport.mutateAsync({
+        chart_id: reportForm.chart_id,
+        template_version: reportForm.template_version,
+        includes_annotations: reportForm.includes_annotations
+      })
+      setShowNewReport(false)
+      await queryClient.invalidateQueries({ queryKey: ['practitioner-subject', subjectId] })
+    } catch (err) {
+      console.error('Failed to create report:', err)
+    }
+  }
+
+  const handleSendReport = async (report: Report) => {
+    const recipientInput = globalThis.prompt('Enter recipient email(s), separated by commas:')
+    if (!recipientInput) return
+
+    const recipients = recipientInput
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean)
+
+    if (recipients.length === 0) return
+
+    setSendingReportId(report.id)
+    try {
+      await sendReport.mutateAsync({
+        reportId: report.id,
+        recipients,
+        status: 'sent'
+      })
+    } catch (err) {
+      console.error('Failed to send report:', err)
+    } finally {
+      setSendingReportId(null)
+    }
+  }
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -178,14 +300,33 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm">
-            <Edit className="h-4 w-4 mr-2" />
-            Edit
-          </Button>
-          <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">
-            <Trash2 className="h-4 w-4 mr-2" />
-            Archive
-          </Button>
+          {isEditing ? (
+            <>
+              <Button variant="outline" size="sm" onClick={() => setIsEditing(false)} disabled={isSavingEdit}>
+                Cancel
+              </Button>
+              <Button size="sm" onClick={handleSaveEdit} disabled={isSavingEdit}>
+                {isSavingEdit ? 'Saving...' : 'Save'}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
+                <Edit className="h-4 w-4 mr-2" />
+                Edit
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-red-600 hover:text-red-700"
+                onClick={handleArchive}
+                disabled={isArchiving}
+              >
+                <Trash2 className="h-4 w-4 mr-2" />
+                {isArchiving ? 'Archiving...' : 'Archive'}
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -216,6 +357,52 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
       {/* Tab Content */}
       {activeTab === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {isEditing && (
+            <Card className="lg:col-span-3">
+              <CardHeader>
+                <CardTitle className="text-lg">Edit Client Details</CardTitle>
+                <CardDescription>Update core identity and birth data</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="edit_full_name">Full Name</Label>
+                    <Input
+                      id="edit_full_name"
+                      value={editForm.full_name}
+                      onChange={(e) => setEditForm(prev => ({ ...prev, full_name: e.target.value }))}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="edit_birth_date">Date of Birth</Label>
+                    <Input
+                      id="edit_birth_date"
+                      type="date"
+                      value={editForm.birth_date}
+                      onChange={(e) => setEditForm(prev => ({ ...prev, birth_date: e.target.value }))}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="edit_birth_time">Time of Birth</Label>
+                    <Input
+                      id="edit_birth_time"
+                      type="time"
+                      value={editForm.birth_time}
+                      onChange={(e) => setEditForm(prev => ({ ...prev, birth_time: e.target.value }))}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="edit_birth_place">Place of Birth</Label>
+                    <Input
+                      id="edit_birth_place"
+                      value={editForm.birth_place}
+                      onChange={(e) => setEditForm(prev => ({ ...prev, birth_place: e.target.value }))}
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
           {/* Birth Data Card */}
           <Card>
             <CardHeader>
@@ -384,9 +571,22 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
                       </div>
                       <div className="flex items-center gap-2">
                         {getChartStatusBadge(chart.status)}
-                        <Button variant="ghost" size="sm">View</Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setExpandedChartId(prev => prev === chart.id ? null : chart.id)}
+                        >
+                          {expandedChartId === chart.id ? 'Hide' : 'View'}
+                        </Button>
                       </div>
                     </div>
+                    {expandedChartId === chart.id && (
+                      <div className="mt-4 rounded-lg bg-[var(--dashboard-bg-secondary)] p-3 text-xs text-[var(--dashboard-text-secondary)]">
+                        <pre className="whitespace-pre-wrap break-words">
+                          {JSON.stringify(chart.bazi_json || chart.chart_data || {}, null, 2)}
+                        </pre>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               ))}
@@ -422,17 +622,28 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
                   <CardContent className="p-4">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="font-medium">{report.title}</p>
+                        <p className="font-medium">{report.title || 'Untitled Report'}</p>
                         <p className="text-sm text-[var(--dashboard-text-secondary)]">
-                          {report.format?.toUpperCase()} • {new Date(report.created_at).toLocaleDateString()}
+                          {(report.format || 'pdf').toUpperCase()} • {new Date(report.created_at).toLocaleDateString()}
                         </p>
                       </div>
                       <div className="flex gap-2">
-                        <Button variant="outline" size="sm">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleSendReport(report)}
+                          disabled={sendingReportId === report.id}
+                        >
                           <Send className="h-4 w-4 mr-2" />
-                          Send
+                          {sendingReportId === report.id ? 'Sending...' : 'Send'}
                         </Button>
-                        <Button variant="ghost" size="sm">View</Button>
+                        {report.pdf_path ? (
+                          <Button variant="ghost" size="sm" asChild>
+                            <a href={report.pdf_path} target="_blank" rel="noreferrer">View</a>
+                          </Button>
+                        ) : (
+                          <Button variant="ghost" size="sm" disabled title="No PDF available">View</Button>
+                        )}
                       </div>
                     </div>
                   </CardContent>
@@ -517,7 +728,7 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
                   <CardContent className="p-4">
                     <div className="flex justify-between items-start">
                       <div className="space-y-2">
-                        <p className="text-[var(--dashboard-text-primary)]">{note.content}</p>
+                        <p className="text-[var(--dashboard-text-primary)]">{note.body || note.content}</p>
                         <div className="flex items-center gap-2 text-sm text-[var(--dashboard-text-secondary)]">
                           <span>{new Date(note.created_at).toLocaleDateString()}</span>
                           <span>•</span>
@@ -526,7 +737,7 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
                           </Badge>
                         </div>
                       </div>
-                      <Button variant="ghost" size="sm">
+                      <Button variant="ghost" size="sm" disabled title="Editing annotations is not yet available">
                         <Edit className="h-4 w-4" />
                       </Button>
                     </div>

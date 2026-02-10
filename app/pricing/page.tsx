@@ -21,14 +21,14 @@ export default function PricingPage() {
   const router = useRouter();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+  const supabase = useMemo(() => createClient(), []);
 
   useEffect(() => {
     // Check auth status
-    const supabase = useMemo(() => createClient(), []);
     supabase.auth.getUser().then(({ data: { user } }) => {
       setUser(user);
     });
-  }, []);
+  }, [supabase]);
 
   const handleSubscribe = async (planId: string, isEnterprise: boolean = false) => {
     // If enterprise, go to contact page
@@ -217,7 +217,7 @@ export default function PricingPage() {
                           Processing...
                         </>
                       ) : (
-                        <>{isFounders ? 'Claim Your Spot' : 'Get Started'}</>
+                        <>{isFounders ? 'Secure your founder spot' : 'Get Started'}</>
                       )}
                     </Button>
 
@@ -239,6 +239,29 @@ export default function PricingPage() {
                 </Card>
               );
             })}
+        </div>
+
+        {/* Incentives Section */}
+        <div className='mb-16 max-w-4xl mx-auto'>
+          <div className='bg-[var(--dashboard-card)] border border-[var(--dashboard-card-border)] rounded-xl p-8'>
+            <h2 className='text-2xl font-bold text-[var(--dashboard-text-primary)] mb-4'>
+              Member Incentives
+            </h2>
+            <ul className='space-y-3 text-[var(--dashboard-text-secondary)]'>
+              <li className='flex items-start gap-2'>
+                <span className='text-[var(--dashboard-accent)] mt-1'>→</span>
+                <span>Founder access includes lifetime pricing protection.</span>
+              </li>
+              <li className='flex items-start gap-2'>
+                <span className='text-[var(--dashboard-accent)] mt-1'>→</span>
+                <span>Early access to new modules before public release.</span>
+              </li>
+              <li className='flex items-start gap-2'>
+                <span className='text-[var(--dashboard-accent)] mt-1'>→</span>
+                <span>Priority input on the next 14 sections of the platform.</span>
+              </li>
+            </ul>
+          </div>
         </div>
 
         {/* FAQ Section */}

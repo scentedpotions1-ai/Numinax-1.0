@@ -74,22 +74,22 @@ export default function BirthDataPage() {
   }
 
   return (
-    <div className='relative min-h-screen flex items-center justify-center px-4 overflow-hidden'>
+    <div className='relative min-h-screen flex items-center justify-center px-4 overflow-hidden bg-[var(--dashboard-bg)]'>
       {/* Background */}
-      <div className='absolute inset-0 bg-gradient-to-br from-[#0A0118] via-[#1a0b2e] to-[#0A0118]' />
-      <div className='absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent' />
+      <div className='absolute inset-0 bg-gradient-to-br from-[var(--dashboard-bg)] via-[var(--dashboard-bg-secondary)] to-[var(--dashboard-bg)]' />
+      <div className='absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[var(--dashboard-accent)]/15 via-transparent to-transparent' />
 
-      <Card className='relative z-10 w-full max-w-lg bg-black/40 backdrop-blur-xl border-purple-500/20 shadow-2xl'>
+      <Card className='relative z-10 w-full max-w-lg bg-[var(--dashboard-card)]/70 backdrop-blur-xl border-[var(--dashboard-card-border)] shadow-2xl'>
         <div className='p-8 space-y-6'>
           {/* Header */}
           <div className='text-center space-y-2'>
-            <h1 className='text-3xl font-["Playfair_Display"] font-bold text-[#FAFAFA]'>
+            <h1 className='text-4xl font-["Playfair_Display"] font-bold text-[var(--dashboard-text-primary)]'>
               We only need this once
             </h1>
-            <p className='text-gray-400 text-base md:text-lg leading-relaxed max-w-md mx-auto'>
+            <p className='text-[var(--dashboard-text-secondary)] text-lg md:text-xl leading-relaxed max-w-md mx-auto'>
               Your birth moment is the most accurate diagnostic tool in constitutional medicine — more precise than blood tests or questionnaires.
             </p>
-            <p className='text-gray-300 text-sm md:text-base italic pt-2'>
+            <p className='text-[var(--dashboard-text-muted)] text-base md:text-lg italic pt-2'>
               It reveals the elemental ratios you were born with and never change.
             </p>
           </div>
@@ -97,7 +97,7 @@ export default function BirthDataPage() {
           {/* Form */}
           <form onSubmit={handleSubmit} className='space-y-5'>
             <div className='space-y-2'>
-              <Label htmlFor='date' className='text-gray-300'>
+              <Label htmlFor='date' className='text-[var(--dashboard-text-secondary)]'>
                 Date of Birth
               </Label>
               <Input
@@ -106,12 +106,12 @@ export default function BirthDataPage() {
                 required
                 value={formData.date}
                 onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                className='bg-black/30 border-purple-500/30 text-white focus:border-purple-500'
+                className='bg-[var(--dashboard-input-bg)] border-[var(--dashboard-input-border)] text-[var(--dashboard-text-primary)] focus:border-[var(--dashboard-accent-purple)]'
               />
             </div>
 
             <div className='space-y-2'>
-              <Label htmlFor='time' className='text-gray-300'>
+              <Label htmlFor='time' className='text-[var(--dashboard-text-secondary)]'>
                 Time of Birth
               </Label>
               <Input
@@ -121,7 +121,7 @@ export default function BirthDataPage() {
                 required={!formData.timeUnknown}
                 value={formData.time}
                 onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                className='bg-black/30 border-purple-500/30 text-white focus:border-purple-500 disabled:opacity-50'
+                className='bg-[var(--dashboard-input-bg)] border-[var(--dashboard-input-border)] text-[var(--dashboard-text-primary)] focus:border-[var(--dashboard-accent-purple)] disabled:opacity-50'
               />
               <div className='flex items-center space-x-2 mt-2'>
                 <input
@@ -133,14 +133,14 @@ export default function BirthDataPage() {
                   }
                   className='rounded border-gray-600 bg-black/30'
                 />
-                <Label htmlFor='timeUnknown' className='text-sm text-gray-400 cursor-pointer'>
+                <Label htmlFor='timeUnknown' className='text-sm text-[var(--dashboard-text-muted)] cursor-pointer'>
                   Time unknown
                 </Label>
               </div>
             </div>
 
             <div className='space-y-2'>
-              <Label htmlFor='location' className='text-gray-300'>
+              <Label htmlFor='location' className='text-[var(--dashboard-text-secondary)]'>
                 Place of Birth
               </Label>
               <Input
@@ -150,12 +150,12 @@ export default function BirthDataPage() {
                 placeholder='e.g., Los Angeles, USA'
                 value={formData.location}
                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                className='bg-black/30 border-purple-500/30 text-white focus:border-purple-500 placeholder:text-gray-600'
+                className='bg-[var(--dashboard-input-bg)] border-[var(--dashboard-input-border)] text-[var(--dashboard-text-primary)] focus:border-[var(--dashboard-accent-purple)] placeholder:text-[var(--dashboard-text-muted)]'
               />
             </div>
 
             {/* Microcopy under inputs */}
-            <p className='text-sm text-gray-400 text-center pt-2'>
+            <p className='text-sm text-[var(--dashboard-text-muted)] text-center pt-2'>
               Used only to map your constitutional imprint.<br />
               No predictions. No diagnoses.
             </p>
@@ -176,7 +176,7 @@ export default function BirthDataPage() {
             </Button>
 
             {/* Microcopy below CTA */}
-            <p className='text-xs text-gray-500 text-center'>
+            <p className='text-xs text-[var(--dashboard-text-muted)] text-center'>
               You can stop or return at any time.
             </p>
           </form>

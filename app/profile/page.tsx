@@ -31,6 +31,7 @@ export default function ProfilePage() {
   const queryClient = useQueryClient()
   const [user, setUser] = useState<any>(null)
   const [profile, setProfile] = useState<UserProfile | null>(null)
+  const [nameParts, setNameParts] = useState({ first: '', middle: '', last: '' })
   const [contactInfo, setContactInfo] = useState<ContactInfo>({ email: null, phone: null, address: null })
   const [baziData, setBaziData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
@@ -111,6 +112,15 @@ export default function ProfilePage() {
     loadUserData()
   }, [supabase])
 
+  useEffect(() => {
+    if (!profile?.full_name) return
+    const parts = profile.full_name.trim().split(/\s+/)
+    const first = parts[0] || ''
+    const last = parts.length > 1 ? parts[parts.length - 1] : ''
+    const middle = parts.length > 2 ? parts.slice(1, -1).join(' ') : ''
+    setNameParts({ first, middle, last })
+  }, [profile?.full_name])
+
   const handleProfileUpdate = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!profile) return
@@ -118,14 +128,17 @@ export default function ProfilePage() {
     setSaving(true)
     setMessage(null)
 
+    const combinedName = [nameParts.first, nameParts.middle, nameParts.last].filter(Boolean).join(' ').trim()
+
     try {
       await updateProfile({
-        full_name: profile.full_name || undefined
+        full_name: combinedName || undefined
       }, supabase)
       
       // Invalidate the profile cache to refresh navbar
       queryClient.invalidateQueries({ queryKey: ['profile', user?.id] })
       
+      setProfile({ ...profile, full_name: combinedName })
       setMessage({ type: 'success', text: 'Profile updated successfully!' })
       setTimeout(() => setMessage(null), 3000)
     } catch (error) {
@@ -312,27 +325,34 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent>
               <form onSubmit={handleProfileUpdate} className='space-y-4'>
-                <div className='space-y-2'>
-                  <Label htmlFor='full_name'>Full Name</Label>
-                  <Input
-                    id='full_name'
-                    value={profile?.full_name || ''}
-                    onChange={(e) => {
-                      if (profile) {
-                        setProfile({ ...profile, full_name: e.target.value })
-                      } else if (user) {
-                        setProfile({
-                          id: user.id,
-                          email: user.email || null,
-                          full_name: e.target.value,
-                          avatar_url: null,
-                          created_at: new Date().toISOString(),
-                          updated_at: new Date().toISOString()
-                        })
-                      }
-                    }}
-                    placeholder="Enter your full name"
-                  />
+                <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
+                  <div className='space-y-2'>
+                    <Label htmlFor='first_name'>First Name</Label>
+                    <Input
+                      id='first_name'
+                      value={nameParts.first}
+                      onChange={(e) => setNameParts(prev => ({ ...prev, first: e.target.value }))}
+                      placeholder='First name'
+                    />
+                  </div>
+                  <div className='space-y-2'>
+                    <Label htmlFor='middle_name'>Middle Name</Label>
+                    <Input
+                      id='middle_name'
+                      value={nameParts.middle}
+                      onChange={(e) => setNameParts(prev => ({ ...prev, middle: e.target.value }))}
+                      placeholder='Middle name'
+                    />
+                  </div>
+                  <div className='space-y-2'>
+                    <Label htmlFor='last_name'>Last Name</Label>
+                    <Input
+                      id='last_name'
+                      value={nameParts.last}
+                      onChange={(e) => setNameParts(prev => ({ ...prev, last: e.target.value }))}
+                      placeholder='Last name'
+                    />
+                  </div>
                 </div>
 
                 <div className='space-y-2'>

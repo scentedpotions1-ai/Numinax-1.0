@@ -66,7 +66,7 @@ export async function GET() {
           includes_annotations,
           created_at,
           generated_by,
-          send_logs:report_send_logs (
+          send_logs:report_send_log (
             id,
             status,
             recipients,

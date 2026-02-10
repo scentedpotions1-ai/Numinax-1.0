@@ -203,10 +203,10 @@ export default function AdminPractitionersPage() {
             <Search className="h-4 w-4 mr-2" />
             Refresh
           </Button>
-          <Link href="/admin/add-user">
+          <Link href="/admin/add-practitioner">
             <Button className="bg-purple-600 hover:bg-purple-700">
               <Stethoscope className="h-4 w-4 mr-2" />
-              Add User
+              Add Practitioner
             </Button>
           </Link>
         </div>

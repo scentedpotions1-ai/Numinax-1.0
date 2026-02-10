@@ -6,10 +6,12 @@ import { SystemTendencies } from './SystemTendencies'
 import { StrengthsSensitivities } from './StrengthsSensitivities'
 import { DailyLifeImpacts } from './DailyLifeImpacts'
 import { ExplorationCTA } from './ExplorationCTA'
+import { SectionGrid } from '@/components/SectionGrid'
 
 interface ConstitutionalOverviewProps {
   overview: ConstitutionalOverviewType
   userName?: string
+  lockedSectionIds?: string[]
 }
 
 /**
@@ -26,7 +28,7 @@ interface ConstitutionalOverviewProps {
  * - It is the home anchor
  * - Users should be able to re-read it anytime and feel grounded
  */
-export function ConstitutionalOverviewPanel({ overview, userName }: ConstitutionalOverviewProps) {
+export function ConstitutionalOverviewPanel({ overview, userName, lockedSectionIds = [] }: ConstitutionalOverviewProps) {
   return (
     <div className="min-h-screen bg-[var(--dashboard-bg)]">
       <div className="max-w-4xl mx-auto px-4 md:px-6 py-8 md:py-12">
@@ -74,6 +76,14 @@ export function ConstitutionalOverviewPanel({ overview, userName }: Constitution
 
           {/* E: Exploration CTA */}
           <ExplorationCTA />
+
+          {/* F: Full Section Index */}
+          <section className="pt-10">
+            <h2 className="text-2xl font-['Playfair_Display'] font-semibold text-[var(--dashboard-text-primary)] mb-6">
+              All 14 Sections
+            </h2>
+            <SectionGrid lockedIds={lockedSectionIds} />
+          </section>
         </main>
       </div>
     </div>

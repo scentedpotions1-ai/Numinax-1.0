@@ -1,9 +1,9 @@
 ﻿'use client'
 
-import { useState, useMemo } from 'react'
+import { Suspense, useMemo, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -12,8 +12,10 @@ import { Sparkles, Mail, CheckCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { getDashboardRoute } from '@/lib/supabase/queries'
 
-export default function SignupPage() {
-  const [fullName, setFullName] = useState('')
+function SignupPageInner() {
+  const [firstName, setFirstName] = useState('')
+  const [middleName, setMiddleName] = useState('')
+  const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
   const [confirmEmail, setConfirmEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -22,11 +24,14 @@ export default function SignupPage() {
   const [googleLoading, setGoogleLoading] = useState(false)
   const [emailSent, setEmailSent] = useState(false)
   const router = useRouter()
+  const searchParams = useSearchParams()
   const supabase = useMemo(() => createClient(), [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+
+    const fullName = [firstName, middleName, lastName].filter(Boolean).join(' ').trim()
 
     // Validate email confirmation
     if (email !== confirmEmail) {
@@ -64,8 +69,13 @@ export default function SignupPage() {
           setLoading(false)
         } else if (data.session) {
           // User is automatically signed in (email confirmation disabled)
-          const dashboardRoute = await getDashboardRoute(supabase)
-          router.push(dashboardRoute)
+          const redirectUrl = searchParams.get('redirect')
+          if (redirectUrl) {
+            router.push(redirectUrl)
+          } else {
+            const dashboardRoute = await getDashboardRoute(supabase)
+            router.push(dashboardRoute)
+          }
           router.refresh()
         } else {
           // Email confirmation required - show success message
@@ -158,7 +168,9 @@ export default function SignupPage() {
                       setEmail('')
                       setConfirmEmail('')
                       setPassword('')
-                      setFullName('')
+                      setFirstName('')
+                      setMiddleName('')
+                      setLastName('')
                     }}
                     className='text-[#22d3ee] hover:underline font-medium'
                   >
@@ -177,19 +189,48 @@ export default function SignupPage() {
                   </div>
                 )}
 
-                <div className='space-y-2'>
-                  <Label htmlFor='fullName' className='text-foreground'>Full Name</Label>
-                  <Input
-                    id='fullName'
-                    name='fullName'
-                    type='text'
-                    autoComplete='name'
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder='John Doe'
-                    className='bg-card/30'
-                  />
+                <div className='grid grid-cols-1 sm:grid-cols-3 gap-4'>
+                  <div className='space-y-2'>
+                    <Label htmlFor='firstName' className='text-foreground'>First Name</Label>
+                    <Input
+                      id='firstName'
+                      name='firstName'
+                      type='text'
+                      autoComplete='given-name'
+                      required
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      placeholder='John'
+                      className='bg-card/30'
+                    />
+                  </div>
+                  <div className='space-y-2'>
+                    <Label htmlFor='middleName' className='text-foreground'>Middle Name</Label>
+                    <Input
+                      id='middleName'
+                      name='middleName'
+                      type='text'
+                      autoComplete='additional-name'
+                      value={middleName}
+                      onChange={(e) => setMiddleName(e.target.value)}
+                      placeholder='A.'
+                      className='bg-card/30'
+                    />
+                  </div>
+                  <div className='space-y-2'>
+                    <Label htmlFor='lastName' className='text-foreground'>Last Name</Label>
+                    <Input
+                      id='lastName'
+                      name='lastName'
+                      type='text'
+                      autoComplete='family-name'
+                      required
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      placeholder='Doe'
+                      className='bg-card/30'
+                    />
+                  </div>
                 </div>
 
                 <div className='space-y-2'>
@@ -298,5 +339,14 @@ export default function SignupPage() {
         </Card>
       </div>
     </div>
+  )
+}
+
+export default function SignupPage() {
+  // Next.js requires a Suspense boundary when using `useSearchParams()`.
+  return (
+    <Suspense fallback={<div className='min-h-screen bg-[var(--dashboard-bg)]' />}>
+      <SignupPageInner />
+    </Suspense>
   )
 }

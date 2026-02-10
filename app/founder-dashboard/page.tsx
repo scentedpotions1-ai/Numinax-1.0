@@ -71,14 +71,14 @@ export default function FounderDashboardPage() {
       <div className='min-h-screen flex items-center justify-center'>
         <div className='text-center'>
           <div className='animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto'></div>
-          <p className='mt-4 text-gray-600'>Loading dashboard...</p>
+           <p className='mt-4 text-[var(--dashboard-text-secondary)]'>Loading dashboard...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className='min-h-screen py-12 px-4 sm:px-6 lg:px-8'>
+     <div className='min-h-screen bg-[var(--dashboard-bg)] text-[var(--dashboard-text-primary)] py-12 px-4 sm:px-6 lg:px-8'>
       <div className='max-w-7xl mx-auto'>
         {/* Header */}
         <div className='mb-8'>
@@ -88,14 +88,14 @@ export default function FounderDashboardPage() {
               Founder Dashboard
             </h1>
           </div>
-          <p className='text-gray-600'>
+           <p className='text-[var(--dashboard-text-secondary)]'>
             Welcome, {profile?.full_name} - System Overview
           </p>
         </div>
 
         {/* Primary Stats */}
         <div className='grid md:grid-cols-4 gap-6 mb-8'>
-          <Card className='border-purple-200'>
+           <Card className='bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]'>
             <CardHeader className='pb-3'>
               <CardDescription className='text-xs flex items-center gap-1'>
                 <Users className='h-3 w-3' />
@@ -107,7 +107,7 @@ export default function FounderDashboardPage() {
             </CardHeader>
           </Card>
 
-          <Card className='border-cyan-200'>
+           <Card className='bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]'>
             <CardHeader className='pb-3'>
               <CardDescription className='text-xs flex items-center gap-1'>
                 <Building2 className='h-3 w-3' />
@@ -119,7 +119,7 @@ export default function FounderDashboardPage() {
             </CardHeader>
           </Card>
 
-          <Card className='border-yellow-200'>
+           <Card className='bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]'>
             <CardHeader className='pb-3'>
               <CardDescription className='text-xs flex items-center gap-1'>
                 <Users className='h-3 w-3' />
@@ -131,7 +131,7 @@ export default function FounderDashboardPage() {
             </CardHeader>
           </Card>
 
-          <Card className='border-green-200'>
+           <Card className='bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]'>
             <CardHeader className='pb-3'>
               <CardDescription className='text-xs flex items-center gap-1'>
                 <FileText className='h-3 w-3' />
@@ -146,7 +146,7 @@ export default function FounderDashboardPage() {
 
         {/* Activity Stats */}
         <div className='grid md:grid-cols-2 gap-6 mb-8'>
-          <Card className='border-blue-200'>
+           <Card className='bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]'>
             <CardHeader className='pb-3'>
               <CardDescription className='text-xs flex items-center gap-1'>
                 <Activity className='h-3 w-3' />
@@ -158,7 +158,7 @@ export default function FounderDashboardPage() {
             </CardHeader>
           </Card>
 
-          <Card className='border-indigo-200'>
+           <Card className='bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]'>
             <CardHeader className='pb-3'>
               <CardDescription className='text-xs flex items-center gap-1'>
                 <TrendingUp className='h-3 w-3' />
@@ -173,7 +173,7 @@ export default function FounderDashboardPage() {
 
         {/* Admin Actions */}
         <div className='grid md:grid-cols-3 gap-6 mb-8'>
-          <Card className='hover:shadow-lg transition-shadow'>
+           <Card className='bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)] hover:shadow-lg transition-shadow'>
             <CardHeader>
               <CardTitle className='flex items-center gap-2'>
                 <Users className='h-5 w-5 text-purple-600' />
@@ -190,7 +190,7 @@ export default function FounderDashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className='hover:shadow-lg transition-shadow'>
+           <Card className='bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)] hover:shadow-lg transition-shadow'>
             <CardHeader>
               <CardTitle className='flex items-center gap-2'>
                 <Building2 className='h-5 w-5 text-cyan-600' />
@@ -207,7 +207,7 @@ export default function FounderDashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className='hover:shadow-lg transition-shadow'>
+           <Card className='bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)] hover:shadow-lg transition-shadow'>
             <CardHeader>
               <CardTitle className='flex items-center gap-2'>
                 <Database className='h-5 w-5 text-yellow-600' />
@@ -226,7 +226,7 @@ export default function FounderDashboardPage() {
         </div>
 
         {/* System Health */}
-        <Card>
+         <Card className='bg-[var(--dashboard-card)] border-[var(--dashboard-card-border)]'>
           <CardHeader>
             <div className='flex items-center justify-between'>
               <div>
@@ -248,25 +248,25 @@ export default function FounderDashboardPage() {
           </CardHeader>
           <CardContent>
             <div className='grid md:grid-cols-3 gap-4'>
-              <div className='p-4 border rounded-lg'>
+               <div className='p-4 border border-[var(--dashboard-card-border)] rounded-lg bg-[var(--dashboard-bg-secondary)]'>
                 <div className='flex items-center justify-between mb-2'>
-                  <span className='text-sm text-gray-600'>Database</span>
+                   <span className='text-sm text-[var(--dashboard-text-secondary)]'>Database</span>
                   <span className='h-2 w-2 rounded-full bg-green-500'></span>
                 </div>
                 <p className='text-xs text-green-600'>Healthy</p>
               </div>
 
-              <div className='p-4 border rounded-lg'>
+               <div className='p-4 border border-[var(--dashboard-card-border)] rounded-lg bg-[var(--dashboard-bg-secondary)]'>
                 <div className='flex items-center justify-between mb-2'>
-                  <span className='text-sm text-gray-600'>API</span>
+                   <span className='text-sm text-[var(--dashboard-text-secondary)]'>API Response</span>
                   <span className='h-2 w-2 rounded-full bg-green-500'></span>
                 </div>
                 <p className='text-xs text-green-600'>Operational</p>
               </div>
 
-              <div className='p-4 border rounded-lg'>
+               <div className='p-4 border border-[var(--dashboard-card-border)] rounded-lg bg-[var(--dashboard-bg-secondary)]'>
                 <div className='flex items-center justify-between mb-2'>
-                  <span className='text-sm text-gray-600'>Storage</span>
+                   <span className='text-sm text-[var(--dashboard-text-secondary)]'>User Activity</span>
                   <span className='h-2 w-2 rounded-full bg-green-500'></span>
                 </div>
                 <p className='text-xs text-green-600'>Available</p>

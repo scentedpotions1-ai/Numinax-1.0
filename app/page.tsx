@@ -14,7 +14,7 @@ export default async function Home() {
   const { data: { user } } = await supabase.auth.getUser();
 
   return (
-    <div className="relative min-h-screen overflow-hidden text-[#FAFAFA]">
+    <div className="relative min-h-screen overflow-hidden bg-[#0B0E1A] text-[#FAFAFA]">
       {/* Animated nebula backgrounds - layer 1 */}
       <AnimatedBackground />
       {/* Dark overlay for deeper contrast - layer 2 */}
@@ -193,7 +193,7 @@ export default async function Home() {
               asChild
             >
               <Link href="/pricing">
-                Secure Your Founder Spot →
+                Secure your founder spot →
               </Link>
             </Button>
           </div>

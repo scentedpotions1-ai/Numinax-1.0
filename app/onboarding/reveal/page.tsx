@@ -101,7 +101,7 @@ export default function RevealPage() {
           const { data: subscription } = await supabase
             .from('subscriptions')
             .select('id, status')
-            .eq('profile_id', user.id)
+            .eq('user_id', user.id)
             .eq('status', 'active')
             .limit(1)
 
@@ -154,16 +154,16 @@ export default function RevealPage() {
   const dominantElement = ecmResult?.dominantElement || 'balanced'
 
   return (
-    <div className='relative min-h-screen flex items-center justify-center px-4 overflow-hidden'>
+    <div className='relative min-h-screen flex items-center justify-center px-4 overflow-hidden bg-[var(--dashboard-bg)]'>
       {/* Background */}
-      <div className='absolute inset-0 bg-gradient-to-br from-[#0A0118] via-[#1a0b2e] to-[#0A0118]' />
-      <div className='absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent' />
+      <div className='absolute inset-0 bg-gradient-to-br from-[var(--dashboard-bg)] via-[var(--dashboard-bg-secondary)] to-[var(--dashboard-bg)]' />
+      <div className='absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[var(--dashboard-accent)]/15 via-transparent to-transparent' />
 
-      <Card className='relative z-10 w-full max-w-2xl bg-black/40 backdrop-blur-xl border-purple-500/20 shadow-2xl'>
+      <Card className='relative z-10 w-full max-w-2xl bg-[var(--dashboard-card)]/70 backdrop-blur-xl border-[var(--dashboard-card-border)] shadow-2xl'>
         <div className='p-10 space-y-8'>
           {/* Header */}
           <div className='text-center space-y-4'>
-            <h1 className='text-2xl font-["Playfair_Display"] font-bold text-[#FAFAFA]'>
+            <h1 className='text-3xl font-["Playfair_Display"] font-bold text-[var(--dashboard-text-primary)]'>
               Your Constitution
             </h1>
 
@@ -174,26 +174,26 @@ export default function RevealPage() {
               </Badge>
             </div>
 
-            <p className='text-gray-300 leading-relaxed max-w-xl mx-auto'>
+            <p className='text-[var(--dashboard-text-secondary)] leading-relaxed max-w-xl mx-auto text-lg'>
               A {dominantElement}-centered constitutional pattern that influences how your body processes food, stress, and energy.
             </p>
           </div>
 
           {/* Subtype Section */}
-          <div className='bg-purple-950/30 border border-purple-500/20 rounded-lg p-6'>
+          <div className='bg-[var(--dashboard-card)]/70 border border-[var(--dashboard-card-border)] rounded-lg p-6'>
             <h2 className='text-lg font-semibold text-[#FCD34D] mb-2'>Your Subtype</h2>
-            <p className='text-gray-200 text-base'>{constitutionType}</p>
-            <p className='text-gray-400 text-sm mt-2 italic'>
+            <p className='text-[var(--dashboard-text-primary)] text-base'>{constitutionType}</p>
+            <p className='text-[var(--dashboard-text-muted)] text-sm mt-2 italic'>
               This adds nuance—not labels.
             </p>
           </div>
 
           {/* Reflective Insight */}
-          <div className='bg-gradient-to-br from-purple-900/20 to-cyan-900/20 border border-purple-500/20 rounded-lg p-6'>
-            <p className='text-gray-200 leading-relaxed'>
+          <div className='bg-gradient-to-br from-[var(--dashboard-accent-purple)]/15 to-[var(--dashboard-accent)]/15 border border-[var(--dashboard-card-border)] rounded-lg p-6'>
+            <p className='text-[var(--dashboard-text-secondary)] leading-relaxed text-base'>
               People with this configuration often notice patterns around energy, digestion, or stress that don't match general advice.
             </p>
-            <p className='text-gray-200 leading-relaxed mt-3'>
+            <p className='text-[var(--dashboard-text-secondary)] leading-relaxed mt-3 text-base'>
               These tendencies aren't flaws—they're signals.
             </p>
           </div>
@@ -203,27 +203,11 @@ export default function RevealPage() {
             {!isAuthenticated && (
               <>
                 <Button
-                  onClick={() => router.push('/pricing')}
+                  onClick={() => router.push('/signup?redirect=/pricing')}
                   className='w-full h-14 bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white font-semibold text-lg'
                 >
-                  Unlock Deeper Insight
+                  Deepen Insights
                 </Button>
-
-                <Button
-                  onClick={() => {
-                    // Store that user has seen free results
-                    sessionStorage.setItem('has_viewed_free_results', 'true')
-                    router.push('/signup')
-                  }}
-                  variant='outline'
-                  className='w-full h-14 border-2 border-purple-500/30 hover:bg-purple-500/10 text-gray-200 font-medium text-lg'
-                >
-                  Continue for Now
-                </Button>
-
-                <p className='text-center text-sm text-gray-500 pt-2'>
-                  No pressure. Many people sit with this first.
-                </p>
               </>
             )}
 
@@ -239,7 +223,7 @@ export default function RevealPage() {
                 <Button
                   onClick={() => router.push('/pricing')}
                   variant='outline'
-                  className='w-full h-14 border-2 border-purple-500/30 hover:bg-purple-500/10 text-gray-200 font-medium text-lg'
+                  className='w-full h-14 border-2 border-purple-500/30 hover:bg-purple-500/10 text-[var(--dashboard-text-primary)] font-medium text-lg'
                 >
                   Unlock Full Blueprint
                 </Button>

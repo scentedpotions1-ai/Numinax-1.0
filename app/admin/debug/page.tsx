@@ -54,13 +54,13 @@ export default function AdminDebugPage() {
       const { count: subjectCount } = await supabase
         .from('subjects')
         .select('*', { count: 'exact', head: true })
-        .eq('user_id', profile.id)
+        .or(`owner_profile_id.eq.${profile.id},created_by.eq.${profile.id}`)
 
       // Get chart count via subjects
       const { data: userSubjects } = await supabase
         .from('subjects')
         .select('id')
-        .eq('user_id', profile.id)
+        .or(`owner_profile_id.eq.${profile.id},created_by.eq.${profile.id}`)
       
       let chartCount = 0
       if (userSubjects && userSubjects.length > 0) {
