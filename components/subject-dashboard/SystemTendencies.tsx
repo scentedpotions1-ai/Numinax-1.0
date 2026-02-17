@@ -1,6 +1,7 @@
 'use client'
 
 import { SystemTendency } from '@/lib/types/constitutional'
+import { Activity } from 'lucide-react'
 
 interface SystemTendenciesProps {
   tendencies: SystemTendency
@@ -38,20 +39,27 @@ export function SystemTendencies({ tendencies }: SystemTendenciesProps) {
   ]
 
   return (
-    <section className="mb-12">
-      <h2 className="text-2xl font-['Playfair_Display'] font-semibold text-[var(--dashboard-text-primary)] mb-6">
-        How Your System Tends to Work
-      </h2>
+    <section className="mb-14">
+      <div className="flex items-center gap-3 mb-6">
+        <div className="p-2 rounded-lg bg-[var(--dashboard-accent-purple)]/10">
+          <Activity className="w-5 h-5 text-[var(--dashboard-accent-purple)]" />
+        </div>
+        <h2 className="text-2xl font-['Playfair_Display'] font-semibold text-[var(--dashboard-text-primary)]">
+          How Your System Tends to Work
+        </h2>
+      </div>
       
-      <div className="space-y-4 max-w-2xl">
+      <div className="space-y-3 max-w-3xl">
         {observations.map((obs, index) => (
           <div 
             key={index}
-            className="flex items-start gap-3"
+            className="group flex items-start gap-4 p-4 rounded-xl border border-[var(--dashboard-card-border)]/50 bg-[var(--dashboard-card)]/60 backdrop-blur-sm hover:bg-[var(--dashboard-card-hover)] hover:border-[var(--dashboard-accent-purple)]/20 transition-all duration-300"
           >
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--dashboard-accent)] mt-2.5 shrink-0" />
+            <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[var(--dashboard-accent-purple)]/10 text-xs font-semibold text-[var(--dashboard-accent-purple)] shrink-0 mt-0.5">
+              {index + 1}
+            </span>
             <p className="text-[var(--dashboard-text-secondary)] leading-relaxed">
-              <span className="text-[var(--dashboard-text-primary)]">{obs.prefix}</span>{' '}
+              <span className="font-medium text-[var(--dashboard-text-primary)]">{obs.prefix}</span>{' '}
               {obs.value}
             </p>
           </div>
